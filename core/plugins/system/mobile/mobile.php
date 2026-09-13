@@ -32,21 +32,47 @@ class Mobile extends Plugin
         $session = App::get('session');
         $tmpl = Request::getCmd('tmpl', '');
 
-        if ($tmpl == 'mobile') {
-            $session->set('mobile', true);
-        } else {
-            if ($session->get('mobile')) {
-                Request::setVar('tmpl', 'mobile');
-            }
-        }
-
-        // Are we requesting to view full site again?
+        // Asked for the full site again
         if ($tmpl == 'fullsite') {
             $session->set('mobile', false);
 
-            Request::setVar('tmpl', '');
+            Request::setVar('tmpl', 'index');
 
-            App::redirect($_SERVER['SCRIPT_URI'] . '?' . str_replace('tmpl=fullsite', '', $_SERVER['QUERY_STRING']));
+            // SCRIPT_URI is Apache's, and not every server sets it
+            $url = preg_replace('/([?&])tmpl=fullsite(&|$)/', '$1', Request::current(true));
+
+            App::redirect(rtrim($url, '?&'));
+
+            return;
+        }
+
+        // Every other request is only this plugin's business if the mobile
+        // template has been asked for, now or earlier in the session.
+        if ($tmpl != 'mobile' && !$session->get('mobile')) {
+            return;
+        }
+
+        // Only switch to a shell that exists.
+        //
+        // A shell no template provides is a 404, and this one is remembered
+        // for the session - so asking for a mobile template a hub does not
+        // have used to cost the visitor not that page but every page after
+        // it. A hub without one forgets the request and shows the site it
+        // does have.
+        if (!App::get('template.loader')->hasShell('mobile')) {
+            $session->set('mobile', false);
+
+            if ($tmpl == 'mobile') {
+                Request::setVar('tmpl', 'index');
+            }
+
+            return;
+        }
+
+        if ($tmpl == 'mobile') {
+            $session->set('mobile', true);
+        } else {
+            Request::setVar('tmpl', 'mobile');
         }
     }
 }
