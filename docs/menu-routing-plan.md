@@ -814,21 +814,28 @@ highlight Home, and those URLs now have entries.
 
 ## Still not done
 
-- **The alias items are still there.** Twenty-nine on lucent. Collapsing them
-  needs a display item to take an address a generated entry holds, which the
-  precedence rule now allows — but the entry's Itemid is what per-page module
-  assignments and template styles are keyed to, so anything attached to the old
-  entry would silently attach to nothing. The three options are in the section
-  above; none is chosen.
-- **`com_menus` batch has never worked.** The items controller calls
-  `$model->batch($vars, $pks, $contexts)`, which reaches
-  `Relational::batch(int $size)` and fatals. The guard keeping generated entries
-  out of a batch sits in `batchTask()` ready for whenever that is fixed.
-- **`/redirect` returns 500.**
-- **Admin pages throw `jQuery is not defined`.**
-- **The dead `getActive()` branch** in the first `content` build rule. Leaving it
-  is what keeps component links deterministic; fixing it would make every
-  component link sticky to whichever door the visitor came in by.
+Four of the five things once listed here are done: the batch processing, the
+/redirect 500, the admin control panel's jQuery, and the `getActive()` branch -
+which turned out to be the thing worth fixing rather than the thing to leave
+alone. What remains:
+
+- **Convert the alias items into nested items.** The substantive one. Twenty
+  to twenty-five per hub. No code change is needed - the router, the precedence
+  rule and the prefix inheritance all support it - so this is a data migration
+  per hub, and one that changes urls, so it wants deciding rather than doing
+  quietly.
+- **How much of the codebase builds a component url without `Route::`.** The
+  prefix inheritance only reaches links that go through the router; anything
+  concatenating a url by hand still emits the flat route, and a section's
+  prefix leaks away there. Not measured.
+- **Canonical urls.** One component at several addresses is now a hub's choice
+  to make, and nothing emits a canonical link tag. Raised, not addressed.
+- **The tie-break between two items of equal kind** claiming one address, on
+  both the parse and the build side: the one earlier in the tree wins. Both
+  halves agree, which is the most that can be said for it. A hub that cares has
+  to decide by ordering.
+
+Nothing in this work has been pushed.
 
 ## A note on how this was checked
 
@@ -844,3 +851,100 @@ was that empty response. Status codes alone hid it.
 **Status without size.** `200` on its own says almost nothing. Every probe here
 records the body size as well, which is what made the eight-byte ` current`
 difference visible and what would have caught the wrong port immediately.
+
+---
+
+## Correction: the alias items should become nested items, not flat ones
+
+The section above treats an alias item as something to collapse *away*, and
+weighs whether a display item should take the flat address `/resources` off the
+generated entry. That framing is backwards, and the corrected version is this.
+
+**A nested menu item is supposed to answer at its section's address.** Resources
+under Discover should be `/discover/resources`. That is what nesting it means,
+and it was never the problem.
+
+**The problem was that the prefix did not stick.** Once a visitor was inside a
+section, the next link to the same component dropped back to the flat route. The
+build rule has always meant to prevent that - given a link with no Itemid it
+looks up the current page and carries its Itemid through if the page belongs to
+the same component - but it asked `getItem()` for the Itemid it had just
+established was null, so it fetched nothing every time. `getActive()` is the
+page you are on. Fixed.
+
+**Which makes the alias items the thing standing in the way.** The router never
+matches `type = 'alias'`, so `/nav-discover/resources` is a 404 for as long as
+Resources is an alias; the alias exists only to be drawn, and it draws a link to
+the target's flat route. A prefix cannot stick to an address that does not
+exist.
+
+So the direction is to **convert each alias into a real nested item**, not to
+flatten it:
+
+- it answers at `/discover/resources`, which is what the nesting says
+- links inside the section keep the prefix - `/discover/resources/browse`
+- the generated `/resources` stays underneath as the floor, and is not removed
+- the row count does not change, and nothing is deleted
+- the item an administrator sees and edits is the one that governs the page,
+  so a template style or per-page module assigned to it finally applies
+
+Measured on lucent with Resources converted: `/nav-discover/resources` and
+`/nav-discover/resources/browse` both answer, links inside the section keep the
+prefix, a link built from an unrelated page goes to the nested item, and
+`/resources` still answers underneath.
+
+**Generated component entries are not to be removed.** They are the floor. The
+earlier option of deleting a shadowed entry is withdrawn.
+
+### One component, several addresses
+
+A consequence of the above, and an intended one: once menu items are nested
+rather than aliased, a component can be reached by more than one address, and
+what differs between them is the Itemid.
+
+Measured on lucent with com_resources in two sections and the generated entry
+underneath:
+
+| address | Itemid | active item |
+|---|---|---|
+| `/resources` | 246 | the generated entry, nothing highlighted in the menu |
+| `/nav-discover/resources` | 166 | `item-166 current`, under Discover |
+| `/nav-learn/resources` | 249 | `item-249 current`, under Learn |
+
+All three answer, with the same component rendering the same content. What the
+Itemid carries is the page identity: the per-page modules, the template style,
+the breadcrumb, and which entry the menu highlights. So the three are not
+duplicates by accident - they are three presentations of one component, which is
+what a menu item has always been for.
+
+Each keeps its own context. From inside `/nav-discover/resources` the next link
+is `/nav-discover/resources/browse`; from `/nav-learn/resources` it is
+`/nav-learn/resources/browse`; from `/resources` it is `/resources/browse`. The
+three worlds do not leak into each other.
+
+**What this asks of a hub.** The same content now sits at several urls, so a hub
+that cares about that has to decide which is canonical and say so - the router
+does not, and never did. Nothing here emits a canonical link tag. That is worth
+knowing before a hub puts one component in three sections.
+
+**How a link from outside picks.** A link built for a component from a page that
+is not that component has no context to inherit, so it asks which item speaks
+for the component: highest ranked wins - display over routing over generated -
+and where the rank ties, the item earlier in the tree. Which is the same
+fallback the parse side uses when two items of equal kind claim an address, so
+both halves settle it the same way. It is still a tie-break rather than an
+answer: a hub with a component in two display menus gets the one that happens to
+sit earlier. If which one is canonical matters, the hub should say so by
+ordering, or keep a single non-nested item for that component.
+
+**`muse routes check` does not report this**, and should not: several addresses
+for one component is a hub's choice, not a fault. What it reports is two items
+claiming *the same* address, which is the case where one of them cannot be
+reached.
+
+### What is still open
+
+The inheritance only helps a link that goes through `Route::`. Anything building
+a component url by string concatenation bypasses the router and will still emit
+the flat route, so a section's prefix will leak away at those links. How much of
+the codebase does that has not been measured.
