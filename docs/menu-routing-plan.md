@@ -472,8 +472,71 @@ All three callers - the install macro, `muse routes fix` and the router - now go
 through one class, `Hubzero\Menu\ComponentRoute`. They had three copies of the
 same insert and two different rebuilds, one of which did not derive `path`.
 
-**A is not built** and should not start without saying so first: it is the only
-piece that rewrites URLs on live hubs.
+**A is done, and it rewrites nothing.** The fear in the plan was a migration
+that changed every hub's URLs. It turned out not to need one: `#__menu` gains a
+nullable `route`, empty on every existing row, and an item only moves when
+somebody fills it in.
+
+- `path` is still what the router matches on, so the router is untouched. It
+  means "the address this item answers at" now rather than "computed from the
+  alias field", and it is computed in one place rather than the three it was
+  spread across.
+- An item with a declared route answers there wherever it sits in the menu, and
+  what is nested under it follows unless it declares its own.
+- A save that would put two items at one address is refused: `idx_path` is not
+  unique, so the database would accept it and the router would resolve it
+  arbitrarily.
+- The shared rebuild asks before overwriting a declared address, or installing
+  anything at all would quietly undo it.
+- A generated entry cannot declare one.
+- The value is cleaned to lowercase path segments - no slashes at the ends, no
+  empty or dot segments, nothing that means something else in a URL. Twenty-four
+  tests in `core/components/com_menus/tests/RouteTest.php`, including that
+  cleaning twice is cleaning once, because it runs on every save.
+
+Demonstrated on lucent: a page two levels under About, with a child, declared
+`/handbook`. Both moved, the old addresses 404, and the menu still draws the
+item nested under About linking to `/handbook`.
+
+Two fixes came with it. `rebuildPath()` stopped at direct children, so renaming
+an alias two levels up left the bottom of the tree at an address that no longer
+existed; it walks down now. And `starter.sql` inserted 105 menu rows
+positionally, so adding a column shifted every value in every one - the install
+test caught that, and they name their columns now.
+
+### What A does not yet do: collapse the alias items
+
+lucent's main menu holds twenty-nine alias items, and the plan said they "stop
+having a reason to exist". They have not stopped yet, because of how A and B
+meet.
+
+An alias item at `nav-discover/resources` points at the generated entry at
+`/resources`. To replace the pair with one item, that item must be nested under
+Discover and declare `route = resources` - which is the address the generated
+entry already holds, so the collision check refuses it. Deleting the generated
+entry first is refused too. There is no order that works.
+
+Making it work needs one more rule, and it is a real decision rather than a
+detail: **a declared route displaces a generated entry**, on the grounds that
+the generated one exists to guarantee an address and there now is one. The cost
+is that the Itemid changes, and an Itemid is what per-page module assignments
+and template styles are keyed to - so anything attached to the old entry is
+silently attached to nothing.
+
+Three ways to go:
+
+1. The rule above, plus moving the module assignments and template style across
+   when it fires. Most work, best result, and the only one that actually
+   collapses the alias items.
+2. Leave it. A is for pages - articles, headings, hand-made URLs - and
+   components keep the alias-item arrangement they have. Nothing breaks and the
+   main menu stays as it is.
+3. Let a display item and a generated entry share an address, with the display
+   one winning. Cheapest, but two rows claiming one URL is the thing the
+   collision check exists to prevent, and `muse routes check` would have to
+   learn to expect it.
+
+Not chosen here.
 
 ### Defects found on the way, not fixed here
 
@@ -484,7 +547,60 @@ piece that rewrites URLs on live hubs.
   for whenever that is corrected.
 - `/redirect` returns 500.
 - Admin pages throw `jQuery is not defined`.
+- The first `content` build rule looks like it inherits the current page's
+  Itemid when a link is built without one: `$item = $menu->getItem($uri->
+  getUriVar('Itemid'))` inside `if (is_null($itemid))`. It passes null, and
+  `getItem()` is `isset($this->_items[$id])`, which is always false for null.
+  That branch has never done anything; it plainly means `getActive()`. Leaving
+  it is what makes component links deterministic today, so this is a note, not
+  a fix - see the section below on what wins.
 - Deleting a component route leaves any alias menu item that pointed at it
   dangling, building URLs like `/content/?Itemid=142`. `muse routes fix` remakes
   the route under a new id and cannot mend the alias. Deletion is refused in the
   admin now, so the remaining way in is a direct database change.
+
+
+---
+
+## Which address wins, measured
+
+Asked while reviewing A: with a main menu item pointing at a component and a
+generated route for the same component, which one answers? Traced and measured
+on lucent with both present - the generated `/resources` (Itemid 140) and a
+`component` item nested in the main menu at `/nav-discover/resources-direct`
+(Itemid 219).
+
+**Parsing an incoming URL: nothing contends.** Each item answers only at its own
+`path`. The parse rule walks the menu deepest-first and takes the longest
+prefix of the request path that matches an item's `path` - and skips
+`type = 'alias'` items entirely, which is why `/nav-discover/resources` is a 404
+on a hub that has that alias in its menu. So `/resources` resolved to 140 and
+`/nav-discover/resources-direct` to 219. Both 200. There is no choice to make
+because they are different URLs.
+
+**Building a URL: the generated route wins nearly everywhere.** The build rule
+uses the Itemid it is given, and falls back to the component's own name when it
+has none. Almost nothing passes one, so almost everything builds `/resources`.
+Measured from *inside* `/nav-discover/resources-direct`, the component's own
+links still came out `/resources/browse` and `/resources/new`. The only place
+the main menu item's address appears is the main menu.
+
+**Highlighting depends on the door.** With the alias arrangement, visiting
+`/resources` lights up `item-166`, the alias in the main menu - the target's
+Itemid is what mod_menu matches on, so the nav highlights correctly. With a
+direct component item as well, visiting `/nav-discover/resources-direct` lights
+up `item-219 current active`, but visiting `/resources` still lights up the
+alias. Two doors, two highlights.
+
+**So the alias items are not redundant with B.** Putting a component directly in
+the main menu gives it a second address that the component itself never uses.
+An alias item gives the nav an entry without creating a second address, which is
+exactly the split this avoids. That is worth weighing against collapsing them:
+option 1 in the section above would have to make the main menu item *be* the
+component's entry rather than a second one beside it, and option 2 - leave the
+alias items alone - now looks better than it did.
+
+Nothing in A or B changes any of this. A only lets an item state its own `path`;
+B only guarantees every component has one. They meet in exactly one place, which
+is a display item wanting the same address as a generated entry, and that is the
+case the collision check refuses.
