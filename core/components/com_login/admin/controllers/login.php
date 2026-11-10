@@ -117,7 +117,7 @@ class Login extends AdminController
 
                         $myplugin->login($credentials, $options);
 
-                        if (isset($options['return'])) {
+                        if (!empty($options['return'])) {
                             $return = $options['return'];
                         }
                     }
@@ -129,17 +129,22 @@ class Login extends AdminController
             }
         }
 
-        $options = [
-            'action'        => 'core.login.admin',
+        // Keep what the plugin's login() put in $options (e.g. the shibboleth
+        // attributes that its onUserAuthenticate() needs); these keys take precedence
+        $options = array_merge($options, [
             'authenticator' => $authenticator,
             // The minimum group
             'group'         => 'Public Backend',
             // Make sure users are not autoregistered
             'autoregister'  => false,
-        ];
+            // Set the access control action to check.
+            'action'        => 'core.login.admin',
+        ]);
 
         // Set the application login entry point
-        $options['entry_url'] = Request::base() . 'index.php?option=com_login&task=login';
+        if (!array_key_exists('entry_url', $options)) {
+            $options['entry_url'] = Request::base() . 'index.php?option=com_login&task=login';
+        }
 
         $result = App::get('auth')->login($credentials, $options);
 
