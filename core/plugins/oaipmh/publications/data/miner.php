@@ -159,7 +159,8 @@ class Miner extends Obj implements Provider
             }
 
             $query .= " AND (
-				(CASE WHEN pv.`accepted` IS NOT NULL AND pv.`accepted` != '0000-00-00 00:00:00' THEN pv.`accepted` ELSE "
+				(CASE WHEN pv.`accepted` IS NOT NULL AND pv.`accepted` != '0000-00-00 00:00:00' THEN "
+                . "pv.`accepted` ELSE "
                 . "pv.`published_up` END) >= " . $this->database->quote($filters['from']) . "
 			)";
         }
@@ -176,7 +177,8 @@ class Miner extends Obj implements Provider
             }
 
             $query .= " AND (
-				(CASE WHEN pv.`accepted` IS NOT NULL AND pv.`accepted` != '0000-00-00 00:00:00' THEN pv.`accepted` ELSE "
+				(CASE WHEN pv.`accepted` IS NOT NULL AND pv.`accepted` != '0000-00-00 00:00:00' THEN "
+                . "pv.`accepted` ELSE "
                 . "pv.`published_up` END) < " . $this->database->quote($filters['until']) . "
 			)";
         }
@@ -440,7 +442,8 @@ class Miner extends Obj implements Provider
             "SELECT *
 			FROM `#__citations` AS a
 			LEFT JOIN `#__citations_assoc` AS n ON n.`cid`=a.`id`
-			WHERE n.`tbl`='publication' AND n.`oid`=" . $this->database->quote($id) . " AND n.`type`='owner' AND a.`published`=1
+			WHERE n.`tbl`='publication' AND n.`oid`=" . $this->database->quote($id)
+                . " AND n.`type`='owner' AND a.`published`=1
 			ORDER BY `year` DESC",
         );
         $references = $this->database->loadObjectList();
@@ -470,7 +473,8 @@ class Miner extends Obj implements Provider
             "SELECT *
 			FROM `#__citations` AS a
 			LEFT JOIN `#__citations_assoc` AS n ON n.`cid`=a.`id`
-			WHERE n.`tbl`='publication' AND n.`oid`=" . $this->database->quote($id) . " AND n.`type`!='owner' AND a.`published`=1
+			WHERE n.`tbl`='publication' AND n.`oid`=" . $this->database->quote($id)
+                . " AND n.`type`!='owner' AND a.`published`=1
 			ORDER BY `year` DESC",
         );
         $references = $this->database->loadObjectList();
