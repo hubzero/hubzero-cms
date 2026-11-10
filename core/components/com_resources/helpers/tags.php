@@ -183,10 +183,12 @@ class Tags extends Cloud
             }
             switch ($sortby) {
                 case 'users':
-                    $query .= ", (SELECT rs.users FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 ORDER BY rs.datetime DESC LIMIT 1) AS users ";
+                    $query .= ", (SELECT rs.users FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 "
+                        . "ORDER BY rs.datetime DESC LIMIT 1) AS users ";
                     break;
                 case 'jobs':
-                    $query .= ", (SELECT rs.jobs FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 ORDER BY rs.datetime DESC LIMIT 1) AS jobs ";
+                    $query .= ", (SELECT rs.jobs FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 "
+                        . "ORDER BY rs.datetime DESC LIMIT 1) AS jobs ";
                     break;
             }
             $query .= "FROM #__resources AS C ";
@@ -209,10 +211,12 @@ class Tags extends Cloud
             }
             switch ($sortby) {
                 case 'users':
-                    $query .= ", (SELECT rs.users FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 ORDER BY rs.datetime DESC LIMIT 1) AS users ";
+                    $query .= ", (SELECT rs.users FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 "
+                        . "ORDER BY rs.datetime DESC LIMIT 1) AS users ";
                     break;
                 case 'jobs':
-                    $query .= ", (SELECT rs.jobs FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 ORDER BY rs.datetime DESC LIMIT 1) AS jobs ";
+                    $query .= ", (SELECT rs.jobs FROM #__resource_stats AS rs WHERE rs.resid=C.id AND rs.period=14 "
+                        . "ORDER BY rs.datetime DESC LIMIT 1) AS jobs ";
                     break;
             }
             $query .= "FROM #__resources AS C ";
@@ -232,7 +236,8 @@ class Tags extends Cloud
             $query .= "AND C.type=" . $this->db->quote($type) . " ";
         }
         if ($type == 7) {
-            $query .= " AND TV.toolname=C.alias AND TV.state=1 AND TV.revision = (SELECT MAX(revision) FROM #__tool_version as TV WHERE TV.toolname=C.alias AND TV.state=1 GROUP BY TV.toolid) ";
+            $query .= " AND TV.toolname=C.alias AND TV.state=1 AND TV.revision = (SELECT MAX(revision) FROM "
+                . "#__tool_version as TV WHERE TV.toolname=C.alias AND TV.state=1 GROUP BY TV.toolid) ";
         }
         if (!empty($filterby) && $type == 7) {
             $fquery = " AND ((";
@@ -547,9 +552,11 @@ class Tags extends Cloud
                 $tag->raw_tag = str_replace('&', '&amp;', $tag->raw_tag);
                 if ($showsizes == 1) {
                     $size = $min_font_size + ($tag->count - $min_qty) * $step;
-                    $tll[$tag->tag] = "\t" . '<li' . $class . '><span data-size="' . round($size, 1) . 'em"><a class="tag' . ($tag->admin ? ' core' : '') . '" rel="nofollow"  href="' . Route::url('index.php?option=com_resources&task=browse&tag=' . implode(',', $lsst)) . '">' . stripslashes($tag->raw_tag) . '</a></li>' . "\n"; //' <span>' . $tag->count . '</span></a></span></li>' . "\n";
+                    $tll[$tag->tag] = "\t" . '<li' . $class . '><span data-size="' . round($size, 1) . 'em"><a '
+                        . 'class="tag' . ($tag->admin ? ' core' : '') . '" rel="nofollow"  href="' . Route::url('index.php?option=com_resources&task=browse&tag=' . implode(',', $lsst)) . '">' . stripslashes($tag->raw_tag) . '</a></li>' . "\n"; //' <span>' . $tag->count . '</span></a></span></li>' . "\n";
                 } else {
-                    $tll[$tag->tag] = "\t" . '<li' . $class . '><a class="tag' . ($tag->admin ? ' core' : '') . '" rel="nofollow" href="' . urldecode(Route::url('index.php?option=com_resources&task=browse&tag=' . implode(',', $lsst))) . '">' . stripslashes($tag->raw_tag) . '</a></li>' . "\n"; //' <span>' . $tag->count . '</span></a></li>' . "\n";
+                    $tll[$tag->tag] = "\t" . '<li' . $class . '><a class="tag' . ($tag->admin ? ' core' : '') . '" '
+                        . 'rel="nofollow" href="' . urldecode(Route::url('index.php?option=com_resources&task=browse&tag=' . implode(',', $lsst))) . '">' . stripslashes($tag->raw_tag) . '</a></li>' . "\n"; //' <span>' . $tag->count . '</span></a></li>' . "\n";
                 }
             }
             if ($sort == 'alpha') {

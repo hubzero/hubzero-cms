@@ -34,10 +34,14 @@ class MetadataTest extends Basic
         </ds:X509Data>
       </ds:KeyInfo>
     </md:KeyDescriptor>
-    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://sp.example.com/slo_post"/>
-    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://sp.example.com/slo"/>
-    <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://sp.example.com/acs_redirect" index="1"/>
-    <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://sp.example.com/acs" index="0" isDefault="true"/>
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" '
+        . 'Location="https://sp.example.com/slo_post"/>
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" '
+        . 'Location="https://sp.example.com/slo"/>
+    <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" '
+        . 'Location="https://sp.example.com/acs_redirect" index="1"/>
+    <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" '
+        . 'Location="https://sp.example.com/acs" index="0" isDefault="true"/>
   </md:SPSSODescriptor>
 </md:EntityDescriptor>';
 
@@ -157,7 +161,8 @@ class MetadataTest extends Basic
     {
         $xml = str_replace(
             'Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://sp.example.com/acs"',
-            'Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" Location="https://sp.example.com/acs_artifact"',
+            'Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" '
+                . 'Location="https://sp.example.com/acs_artifact"',
             $this->xml,
         );
 
@@ -209,12 +214,14 @@ class MetadataTest extends Basic
 
         // IdP metadata is not SP metadata
         $this->assertFalse(Metadata::parse(
-            '<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="x"><md:IDPSSODescriptor/></md:EntityDescriptor>',
+            '<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" '
+                . 'entityID="x"><md:IDPSSODescriptor/></md:EntityDescriptor>',
         ));
 
         // An SP descriptor without an ACS is unusable
         $this->assertFalse(Metadata::parse(
-            '<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="x"><md:SPSSODescriptor/></md:EntityDescriptor>',
+            '<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" '
+                . 'entityID="x"><md:SPSSODescriptor/></md:EntityDescriptor>',
         ));
     }
 
