@@ -126,6 +126,18 @@ $formAction = Route::url(
                     if (!class_exists($className)) {
                         require_once PATH_ROOT . DS . $row['entry'];
                     }
+                    // Migrations may be namespaced (the runner supports it), so
+                    // fall back to the namespace the file declares
+                    if (
+                        !class_exists($className)
+                        && preg_match(
+                            '/^\s*namespace\s+([\w\\\\]+)\s*;/m',
+                            (string) file_get_contents(PATH_ROOT . DS . $row['entry']),
+                            $ns,
+                        )
+                    ) {
+                        $className = $ns[1] . '\\' . $className;
+                    }
                     $desc = '';
                     if (class_exists($className)) {
                         $class = new ReflectionClass($className);
