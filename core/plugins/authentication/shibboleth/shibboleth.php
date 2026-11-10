@@ -593,7 +593,7 @@ class Shibboleth extends Plugin
      *
      * @access  public
      * @param   \Hubzero\Component\View  $view  View object
-     * @param   object  $tpl   Template object
+     * @param   object|null  $tpl   Template object (com_login passes none)
      * @return  void
      */
     public function display($view, $tpl)
