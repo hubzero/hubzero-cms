@@ -112,7 +112,11 @@ class Login extends AdminController
                 }
 
                 if (class_exists($className)) {
-                    if (method_exists($className, 'login')) {
+                    // Same check as displayTask(): a plugin not enabled for the administrator
+                    // gets no say here (the Guard refuses its logins anyway)
+                    $params = Plugin::params('authentication', $plugin->name);
+
+                    if (method_exists($className, 'login') && $params->get('admin_login')) {
                         $myplugin = new $className($this, (array) $plugin);
 
                         $myplugin->login($credentials, $options);
@@ -121,8 +125,6 @@ class Login extends AdminController
                             $return = $options['return'];
                         }
                     }
-
-                    $options['authenticator'] = $authenticator;
 
                     break;
                 }
