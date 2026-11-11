@@ -147,8 +147,17 @@ if (isset($_SERVER['HTTP_REFERER']) && filter_var($_SERVER['HTTP_REFERER'], FILT
                 'index.php?option=com_citations&controller=authors&citation=' . $this->row->id . '&task=display&'
                     . Session::getFormToken() . '=1',
             );
+            $updateUrl = Route::url(
+                'index.php?option=com_citations&controller=authors&citation=' . $this->row->id . '&task=update&'
+                    . Session::getFormToken() . '=1',
+            );
+            $addUrl = Route::url(
+                'index.php?option=com_citations&controller=authors&citation=' . $this->row->id . '&task=add&'
+                    . Session::getFormToken() . '=1',
+            );
             ?>
-            <fieldset class="author-manager" data-add="<?= Route::url('index.php?option=com_citations&controller=authors&citation=' . $this->row->id . '&task=add&' . Session::getFormToken() . '=1') ?>" data-update="<?= Route::url('index.php?option=com_citations&controller=authors&citation=' . $this->row->id . '&task=update&' . Session::getFormToken() . '=1') ?>" data-list="<?= $displayUrl ?>">
+            <fieldset class="author-manager" data-add="<?= $addUrl ?>" data-update="<?= $updateUrl ?>"
+                data-list="<?= $displayUrl ?>">
                     <div class="grid">
                         <div class="col span10">
                             <label for="field-author">
@@ -198,7 +207,9 @@ if (isset($_SERVER['HTTP_REFERER']) && filter_var($_SERVER['HTTP_REFERER'], FILT
                                                 . Session::getFormToken() . '=1',
                                         );
                                         ?>
-                                        <a class="delete" data-confirm="<?= Lang::txt('PLG_MEMBERS_CITATIONS_CONFIRM_DELETE') ?>" data-id="<?= $this->escape($this->author->id) ?>" href="<?= $removeUrl ?>">
+                                        <a class="delete"
+                                            data-confirm="<?= Lang::txt('PLG_MEMBERS_CITATIONS_CONFIRM_DELETE') ?>"
+                                            data-id="<?= $this->escape($this->author->id) ?>" href="<?= $removeUrl ?>">
                                             <?php echo Lang::txt('JDELETE'); ?>
                                         </a>
                                     </span>
