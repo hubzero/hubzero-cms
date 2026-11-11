@@ -82,7 +82,19 @@ $idSelected = function ($value) use ($view) {
                 <div class="asset-uploader">
                     <div class="grid">
                         <div class="col span-half">
-                            <div id="ajax-uploader" data-txt-instructions="<?= Lang::txt('PLG_MEMBERS_COLLECTIONS_CLICK_OR_DROP_FILE') ?>" data-action="<?= $jbase ?>/index.php?option=com_collections&amp;no_html=1&amp;controller=media&amp;task=upload<?php //echo &amp;dir=$dir;?>" data-list="<?= $jbase ?>/index.php?option=com_collections&amp;no_html=1&amp;controller=media&amp;task=list&amp;dir=<?php //echo $dir;?>">
+                            <?php
+                            // echo &amp;dir=$dir;
+                            // echo $dir;
+                            ?>
+                            <?php
+                            $dataActionUrl = $jbase . '/index.php?option=com_collections&amp;no_html=1'
+                                . '&amp;controller=media&amp;task=upload';
+                            $dataList = $jbase . '/index.php?option=com_collections&amp;no_html=1&amp;controller=media'
+                                . '&amp;task=list&amp;dir=';
+                            ?>
+                            <div id="ajax-uploader"
+                                data-txt-instructions="<?= Lang::txt('PLG_MEMBERS_COLLECTIONS_CLICK_OR_DROP_FILE') ?>"
+                                data-action="<?= $dataActionUrl ?>" data-list="<?= $dataList ?>">
                                 <noscript>
                                     <div class="form-group">
                                         <label for="upload">
@@ -94,7 +106,20 @@ $idSelected = function ($value) use ($view) {
                             </div>
                         </div><!-- / .col span-half -->
                         <div class="col span-half omega">
-                            <div id="link-adder" data-base="<?= rtrim(Request::base(true), '/') ?>" data-txt-delete="<?= Lang::txt('JACTION_DELETE') ?>" data-txt-instructions="<?= Lang::txt('PLG_MEMBERS_COLLECTIONS_CLICK_TO_ADD_LINK') ?>" data-action="<?= $jbase ?>/index.php?option=com_collections&amp;no_html=1&amp;controller=media&amp;task=create&amp;dir=<?php //echo $dir;?>" data-list="<?= $jbase ?>/index.php?option=com_collections&amp;no_html=1&amp;controller=media&amp;task=list&amp;dir=<?php //echo $dir;?>">
+                            <?php
+                            // echo $dir;
+                            // echo $dir;
+                            ?>
+                            <?php
+                            $dataActionUrl = $jbase . '/index.php?option=com_collections&amp;no_html=1'
+                                . '&amp;controller=media&amp;task=create&amp;dir=';
+                            $dataList = $jbase . '/index.php?option=com_collections&amp;no_html=1&amp;controller=media'
+                                . '&amp;task=list&amp;dir=';
+                            ?>
+                            <div id="link-adder" data-base="<?= rtrim(Request::base(true), '/') ?>"
+                                data-txt-delete="<?= Lang::txt('JACTION_DELETE') ?>"
+                                data-txt-instructions="<?= Lang::txt('PLG_MEMBERS_COLLECTIONS_CLICK_TO_ADD_LINK') ?>"
+                                data-action="<?= $dataActionUrl ?>" data-list="<?= $dataList ?>">
                                 <noscript>
                                     <div class="form-group">
                                         <label for="add-link">
