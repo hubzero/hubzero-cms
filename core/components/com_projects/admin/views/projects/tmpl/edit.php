@@ -348,14 +348,16 @@ $paramsLayoutSelected = function ($value) use ($view) {
                     <legend><?php echo Lang::txt('COM_PROJECTS_FILES'); ?></legend>
 
                     <div class="input-wrap">
-                        <label for="param-quota"><?= Lang::txt('Files Quota') ?>: <?= ' (' . Lang::txt('COM_PROJECTS_FILES_GBYTES') . ')' ?></label>
+                        <label for="param-quota"><?= Lang::txt('Files Quota') ?>:
+                            <?= ' (' . Lang::txt('COM_PROJECTS_FILES_GBYTES') . ')' ?></label>
                         <input name="params[quota]" id="param-quota" maxlength="100" type="text"
                             value="<?= ProjectsHtml::convertSize($quota, 'b', 'GB', 2) ?>"
                             class="short" />
                     </div>
 
                     <div class="input-wrap">
-                        <label for="param-pubQuota"><?= Lang::txt('Publications Quota') ?>: <?= ' (' . Lang::txt('COM_PROJECTS_FILES_GBYTES') . ')' ?></label>
+                        <label for="param-pubQuota"><?= Lang::txt('Publications Quota') ?>:
+                            <?= ' (' . Lang::txt('COM_PROJECTS_FILES_GBYTES') . ')' ?></label>
                         <input name="params[pubQuota]" id="param-pubQuota" maxlength="100" type="text"
                             value="<?= ProjectsHtml::convertSize($pubQuota, 'b', 'GB', 2) ?>"
                             class="short" />
@@ -368,7 +370,15 @@ $paramsLayoutSelected = function ($value) use ($view) {
                     <?php } ?>
 
                     <div class="input-wrap">
-                        <?= Lang::txt('Maintenance options:') ?> &nbsp; <a href="<?= Route::url('index.php?option=' . $this->option . '&controller=' . $this->controller . '&task=gitgc&id=' . $this->model->get('id')) ?>"><?= Lang::txt('git gc --aggressive') ?></a> [<?= Lang::txt('Takes minutes to run') ?>]
+                        <?php
+                        $gitgcUrl = Route::url(
+                            'index.php?option=' . $this->option . '&controller=' . $this->controller . '&task=gitgc&id='
+                                . $this->model->get('id'),
+                        );
+                        ?>
+                        <?= Lang::txt('Maintenance options:') ?> &nbsp; <a
+                            href="<?= $gitgcUrl ?>"><?= Lang::txt('git gc --aggressive') ?></a>
+                            [<?= Lang::txt('Takes minutes to run') ?>]
                     </div>
 
                     <?php if ($cEnabled) { ?>
@@ -384,7 +394,8 @@ $paramsLayoutSelected = function ($value) use ($view) {
                                         . '&task=fixsync&id=' . $this->model->get('id'),
                                 );
                                 ?>
-                                <a href="<?= $fixsyncUrl ?>"><?= Lang::txt('download sync log') ?></a> &nbsp; [<?= Lang::txt('Also fixes stalled sync') ?>]
+                                <a href="<?= $fixsyncUrl ?>"><?= Lang::txt('download sync log') ?></a> &nbsp;
+                                    [<?= Lang::txt('Also fixes stalled sync') ?>]
                             <?php } ?>
                         </div>
                     <?php } ?>

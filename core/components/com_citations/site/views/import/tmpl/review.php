@@ -84,7 +84,11 @@ $no_show = ["errors","duplicate"];
                             <tr>
                                 <!--<td>&nbsp;&nbsp;&nbsp;&nbsp;</td>-->
                                 <td>
-                                    <span class="citation-title"><u><?= Lang::txt('COM_CITATIONS_IMPORT_DUPLICATE') ?></u>: <?= $this->escape(html_entity_decode((string) $c['title'])) ?></span>
+                                    <?php
+                                    $importDuplicateText = Lang::txt('COM_CITATIONS_IMPORT_DUPLICATE');
+                                    ?>
+                                    <span class="citation-title"><u><?= $importDuplicateText ?></u>:
+                                        <?= $this->escape(html_entity_decode((string) $c['title'])) ?></span>
                                     <?php
                                     $clickMoreText = Lang::txt('COM_CITATIONS_IMPORT_SHOW_CITATION_DETAILS');
                                     ?>
@@ -108,7 +112,8 @@ $no_show = ["errors","duplicate"];
                                                             type="radio"
                                                             class="citation_require_attention_option"
                                                             name="citation_action_attention[<?php echo $counter; ?>]"
-                                                            value="both" /> <?= Lang::txt('COM_CITATIONS_IMPORT_CITATION_KEEP') ?>
+                                                            value="both" />
+                                                                <?= Lang::txt('COM_CITATIONS_IMPORT_CITATION_KEEP') ?>
                                                     </label>
                                                     <label>
                                                         <input
