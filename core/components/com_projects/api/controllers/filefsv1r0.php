@@ -710,15 +710,15 @@ class Filefsv1r0 extends ApiController
             $view->set('file', isset($collector[0]) ? $collector[0] : null);
 
             // Get last revision
-            if (!$view->file->get('converted') && !$hash) {
-                $params['file'] = $view->file;
+            if (!$view->get('file')->get('converted') && !$hash) {
+                $params['file'] = $view->get('file');
                 $hash = $this->repo->getLastRevision($params);
-                $view->file->set('hash', $hash);
+                $view->get('file')->set('hash', $hash);
             }
             $view->set('option', $this->option);
             $view->set('model', $this->model);
 
-            if (!($view->file instanceof \Components\Projects\Models\File)) {
+            if (!($view->get('file') instanceof \Components\Projects\Models\File)) {
                 $view->setError(Lang::txt('PLG_PROJECTS_FILES_ERROR_FILE_INFO_NOT_FOUND'));
             }
             return $view->loadTemplate();

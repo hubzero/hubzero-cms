@@ -84,8 +84,8 @@ class Courses extends AdminController
         ]);
 
         // In case limit has been changed, adjust limitstart accordingly
-        $limit = $this->view->filters['limit'];
-        $start = $this->view->filters['start'];
+        $limit = $this->view->get('filters')['limit'];
+        $start = $this->view->get('filters')['start'];
         $this->view->filters['start'] = ($limit != 0 ? (floor($start / $limit) * $limit) : 0);
 
         $model = \Components\Courses\Models\Courses::getInstance();
@@ -130,8 +130,8 @@ class Courses extends AdminController
 
         $this->view->set('row', $row);
 
-        if (!$this->view->row->exists()) {
-            $this->view->row->set('state', 3);
+        if (!$this->view->get('row')->exists()) {
+            $this->view->get('row')->set('state', 3);
         }
 
         // Set any errors

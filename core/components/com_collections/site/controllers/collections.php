@@ -64,17 +64,17 @@ class Collections extends SiteController
             'state'   => 1,
             'access'  => (!User::isGuest() ? [0, 1] : 0),
         ]);
-        if ($this->view->filters['id']) {
+        if ($this->view->get('filters')['id']) {
             $this->view->filters['object_type'] = 'site';
         }
 
         $this->view->set('collection', new Collection());
 
         $this->view->filters['count'] = true;
-        $this->view->set('total', $this->view->collection->posts($this->view->filters));
+        $this->view->set('total', $this->view->get('collection')->posts($this->view->filters));
 
         $this->view->filters['count'] = false;
-        $this->view->set('rows', $this->view->collection->posts($this->view->filters));
+        $this->view->set('rows', $this->view->get('collection')->posts($this->view->filters));
 
         $model = Archive::getInstance();
 
@@ -110,7 +110,7 @@ class Collections extends SiteController
             'state'   => 1,
             'access'  => (!User::isGuest() ? [0, 1] : 0),
         ]);
-        if ($this->view->filters['id']) {
+        if ($this->view->get('filters')['id']) {
             $this->view->filters['object_type'] = 'site';
         }
 
@@ -150,14 +150,14 @@ class Collections extends SiteController
             'state'   => 1,
             'access'  => (!User::isGuest() ? [0, 1] : 0),
         ]);
-        if ($this->view->filters['id']) {
+        if ($this->view->get('filters')['id']) {
             $this->view->filters['object_type'] = 'site';
         }
 
         $this->view->set('collection', new Collection());
 
         $this->view->filters['count'] = true;
-        $this->view->set('total', $this->view->collection->posts($this->view->filters));
+        $this->view->set('total', $this->view->get('collection')->posts($this->view->filters));
 
         $model = Archive::getInstance();
 

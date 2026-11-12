@@ -125,8 +125,8 @@ class Pages extends AdminController
 
         // get the page & version objects
         $this->view->set('page', new Page($id));
-        $this->view->set('version', $this->view->page->version());
-        $this->view->set('firstversion', $this->view->page->version(1));
+        $this->view->set('version', $this->view->get('page')->version());
+        $this->view->set('firstversion', $this->view->get('page')->version(1));
 
         // get a list of all pages for creating module menu
         $pageArchive = Page\Archive::getInstance();
@@ -566,7 +566,7 @@ class Pages extends AdminController
         if ($return != 0) {
             $this->view->setLayout('errors');
             $this->view->set('error', (isset($output[0])) ? $output[0] : '');
-            $this->view->set('error', str_replace($file, '"' . $page->get('title') . '"', $this->view->error));
+            $this->view->set('error', str_replace($file, '"' . $page->get('title') . '"', $this->view->get('error')));
             $this->view->set('page', $page);
             $this->view->option = $this->option;
             $this->view->controller = $this->controller;

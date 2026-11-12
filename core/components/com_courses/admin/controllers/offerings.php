@@ -91,24 +91,24 @@ class Offerings extends AdminController
         ]);
 
         $this->view->set('course', \Components\Courses\Models\Course::getInstance($this->view->filters['course']));
-        if (!$this->view->course->exists()) {
+        if (!$this->view->get('course')->exists()) {
             App::redirect(
                 Route::url('index.php?option=' . $this->option . '&controller=courses', false),
             );
         }
 
         // In case limit has been changed, adjust limitstart accordingly
-        $this->view->filters['start'] = ($this->view->filters['limit'] != 0 ? (floor(
-            $this->view->filters['start'] / $this->view->filters['limit'],
-        ) * $this->view->filters['limit']) : 0);
+        $this->view->filters['start'] = ($this->view->get('filters')['limit'] != 0 ? (floor(
+            $this->view->get('filters')['start'] / $this->view->get('filters')['limit'],
+        ) * $this->view->get('filters')['limit']) : 0);
 
         $this->view->filters['count'] = true;
 
-        $this->view->set('total', $this->view->course->offerings($this->view->filters));
+        $this->view->set('total', $this->view->get('course')->offerings($this->view->filters));
 
         $this->view->filters['count'] = false;
 
-        $this->view->set('rows', $this->view->course->offerings($this->view->filters));
+        $this->view->set('rows', $this->view->get('course')->offerings($this->view->filters));
 
         // Set any errors
         foreach ($this->getErrors() as $error) {
@@ -142,8 +142,8 @@ class Offerings extends AdminController
 
         $this->view->set('row', $model);
 
-        if (!$this->view->row->get('course_id')) {
-            $this->view->row->set('course_id', Request::getInt('course', 0));
+        if (!$this->view->get('row')->get('course_id')) {
+            $this->view->get('row')->set('course_id', Request::getInt('course', 0));
         }
 
         $this->view->set('course', \Components\Courses\Models\Course::getInstance($this->view->row->get('course_id')));
