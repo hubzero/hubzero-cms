@@ -21,14 +21,14 @@ class Filesystem
     /**
      * AdapterInterface
      *
-     * @public object
+     * @var object|null
      */
     protected $adapter;
 
     /**
      * Macros list
      *
-     * @public array
+     * @var array
      */
     protected $macros = [];
 

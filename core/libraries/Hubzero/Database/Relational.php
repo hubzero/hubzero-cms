@@ -231,14 +231,14 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * This will defined as the static/calling class' name.
      * It's used when building relationships between classes.
      *
-     * @public string
+     * @var string|null
      **/
     private $modelName = null;
 
     /**
      * The database model namespace
      *
-     * @public string
+     * @var string|null
      **/
     private $modelNamespace = null;
 
@@ -249,21 +249,21 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * so this should save us some time by storing the results
      * for future reference.
      *
-     * @public array
+     * @var array
      **/
     private $methods = [];
 
     /**
      * The database query object
      *
-     * @public \Hubzero\Database\Query
+     * @var \Hubzero\Database\Query|null
      **/
     private $query = null;
 
     /**
      * The database connection used by the query object
      *
-     * @public \Hubzero\Database\Driver|object
+     * @var \Hubzero\Database\Driver|object|null
      **/
     public static $connection = null;
 
@@ -291,14 +291,14 @@ class Relational implements \IteratorAggregate, \ArrayAccess
     /**
      * Whether or not we're caching query results
      *
-     * @public string
+     * @var string
      **/
     private $noCache = false;
 
     /**
      * The relationships on this model
      *
-     * @public array
+     * @var array
      **/
     private $relationships = [];
 
@@ -308,7 +308,7 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * When a relationship with orphanRemoval enabled is loaded, we store
      * the original IDs here. On save, we compare current IDs to find orphans.
      *
-     * @public array
+     * @var array
      **/
     private $originalRelationshipIds = [];
 
@@ -322,21 +322,21 @@ class Relational implements \IteratorAggregate, \ArrayAccess
     /**
      * The forwards for the model (i.e. other places to look for attributes)
      *
-     * @public array
+     * @var array
      **/
     private $forwards = [];
 
     /**
      * The includes set on the model for eager loading
      *
-     * @public array
+     * @var array
      **/
     private $includes = [];
 
     /**
      * The model data returned as the result of a query, or set for saving
      *
-     * @public array
+     * @var array
      **/
     private $attributes = [];
 
@@ -361,7 +361,7 @@ class Relational implements \IteratorAggregate, \ArrayAccess
     /**
      * The parent iterator if this model was retrieved as part of a larger rows collection
      *
-     * @public \Hubzero\Database\Rows
+     * @var \Hubzero\Database\Rows|null
      **/
     private $collection = null;
 
@@ -372,14 +372,14 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * overwritten by a given subclass. Definition of this property likely
      * indicates some derivation from standard naming conventions.
      *
-     * @public string
+     * @var string|null
      **/
     protected $table = null;
 
     /**
      * An alias to apply to the table for initial query building
      *
-     * @public string
+     * @var string|null
      **/
     protected $tableAlias = null;
 
@@ -392,7 +392,7 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      *
      * @FIXME: could we infer this once our models are properly namespaced?
      *
-     * @public string
+     * @var string|null
      **/
     protected $namespace = null;
 
@@ -401,14 +401,14 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      *
      * It defaults to 'id', but can be overwritten by a subclass.
      *
-     * @public string
+     * @var string
      **/
     protected $pk = 'id';
 
     /**
      * Fields that have content that can/should be parsed
      *
-     * @public array
+     * @var array
      **/
     protected $parsed = [];
 
@@ -425,7 +425,7 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * - Array: ['register', 'update'] - in multiple scenarios
      * - Omitted: applies to all scenarios
      *
-     * @public array
+     * @var array
      * @see  \Hubzero\Database\Rules
      **/
     protected $rules = [];
@@ -446,14 +446,14 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      * This can be overwritten in a model or by calling
      * the order method on the query object.
      *
-     * @public string
+     * @var string
      **/
     public $orderBy = 'id';
 
     /**
      * Default order direction for select queries
      *
-     * @public string
+     * @var string
      **/
     public $orderDir = 'asc';
 
@@ -462,42 +462,42 @@ class Relational implements \IteratorAggregate, \ArrayAccess
      *
      * This will also get set on the rows object if applicable.
      *
-     * @public \Hubzero\Database\Pagination|null
+     * @var \Hubzero\Database\Pagination|null
      **/
     public $pagination = null;
 
     /**
      * Automatic fields to populate every time a row is touched
      *
-     * @public array
+     * @var array
      **/
     public $always = [];
 
     /**
      * Automatic fields to populate every time a row is created
      *
-     * @public array
+     * @var array
      **/
     public $initiate = [];
 
     /**
      * Automatic fields to populate every time a row is updated
      *
-     * @public array
+     * @var array
      **/
     public $renew = [];
 
     /**
      * Any associative elements
      *
-     * @public object
+     * @var object|null
      **/
     public $associated = null;
 
     /**
      * Cached list of class methods
      *
-     * @public array
+     * @var array
      **/
     private static $classMethods = [];
 

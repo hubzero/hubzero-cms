@@ -16,14 +16,14 @@ class Base
     /**
      * Fields available in this log and their default visibility
      *
-     * @public array
+     * @var array
      **/
     protected static $fields = [];
 
     /**
      * If dates/times are present, how are they formatted
      *
-     * @public string
+     * @var string|null
      **/
     protected static $dateFormat = null;
 

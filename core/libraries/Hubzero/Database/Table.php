@@ -28,49 +28,49 @@ abstract class Table extends \stdClass
     /**
      * Name of the database table to model.
      *
-     * @public string
+     * @var string
      */
     protected $tableName = '';
 
     /**
      * Name of the primary key field in the table.
      *
-     * @public string
+     * @var string
      */
     protected $tableKey = '';
 
     /**
      * Database connector object.
      *
-     * @public object
+     * @var object|null
      */
     protected $db;
 
     /**
      * Should rows be tracked as ACL assets?
      *
-     * @public boolean
+     * @var boolean
      */
     protected $trackAssets = false;
 
     /**
      * The rules associated with this record.
      *
-     * @public object  A Access Rules object.
+     * @var object|null  A Access Rules object.
      */
     protected $assetRules;
 
     /**
      * Indicator that the tables have been locked.
      *
-     * @public boolean
+     * @var boolean
      */
     protected $tableLocked = false;
 
     /**
      * Cached table field descriptions
      *
-     * @public array
+     * @var array|null
      */
     private $fieldCache = null;
 

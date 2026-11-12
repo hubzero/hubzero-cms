@@ -37,42 +37,42 @@ class Form
     /**
      * The Registry data store for form fields during display.
      *
-     * @public object
+     * @var object|null
      */
     protected $data;
 
     /**
      * The form object errors array.
      *
-     * @public array
+     * @var array
      */
     protected $errors = [];
 
     /**
      * The name of the form instance.
      *
-     * @public string
+     * @var string|null
      */
     protected $name;
 
     /**
      * The form object options for use in rendering and validation.
      *
-     * @public array
+     * @var array
      */
     protected $options = [];
 
     /**
      * The form XML definition.
      *
-     * @public object
+     * @var object|null
      */
     protected $xml;
 
     /**
      * Form instances.
      *
-     * @public array
+     * @var array
      */
     protected static $forms = [];
 

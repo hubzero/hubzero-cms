@@ -21,21 +21,21 @@ class Migration
     /**
      * Paths in which to search for migration scripts
      *
-     * @public array
+     * @var array
      **/
     private $searchPaths = [];
 
     /**
      * Array holding paths to migration scripts
      *
-     * @public array
+     * @var array
      **/
     private $files = [];
 
     /**
      * Array holding files affected during this migration (i.e. those that are/would be run)
      *
-     * @public array
+     * @var array
      **/
     private $affectedFiles = [];
 
@@ -45,42 +45,42 @@ class Migration
      * If an alternate db is given, this db will hold the connection to the
      * primary hub database where the extensions and logs tables are found
      *
-     * @public string
+     * @var \Hubzero\Database\Driver|null
      **/
     private $db = null;
 
     /**
      * Alternate db, passed to migrations if specified
      *
-     * @public string
+     * @var \Hubzero\Database\Driver|null
      **/
     private $runDb = null;
 
     /**
      * Log messages themselves (stored as array to return to browser, or other client)
      *
-     * @public array
+     * @var array
      **/
     private $log = [];
 
     /**
      * Array of callbacks
      *
-     * @public array
+     * @var array|null
      **/
     private $callbacks;
 
     /**
      * Table holding migration entries
      *
-     * @public string
+     * @var string
      **/
     private $tbl_name = '#__migrations';
 
     /**
      * Whether or not to ignore callbacks
      *
-     * @public bool
+     * @var bool
      **/
     private $ignoreCallbacks = false;
 
@@ -90,7 +90,7 @@ class Migration
      * When enabled, wraps all migrations in a single transaction.
      * If any migration fails, the entire batch is rolled back.
      *
-     * @public bool
+     * @var bool
      **/
     private $allOrNothing = false;
 
