@@ -230,7 +230,7 @@ class Attachment extends Table
      *
      * @param   integer  $vid   pub version id
      * @param   array    $find
-     * @return  object|false
+     * @return  array|false|null
      */
     public function getConnections($vid = null, $find = [])
     {
@@ -258,7 +258,7 @@ class Attachment extends Table
      *
      * @param   integer  $versionid  pub version id
      * @param   array    $filters
-     * @return  object|false
+     * @return  array|string|false|null
      */
     public function getAttachments($versionid, $filters = [])
     {
@@ -343,7 +343,7 @@ class Attachment extends Table
      * Get attachments count
      *
      * @param   integer  $versionid  pub version id
-     * @return  int
+     * @return  string|null
      */
     public function getAttachmentsCount($versionid)
     {
@@ -769,7 +769,7 @@ class Attachment extends Table
     /**
      * Get the last number in an ordering
      *
-     * @return  integer
+     * @return  string|null
      */
     public function getLastOrder()
     {
