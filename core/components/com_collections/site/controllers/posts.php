@@ -273,8 +273,8 @@ class Posts extends SiteController
             ];
             $viewCounts = $this->view->get('counts');
             $viewCounts['collections'] = $this->model->collections($filters);
+            $viewCounts['posts'] = $this->model->posts($filters);
             $this->view->set('counts', $viewCounts);
-            $this->view->counts['posts'] = $this->model->posts($filters);
         }
 
         // Push error messages ot the view
