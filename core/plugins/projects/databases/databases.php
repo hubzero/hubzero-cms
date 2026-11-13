@@ -47,7 +47,7 @@ class Databases extends Plugin
     /**
      * Store output message
      *
-     * @var  array
+     * @var  string
      */
     public $dataviewer = 'dataviewer';
 
@@ -61,7 +61,7 @@ class Databases extends Plugin
     /**
      * Store internal message
      *
-     * @var  array
+     * @var  string|null
      */
     protected $msg = null;
 

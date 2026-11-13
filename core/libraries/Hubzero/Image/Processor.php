@@ -28,21 +28,21 @@ class Processor extends Obj
     /**
      * Manipulated image data
      *
-     * @var  string
+     * @var  \GdImage|false|null
      */
     private $resource = null;
 
     /**
      * Image type (png, gif, jpg)
      *
-     * @var  string
+     * @var  int
      */
     private $image_type = IMAGETYPE_PNG;
 
     /**
      * EXIF image data
      *
-     * @var  string
+     * @var  array|false|null
      */
     private $exif_data = null;
 
