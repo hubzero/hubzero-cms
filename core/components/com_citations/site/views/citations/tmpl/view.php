@@ -144,7 +144,7 @@ $area = Request::getString('area', 'about');
                     if (!empty($matches)) {
                         if (is_numeric($matches[1])) {
                             $user = User::getInstance($matches[1]);
-                            if (is_object($user)) {
+                            if ($user->get('id')) {
                                 $a[] = '<a rel="external" href="'
                                     . Route::url('index.php?option=com_members&id=' . $matches[1]) . '">'
                                     . $this->escape(str_replace($matches[0], '', $author)) . '</a>';
@@ -539,7 +539,7 @@ $area = Request::getString('area', 'about');
                 <?php endif; ?>
 
                 <?php if (isset($citation->uid)) : ?>
-                    <?php if (is_object($profile) && $profile->get('id')) : ?>
+                    <?php if ($profile->get('id')) : ?>
                         <tr>
                             <th><?php echo Lang::txt('COM_CITATIONS_SUBMITTED_BY'); ?></th>
                             <td>

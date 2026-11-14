@@ -324,7 +324,7 @@ class Support extends Plugin
                     if ($submitter->login) {
                         // Get the user's account
                         $user = User::getInstance($submitter->login);
-                        if (is_object($user) && $user->get('id')) {
+                        if ($user->get('id')) {
                             $name  = $user->get('name');
                             $email = $user->get('email');
                         }
@@ -874,7 +874,7 @@ class Support extends Plugin
             } else {
                 // Get the user's account
                 $user = User::getInstance($owner);
-                if (!is_object($user) || !$user->get('id')) {
+                if (!$user->get('id')) {
                     continue;
                 }
 

@@ -1123,7 +1123,7 @@ class Tickets extends SiteController
         // Log activity
         $creator = User::getInstance($row->get('login'));
 
-        if ($creator && $creator->get('id')) {
+        if ($creator->get('id')) {
             Event::trigger('system.logActivity', [
                 'activity' => [
                     'action'      => 'created',
@@ -1197,7 +1197,7 @@ class Tickets extends SiteController
                         foreach ($group->get('managers') as $manager) {
                             $manager = User::getInstance($manager);
 
-                            if (!$manager || !$manager->get('id')) {
+                            if (!$manager->get('id')) {
                                 continue;
                             }
 
@@ -1875,7 +1875,7 @@ class Tickets extends SiteController
         ];
 
         $creator = User::getInstance($ticket->get('login'));
-        if ($creator && $creator->get('id')) {
+        if ($creator->get('id')) {
             $recipients[] = ['user', $creator->get('id')];
         }
         if ($ticket->get('owner')) {
@@ -2515,7 +2515,7 @@ class Tickets extends SiteController
                         $users[] = Html::select('optgroup', stripslashes($hzg->description));
                         foreach ($members as $member) {
                             $u = User::getInstance($member);
-                            if (!(is_object($u) && $u->get('block') == '0')) {
+                            if (!($u->get('block') == '0')) {
                                 continue;
                             }
 
@@ -2538,7 +2538,7 @@ class Tickets extends SiteController
 
                 foreach ($members as $member) {
                     $u = User::getInstance($member);
-                    if (!(is_object($u) && $u->get('block') == '0')) {
+                    if (!($u->get('block') == '0')) {
                         continue;
                     }
 
@@ -2569,7 +2569,7 @@ class Tickets extends SiteController
             }
             if (!$found) {
                 $ou = User::getInstance($active);
-                if (is_object($ou) && $ou->get('id')) {
+                if ($ou->get('id')) {
                     $m = new \stdClass();
                     $m->value = $ou->get('id');
                     $m->text  = $ou->get('name');
