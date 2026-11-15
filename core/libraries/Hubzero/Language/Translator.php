@@ -277,6 +277,7 @@ class Translator extends Obj
      * @param   boolean  $jsSafe                Make the result javascript safe
      * @param   boolean  $interpretBackSlashes  Interpret \t and \n
      * @return  string   The translation of the string
+     * @phpstan-impure
      */
     public function translate($string, $jsSafe = false, $interpretBackSlashes = true)
     {
@@ -356,7 +357,7 @@ class Translator extends Obj
     /**
      * Getter for transliteration function
      *
-     * @return  string  Function name or the actual function for PHP 5.3.
+     * @return  callable|string|array|null  The transliterator, null when none is set
      */
     public function getTransliterator()
     {

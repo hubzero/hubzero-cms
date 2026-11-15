@@ -19,13 +19,6 @@ use PHPUnit\Framework\TestCase;
  */
 class LoaderTest extends TestCase
 {
-    /**
-     * Hubzero\Template\Loader
-     *
-     * @var  object
-     */
-    private $instance;
-
     private $loader;
 
     /**
@@ -326,7 +319,6 @@ class LoaderTest extends TestCase
         // Load admin template by client name
         $template = $this->loader->load();
 
-        $this->assertTrue(is_object($template));
         $this->assertEquals($template->template, 'system');
     }
 

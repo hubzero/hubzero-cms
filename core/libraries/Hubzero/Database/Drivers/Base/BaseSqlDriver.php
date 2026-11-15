@@ -204,6 +204,7 @@ abstract class BaseSqlDriver extends PdoDriver
      *
      * @param   string  $table  The table we're looking for
      * @return  bool
+     * @phpstan-impure
      */
     public function tableExists($table)
     {
@@ -239,6 +240,7 @@ abstract class BaseSqlDriver extends PdoDriver
      * @param   string  $table  A table name
      * @param   string  $field  A field name
      * @return  bool
+     * @phpstan-impure
      */
     public function tableHasField($table, $field)
     {
@@ -1050,7 +1052,7 @@ abstract class BaseSqlDriver extends PdoDriver
      * Gets the primary key of a table
      *
      * @param   string  $table  The table name
-     * @return  string|bool
+     * @return  string|bool|null  The key column; false or null when the table has none
      */
     abstract public function getPrimaryKey($table);
 

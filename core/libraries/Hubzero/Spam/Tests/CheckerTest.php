@@ -88,24 +88,27 @@ class CheckerTest extends Basic
 
         $detectors = $service->getDetectors();
 
-        $this->assertTrue(is_array($detectors), 'Getting all detectors should return an array');
         $this->assertCount(1, $detectors, 'Get detectors should have returned one detector');
         $this->assertEquals($detectors, $data);
     }
 
     /**
-     * Test that getReport() returns an array
+     * Test that getReport() holds one entry per detector after a check
      *
      * @return  void
      **/
     public function testGetReport()
     {
+        // Nothing is reported until something is checked
+        $this->assertSame([], (new Checker())->getReport());
+
         $service = new Checker();
         $service->registerDetector(new Detector());
-
+        $service->check(['text' => 'this is spam']);
         $report = $service->getReport();
 
-        $this->assertTrue(is_array($report));
+        $this->assertCount(1, $report);
+        $this->assertTrue($report[0]['is_spam']);
     }
 
     /**
@@ -131,7 +134,6 @@ class CheckerTest extends Basic
         $this->assertTrue($result->isSpam());
 
         $messages = $result->getMessages();
-        $this->assertTrue(is_array($messages));
         $this->assertTrue(in_array('Text contained the word "spam".', $messages));
 
         // Make sure string processors do their job

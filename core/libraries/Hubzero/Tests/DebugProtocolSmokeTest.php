@@ -25,9 +25,8 @@ namespace Hubzero\Tests {
     {
         protected function setUp(): void
         {
-            if (is_a('\\App', DebugSmokeAppStub::class, true)) {
-                DebugSmokeAppStub::reset();
-            }
+            // The stub's own state; clearing it is harmless when App is not the stub
+            DebugSmokeAppStub::reset();
 
             \App::set('response', new DebugSmokeResponseStub());
             \App::set('config', new DebugSmokeConfigStub(['debug' => false]));
