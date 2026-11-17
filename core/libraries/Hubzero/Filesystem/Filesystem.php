@@ -247,7 +247,7 @@ class Filesystem
     {
         $path = Util::normalizePath($path);
 
-        return $this->adapter->name($path);
+        return (string) $this->adapter->name($path);
     }
 
     /**
@@ -286,7 +286,7 @@ class Filesystem
     {
         $path = Util::normalizePath($path);
 
-        return $this->adapter->size($path);
+        return (int) $this->adapter->size($path);
     }
 
     /**

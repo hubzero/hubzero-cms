@@ -204,7 +204,7 @@ class File extends Obj
      */
     public function isDeclaration()
     {
-        return $this->declaration;
+        return (bool) $this->declaration;
     }
 
     /**
@@ -441,7 +441,7 @@ class File extends Obj
             return 0;
         }
 
-        return filemtime($source);
+        return (int) filemtime($source);
     }
 
     /**
