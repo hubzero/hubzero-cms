@@ -105,8 +105,8 @@ class Attachments extends Obj
      * @param   integer  $elementId
      * @param   \Components\Publications\Models\Publication  $pub
      * @param   object   $params
-     * @param   object   $oldVersion
-     * @param   object   $newVersion
+     * @param   \Components\Publications\Tables\Version   $oldVersion
+     * @param   \Components\Publications\Tables\Version   $newVersion
      * @return  void
      */
     public function transferData($name, $element, $elementId, $pub, $params, $oldVersion, $newVersion)
@@ -310,8 +310,14 @@ class Attachments extends Obj
      * Draws attachment
      *
      * @param   string   $name
-     * @param   object   $attachment
-     * @param   object   $view
+     * @param   \stdClass   $attachment
+     * @param   \Hubzero\Plugin\View&object{
+     *     elementId: mixed,
+     *     manifest: mixed,
+     *     master: mixed,
+     *     pub: mixed,
+     *     viewer: mixed,
+     * }  $view
      * @param   integer  $ordering
      * @return  mixed    object or bool
      */

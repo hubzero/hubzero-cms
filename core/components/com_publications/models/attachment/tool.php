@@ -235,8 +235,8 @@ class Tool extends Base
      * @param   \Components\Publications\Models\Publication  $pub
      * @param   \stdClass   $blockParams
      * @param   array<mixed>    $attachments
-     * @param   object   $oldVersion
-     * @param   object   $newVersion
+     * @param   \Components\Publications\Tables\Version   $oldVersion
+     * @param   \Components\Publications\Tables\Version   $newVersion
      * @return  bool
      */
     public function transferData($elementparams, $elementId, $pub, $blockParams, $attachments, $oldVersion, $newVersion)
@@ -417,7 +417,7 @@ class Tool extends Base
     /**
      * Update attachment properties
      *
-     * @param   object   $row
+     * @param   \Components\Publications\Tables\Attachment   $row
      * @param   \stdClass   $element
      * @param   integer  $elementId
      * @param   \Components\Publications\Models\Publication  $pub
@@ -498,8 +498,14 @@ class Tool extends Base
     /**
      * Build Data object
      *
-     * @param   object   $att
-     * @param   object   $view
+     * @param   \stdClass   $att
+     * @param   \Hubzero\Plugin\View&object{
+     *     elementId: mixed,
+     *     manifest: mixed,
+     *     master: mixed,
+     *     pub: mixed,
+     *     viewer: mixed,
+     * }  $view
      * @param   integer  $i
      * @return  \stdClass
      */
@@ -508,7 +514,7 @@ class Tool extends Base
         $data = new stdClass();
         $data->row      = $att;
         $data->ordering = $i;
-        $data->editUrl  = $view->editUrl;
+        $data->editUrl  = $view->pub->link('editversion');
         $data->id       = $att->id;
         $data->props    = $view->master->block . '-' . $view->master->blockId . '-' . $view->elementId;
         $data->viewer   = $view->viewer;
