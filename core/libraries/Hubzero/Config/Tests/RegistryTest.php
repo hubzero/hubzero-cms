@@ -79,6 +79,25 @@ class RegistryTest extends TestCase
     }
 
     /**
+     * A registry built from another registry holds a copy of its values
+     *
+     * @return  void
+     **/
+    public function testConstructFromRegistry()
+    {
+        $source = new Registry(['admin_login' => '1', 'deep' => ['a' => 'b']]);
+
+        $copy = new Registry($source);
+
+        $this->assertSame('1', $copy->get('admin_login'));
+        $this->assertSame('b', $copy->get('deep.a'));
+
+        // A copy, not the same data
+        $copy->set('deep.a', 'c');
+        $this->assertSame('b', $source->get('deep.a'));
+    }
+
+    /**
      * Tests the has() method
      *
      * @return  void

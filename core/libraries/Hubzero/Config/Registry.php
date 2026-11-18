@@ -293,6 +293,13 @@ class Registry implements \JsonSerializable, \ArrayAccess, \IteratorAggregate, \
      */
     public function parse($data, $format = '', $options = [])
     {
+        // A Registry keeps its values out of sight of get_object_vars(), so
+        // bind() would have copied none of them: a plugin's params, which the
+        // plugin loader turns into a Registry, came out empty
+        if ($data instanceof self) {
+            $data = $data->toObject();
+        }
+
         if (is_array($data) || is_object($data)) {
             $this->bind($this->data, $data);
         } elseif (!empty($data) && is_string($data)) {
