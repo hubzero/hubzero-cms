@@ -13,8 +13,10 @@ defined('_HZEXEC_') or die();
  * What this template is given.
  *
  * @var \Hubzero\Component\View&object{
+ *     existingAccount: array{email: string}|null,
  *     fields: mixed,
  *     isSelf: mixed,
+ *     linkHint: array{provider: string, url: string}|null,
  *     password_rules: mixed,
  *     registration: mixed,
  *     registrationCAPTCHA: mixed,
@@ -71,6 +73,42 @@ if (!$form_redirect && !preg_match('#^/(members/)?register(/|$)#', $current)) {
     <?php
     switch ($this->task) {
         case 'update':
+            if (!empty($this->linkHint)) {
+                // The email shown is only ever the one the identity provider
+                // asserted (see Helpers\ExistingAccount::matches())
+                $linkSitename = $this->escape($this->sitename);
+                $linkProvider = $this->escape($this->linkHint['provider']);
+
+                if (!empty($this->existingAccount)) {
+                    $linkEmail   = $this->escape($this->existingAccount['email']);
+                    $linkMessage = Lang::txt(
+                        'COM_MEMBERS_REGISTER_EXISTING_ACCOUNT_FOUND',
+                        $linkSitename,
+                        $linkEmail,
+                        $linkProvider,
+                    );
+                    $linkClass = 'info';
+                } else {
+                    $linkMessage = Lang::txt(
+                        'COM_MEMBERS_REGISTER_EXISTING_ACCOUNT_HINT',
+                        $linkSitename,
+                        $linkProvider,
+                    );
+                    $linkClass = 'help';
+                }
+                ?>
+                <div class="<?php echo $linkClass; ?>">
+                    <p><?php echo $linkMessage; ?></p>
+                    <p class="submit">
+                        <a href="<?php echo $this->escape($this->linkHint['url']); ?>" class="btn">
+                            <?php echo Lang::txt('COM_MEMBERS_REGISTER_EXISTING_ACCOUNT_SIGN_IN'); ?>
+                        </a>
+                    </p>
+                    <p><?php echo Lang::txt('COM_MEMBERS_REGISTER_EXISTING_ACCOUNT_FORGOT'); ?></p>
+                </div>
+                <?php
+            }
+
             if (!empty($this->xregistration->missing)) {
                 ?>
                 <div class="help">

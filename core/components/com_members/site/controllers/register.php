@@ -24,6 +24,7 @@ use Hubzero\Facades\User;
 use Hubzero\Facades\Date;
 use Hubzero\Facades\App;
 use Components\Members\Helpers\ReturnUrl;
+use Components\Members\Helpers\ExistingAccount;
 use Hubzero\Facades\Document;
 use Hubzero\Facades\Notify;
 use Hubzero\Facades\Plugin;
@@ -1108,8 +1109,42 @@ class Register extends SiteController
             ->ordered()
             ->rows();
 
+        // A third-party login with no account yet may belong to someone who has
+        // one: point them at signing in and linking instead of a second account
+        $linkHint        = null;
+        $existingAccount = null;
+
+        if ($task == 'update' && User::get('auth_link_id')) {
+            Plugin::import('user', 'hubzero');
+
+            $placeholder = ['username' => (string) User::get('username')];
+
+            if (\Plugins\User\Hubzero\Hubzero::isThirdPartyPlaceholder($placeholder)) {
+                $hzal = \Hubzero\Auth\Link::findById(User::get('auth_link_id'));
+                $hzad = false;
+                if ($hzal) {
+                    $hzad = \Hubzero\Auth\Domain::findById($hzal->get('auth_domain_id'));
+                }
+
+                if ($hzad) {
+                    $linkHint = [
+                        'provider' => ExistingAccount::providerName($hzad->get('authenticator')),
+                        'url'      => ExistingAccount::signInUrl($hzad->get('authenticator')),
+                    ];
+
+                    // Only the address the provider asserted is compared, never
+                    // one typed into the form (see ExistingAccount::matches())
+                    if (ExistingAccount::matches($hzal->get('email'), User::get('id'), $hzal->get('auth_domain_id'))) {
+                        $existingAccount = ['email' => (string) $hzal->get('email')];
+                    }
+                }
+            }
+        }
+
         // Display the view
         $this->view
+            ->set('linkHint', $linkHint)
+            ->set('existingAccount', $existingAccount)
             ->set('title', Lang::txt('COM_MEMBERS_REGISTER'))
             ->set('sitename', Config::get('sitename'))
             ->set('config', $this->config)
