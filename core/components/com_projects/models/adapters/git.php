@@ -28,7 +28,7 @@ class Git extends Models\Adapter
      * @var  array<mixed>|null
      */
     protected $files;
-    /** @var \Components\Projects\Helpers\Git|null */
+    /** @var \Components\Projects\Helpers\Git */
     protected $git;
     /**
      * @var  mixed
@@ -42,9 +42,9 @@ class Git extends Models\Adapter
     /**
      * Full path to repository
      *
-     * @var  string|null
+     * @var  string
      */
-    private $path = null;
+    private $path;
 
     /**
      * Constructor

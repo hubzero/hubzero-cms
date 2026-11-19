@@ -28,7 +28,7 @@ class Calendar extends Plugin
      */
     protected $access;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
@@ -36,10 +36,10 @@ class Calendar extends Plugin
      */
     protected $arrival;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $authorized;
-    /** @var int|null */
+    /** @var int */
     protected $calendar;
     /**
      * The calendar event being shown. Kept apart from $event, which the
@@ -48,7 +48,7 @@ class Calendar extends Plugin
      * @var \Components\Events\Models\Event|null
      */
     private $calendarEvent = null;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  array<mixed>|null
@@ -61,13 +61,13 @@ class Calendar extends Plugin
     /**
      * @var  string|null
      */
-    protected $dinner;
+    protected $dinner = null;
     /**
      * @var  string|null
      */
-    protected $disability;
+    protected $disability = null;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
@@ -87,10 +87,10 @@ class Calendar extends Plugin
      */
     protected $register;
     /**
-     * @var  \Hubzero\User\User|null
+     * @var  \Hubzero\User\User
      */
     protected $user;
-    /** @var int|null */
+    /** @var int */
     protected $year;
 
     /**

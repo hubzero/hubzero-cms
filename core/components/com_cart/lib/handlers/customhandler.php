@@ -15,9 +15,9 @@ class CustomHandler
 {
     // Database instance
     /**
-     * @var  \Hubzero\Database\Driver|null
+     * @var  \Hubzero\Database\Driver
      */
-    public $db = null;
+    public $db;
 
     // Item info
     /**
@@ -27,7 +27,7 @@ class CustomHandler
 
     // Cart ID
     /**
-     * @var  int|null
+     * @var  int
      */
     public $crtId;
 

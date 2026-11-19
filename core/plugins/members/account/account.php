@@ -32,11 +32,11 @@ use Hubzero\Facades\User;
 class Account extends Plugin
 {
     /**
-     * @var  \Components\Members\Models\Member|null
+     * @var  \Components\Members\Models\Member
      */
     protected $member;
     /**
-     * @var  \Hubzero\User\User|null
+     * @var  \Hubzero\User\User
      */
     protected $user;
 

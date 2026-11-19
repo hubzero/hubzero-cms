@@ -16,16 +16,16 @@ use Hubzero\Base\Obj;
 class Editor extends Obj
 {
     /**
-     * @var  \stdClass|null
+     * @var  \stdClass
      */
     protected $configs;
 
     /**
      * Handler object
      *
-     * @var  \Components\Publications\Models\Handler|null
+     * @var  \Components\Publications\Models\Handler
      */
-    public $handler = null;
+    public $handler;
 
     /**
      * Constructor

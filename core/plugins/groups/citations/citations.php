@@ -51,21 +51,21 @@ class Citations extends Plugin
      */
     protected $access;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
      * @var  string|null
      */
-    protected $authorized;
-    /** @var \Hubzero\Database\Driver|null */
+    protected $authorized = null;
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  \Hubzero\User\Group|null
      */
-    protected $group;
+    protected $group = null;
     /**
-     * @var  \Components\Citations\Models\Importer|null
+     * @var  \Components\Citations\Models\Importer
      */
     protected $importer;
     /**
@@ -73,7 +73,7 @@ class Citations extends Plugin
      */
     protected $members;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $path;
 

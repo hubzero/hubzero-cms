@@ -25,7 +25,7 @@ use Hubzero\Facades\User;
 class Resources extends Plugin
 {
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
 
@@ -46,9 +46,9 @@ class Resources extends Plugin
     /**
      * Resource categories
      *
-     * @var iterable<mixed>|null
+     * @var iterable<mixed>
      */
-    private $cats  = null;
+    private $cats;
 
     /**
      * Record count

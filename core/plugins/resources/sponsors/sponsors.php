@@ -24,16 +24,16 @@ class Sponsors extends Plugin
     /**
      * @var  string|null
      */
-    protected $controller;
+    protected $controller = null;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $componentOption;
     /**
      * @var  string|null
      */
-    protected $task;
-    /** @var \Hubzero\Database\Driver|null */
+    protected $task = null;
+    /** @var \Hubzero\Database\Driver */
     protected $database;
 
     /**

@@ -22,28 +22,28 @@ use Hubzero\Facades\User;
  */
 class Todo extends Plugin
 {
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  array<string, mixed>|null
      */
     protected $filters;
     /**
-     * @var  \Components\Members\Models\Member|null
+     * @var  \Components\Members\Models\Member
      */
     protected $member;
-    /** @var \Components\Projects\Models\Project|null */
+    /** @var \Components\Projects\Models\Project */
     protected $model;
     /**
      * @var  mixed
      */
     protected $projects;
     /** @var string|null */
-    protected $task;
-    /** @var \Components\Projects\Models\Todo|null */
+    protected $task = null;
+    /** @var \Components\Projects\Models\Todo */
     protected $todo;
     /**
-     * @var  \Hubzero\User\User|null
+     * @var  \Hubzero\User\User
      */
     protected $user;
 

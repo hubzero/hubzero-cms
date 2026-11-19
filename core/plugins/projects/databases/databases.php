@@ -35,8 +35,8 @@ class Databases extends Plugin
     /**
      * @var  bool|null
      */
-    protected $configured;
-    /** @var \Hubzero\Database\Driver|null */
+    protected $configured = null;
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  mixed
@@ -51,13 +51,13 @@ class Databases extends Plugin
      */
     protected $gitpath;
     /**
-     * @var  \Components\Projects\Models\Project|null
+     * @var  \Components\Projects\Models\Project
      */
     protected $model;
-    /** @var \Components\Projects\Models\Repo|null */
+    /** @var \Components\Projects\Models\Repo */
     protected $repo;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $subdir;
 
@@ -85,9 +85,9 @@ class Databases extends Plugin
     /**
      * Store internal message
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $msg = null;
+    protected $msg;
 
     /**
      * Event call after databases initialized

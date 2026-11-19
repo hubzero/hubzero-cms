@@ -37,7 +37,7 @@ use Hubzero\Facades\User;
 class Publications extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $activity;
     /**
@@ -48,7 +48,7 @@ class Publications extends Plugin
      * @var  mixed
      */
     protected $config;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  array<mixed>|null
@@ -59,13 +59,13 @@ class Publications extends Plugin
      */
     protected $pid;
     /**
-     * @var  \Hubzero\Config\Registry|null
+     * @var  \Hubzero\Config\Registry
      */
     protected $pubconfig;
     /**
      * @var  string|null
      */
-    protected $task;
+    protected $task = null;
     /**
      * @var  mixed
      */
@@ -75,7 +75,7 @@ class Publications extends Plugin
      */
     protected $videoExt;
     /**
-     * @var  \Components\Projects\Models\Project|null
+     * @var  \Components\Projects\Models\Project
      */
     protected $model;
 
@@ -96,9 +96,9 @@ class Publications extends Plugin
     /**
      * Store internal message
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $msg = null;
+    protected $msg;
 
     /**
      * Event call to determine if this plugin should return data

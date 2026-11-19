@@ -33,13 +33,13 @@ class Feed extends Plugin
      */
     protected $config;
     /** @var string|null */
-    protected $task;
+    protected $task = null;
     /**
      * @var  mixed
      */
     protected $uid;
     /**
-     * @var  \Components\Projects\Models\Project|null
+     * @var  \Components\Projects\Models\Project
      */
     protected $model;
 
@@ -60,9 +60,9 @@ class Feed extends Plugin
     /**
      * Store internal message
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $msg = null;
+    protected $msg;
 
     /**
      * Repository path

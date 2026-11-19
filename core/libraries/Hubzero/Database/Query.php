@@ -103,9 +103,9 @@ class Query
     /**
      * The query syntax
      *
-     * @var  \Hubzero\Database\Drivers\Base\BaseSqlSyntax|null
+     * @var  \Hubzero\Database\Drivers\Base\BaseSqlSyntax
      **/
-    protected $syntax = null;
+    protected $syntax;
 
     /**
      * The injected persistent cache store
@@ -237,9 +237,9 @@ class Query
      * This is a silly way of tracking what type of query we think
      * we're going to execute. This is used by the execute method.
      *
-     * @var  string|null
+     * @var  string
      **/
-    protected $type = null;
+    protected $type;
 
     /**
      * Current condition group nesting depth

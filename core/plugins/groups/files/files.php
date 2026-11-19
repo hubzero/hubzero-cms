@@ -24,11 +24,11 @@ use Hubzero\Facades\User;
 class Files extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $componentOption;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
@@ -36,15 +36,15 @@ class Files extends Plugin
      */
     protected $authorized;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
      * @var  string|null
      */
-    protected $name;
+    protected $name = null;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $path;
 

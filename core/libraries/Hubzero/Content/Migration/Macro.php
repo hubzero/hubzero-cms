@@ -18,16 +18,16 @@ abstract class Macro
     /**
      * Migration instance
      *
-     * @var  \Hubzero\Content\Migration\Base|null
+     * @var  \Hubzero\Content\Migration\Base
      */
-    protected $migration = null;
+    protected $migration;
 
     /**
      * Database connection
      *
-     * @var  \Hubzero\Database\Driver|null
+     * @var  \Hubzero\Database\Driver
      */
-    protected $db = null;
+    protected $db;
 
     /**
      * Set the database connection

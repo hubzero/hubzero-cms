@@ -35,22 +35,22 @@ class Notes extends Plugin
      * @var  mixed
      */
     protected $config;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  string|null
      */
-    protected $task;
+    protected $task = null;
     /**
      * @var  mixed
      */
     protected $uid;
     /**
-     * @var  \Components\Projects\Models\Project|null
+     * @var  \Components\Projects\Models\Project
      */
     protected $model;
     /**
-     * @var  \Components\Projects\Models\Note|null
+     * @var  \Components\Projects\Models\Note
      */
     protected $note;
 
@@ -71,23 +71,23 @@ class Notes extends Plugin
     /**
      * Name of master scope
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $masterScope = null;
+    protected $masterScope;
 
     /**
      * Name of page
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $pagename = null;
+    protected $pagename;
 
     /**
      * Controller name
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $controllerName = null;
+    protected $controllerName;
 
     /**
      * Store internal message

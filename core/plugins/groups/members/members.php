@@ -30,29 +30,29 @@ use Components\Groups\Tables\Reason;
 class Members extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $componentOption;
     /**
      * @var  string|null
      */
-    protected $output;
+    protected $output = null;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $authorized;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  mixed
      */
     protected $display_system_users;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
@@ -62,7 +62,7 @@ class Members extends Plugin
     /**
      * @var  string|null
      */
-    protected $name;
+    protected $name = null;
 
     /**
      * Affects constructor behavior. If true, language files will be loaded automatically.

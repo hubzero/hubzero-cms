@@ -36,7 +36,7 @@ class Record extends Obj
      */
     public $raw;
     /**
-     * @var  \stdClass|null
+     * @var  \stdClass
      */
     public $record;
     /**
@@ -52,7 +52,7 @@ class Record extends Obj
      */
     private $database;
     /**
-     * @var  \Hubzero\User\User|null
+     * @var  \Hubzero\User\User
      */
     private $user;
 

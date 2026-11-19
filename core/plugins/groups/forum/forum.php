@@ -39,23 +39,23 @@ use Components\Forum\Models\Attachment;
 class Forum extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $authorized;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $base;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  mixed
      */
     protected $filters;
-    /** @var \Components\Forum\Models\Manager|null */
+    /** @var \Components\Forum\Models\Manager */
     protected $forum;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
@@ -63,11 +63,11 @@ class Forum extends Plugin
      */
     protected $group_plugin_acl;
     /**
-     * @var  int|null
+     * @var  int
      */
     protected $limit;
     /**
-     * @var  int|null
+     * @var  int
      */
     protected $limitstart;
     /**
@@ -75,7 +75,7 @@ class Forum extends Plugin
      */
     protected $members;
     /**
-     * @var  \Hubzero\Plugin\View|null
+     * @var  \Hubzero\Plugin\View
      */
     protected $view;
 

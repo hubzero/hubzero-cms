@@ -31,16 +31,16 @@ class Block extends Obj
      * This has to be set in the final
      * renderer classes.
      *
-     * @var  \stdClass|null
+     * @var  \stdClass
      */
-    protected $manifest = null;
+    protected $manifest;
 
     /**
      * Reference to the object that instantiated the element
      *
-     * @var  Blocks|null
+     * @var  Blocks
      */
-    protected $parent = null;
+    protected $parent;
 
     /**
      * Constructor

@@ -15,9 +15,9 @@ class TypeHandler
 {
     // Database instance
     /**
-     * @var  \Hubzero\Database\Driver|null
+     * @var  \Hubzero\Database\Driver
      */
-    public $db = null;
+    public $db;
 
     // Item info
     /**
@@ -27,7 +27,7 @@ class TypeHandler
 
     // Cart ID
     /**
-     * @var  int|null
+     * @var  int
      */
     public $crtId;
 

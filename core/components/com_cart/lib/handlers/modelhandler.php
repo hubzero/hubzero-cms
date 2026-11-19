@@ -12,9 +12,9 @@ class ModelHandler
 {
     // Database instance
     /**
-     * @var  \Hubzero\Database\Driver|null
+     * @var  \Hubzero\Database\Driver
      */
-    public $db = null;
+    public $db;
 
     // Item info
     /**
@@ -23,11 +23,11 @@ class ModelHandler
     public $item;
 
     /**
-     * @var  int|null
+     * @var  int
      */
     public $crtId;
     /**
-     * @var  int|null
+     * @var  int
      */
     public $tId;
 

@@ -23,39 +23,39 @@ class Plugin
     /**
      * Event object to observe.
      *
-     * @var  object|null
+     * @var  object
      * @deprecated
      */
-    protected $subject = null;
+    protected $subject;
 
     /**
-     * A Registry object holding the parameters for the plugin
+     * A Registry object holding the parameters for the plugin (the constructor makes one)
      *
-     * @var  Registry|null
+     * @var  Registry
      */
-    public $params = null;
+    public $params;
 
     /**
      * The name of the plugin
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $pluginName = null;
+    protected $pluginName;
 
     /**
      * The plugin type
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $pluginType = null;
+    protected $pluginType;
 
     /**
      * Component this plugin might be associated with
      * @TODO: Remove this
      *
-     * @var   string|null
+     * @var   string
      */
-    public $option = null;
+    public $option;
 
     /**
      * Affects constructor behavior. If true, language files will be loaded automatically.
@@ -67,7 +67,7 @@ class Plugin
     /**
      * The triggered event, set by the dispatcher's WrappedListener
      *
-     * @var \Hubzero\Events\Event|null
+     * @var \Hubzero\Events\Event
      */
     public $event;
 
@@ -83,14 +83,9 @@ class Plugin
         // Set the subject to observe
         $this->subject = &$subject;
 
-        // Get the parameters.
-        if (isset($config['params'])) {
-            $this->params = $config['params'];
-        }
-
-        if (!($this->params instanceof Registry)) {
-            $this->params = new Registry($this->params);
-        }
+        // Get the parameters, as a Registry whatever form they come in
+        $params = $config['params'] ?? null;
+        $this->params = $params instanceof Registry ? $params : new Registry($params);
 
         // Get the plugin name.
         if (isset($config['name'])) {

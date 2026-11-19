@@ -21,16 +21,16 @@ class Configs
     /**
      * Table name
      *
-     * @var  string|null
+     * @var  string
      */
-    private $tbl = null;
+    private $tbl;
 
     /**
      * Database connection
      *
-     * @var  \Hubzero\Database\Driver|null
+     * @var  \Hubzero\Database\Driver
      */
-    private $db = null;
+    private $db;
 
     /**
      * Properties container

@@ -26,9 +26,9 @@ class CurrentCart extends Cart
 {
     // Session cart
     /**
-     * @var  \stdClass|null
+     * @var  \stdClass
      */
-    public $cart = null;
+    public $cart;
 
     // Syncing enabled?
     /**
@@ -49,7 +49,7 @@ class CurrentCart extends Cart
     /**
      * @var  \stdClass|null
      */
-    public $tInfo;
+    public $tInfo = null;
 
     /**
      * Cart constructor

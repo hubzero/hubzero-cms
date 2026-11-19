@@ -35,18 +35,18 @@ class Todo extends Plugin
      * @var  array<mixed>|null
      */
     protected $area;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
      * @var  int|null
      */
-    protected $mine;
+    protected $mine = null;
     /**
      * @var  string|null
      */
-    protected $task;
+    protected $task = null;
     /**
-     * @var  int|null
+     * @var  int
      */
     protected $todoid;
     /**
@@ -54,10 +54,10 @@ class Todo extends Plugin
      */
     protected $uid;
     /**
-     * @var  \Components\Projects\Models\Project|null
+     * @var  \Components\Projects\Models\Project
      */
     protected $model;
-    /** @var \Components\Projects\Models\Todo|null */
+    /** @var \Components\Projects\Models\Todo */
     protected $todo;
 
     /**
@@ -77,9 +77,9 @@ class Todo extends Plugin
     /**
      * Store internal message
      *
-     * @var  string|null
+     * @var  string
      */
-    protected $msg = null;
+    protected $msg;
 
     /**
      * Event call to determine if this plugin should return data

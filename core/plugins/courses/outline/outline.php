@@ -29,23 +29,23 @@ class Outline extends Plugin
     /**
      * View object
      *
-     * @var \Hubzero\Plugin\View|null
+     * @var \Hubzero\Plugin\View
      */
-    public $view = null;
+    public $view;
 
     /**
      * Course object
      *
-     * @var \Components\Courses\Models\Course|null
+     * @var \Components\Courses\Models\Course
      */
-    protected $course = null;
+    protected $course;
 
     /**
      * Offering object
      *
-     * @var \Components\Courses\Models\Offering|null
+     * @var \Components\Courses\Models\Offering
      */
-    protected $offering = null;
+    protected $offering;
 
     /**
      * Return data on a course view (this will be some form of HTML)

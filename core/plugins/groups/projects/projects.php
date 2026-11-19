@@ -25,7 +25,7 @@ use Hubzero\Facades\User;
 class Projects extends Plugin
 {
     /**
-     * @var  \Hubzero\Config\Registry|null
+     * @var  \Hubzero\Config\Registry
      */
     protected $config;
     /**
@@ -37,22 +37,22 @@ class Projects extends Plugin
      */
     protected $projects;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $authorized;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
      * @var  mixed
      */
     protected $members;
-    /** @var \Components\Projects\Models\Project|null */
+    /** @var \Components\Projects\Models\Project */
     protected $model;
 
     /**

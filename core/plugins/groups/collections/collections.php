@@ -23,17 +23,17 @@ use Hubzero\Facades\User;
 class Collections extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $action;
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $authorized;
-    /** @var \Hubzero\Database\Driver|null */
+    /** @var \Hubzero\Database\Driver */
     protected $database;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**
@@ -44,12 +44,12 @@ class Collections extends Plugin
      * @var  mixed
      */
     protected $members;
-    /** @var \Components\Collections\Models\Archive|null */
+    /** @var \Components\Collections\Models\Archive */
     protected $model;
     /**
      * @var  string|null
      */
-    protected $name;
+    protected $name = null;
 
     /**
      * Affects constructor behavior. If true, language files will be loaded automatically.

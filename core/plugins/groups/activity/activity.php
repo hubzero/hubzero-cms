@@ -24,11 +24,11 @@ use Hubzero\Facades\User;
 class Activity extends Plugin
 {
     /**
-     * @var  string|null
+     * @var  string
      */
     protected $base;
     /**
-     * @var  \Hubzero\User\Group|null
+     * @var  \Hubzero\User\Group
      */
     protected $group;
     /**

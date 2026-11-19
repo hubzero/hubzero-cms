@@ -25,13 +25,13 @@ class Profile extends Plugin
      */
     protected $areas;
     /**
-     * @var  \Components\Members\Models\Member|null
+     * @var  \Components\Members\Models\Member
      */
     protected $member;
     /** @var string|null */
-    protected $task;
+    protected $task = null;
     /**
-     * @var  \Hubzero\User\User|null
+     * @var  \Hubzero\User\User
      */
     protected $user;
 
