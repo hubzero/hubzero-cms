@@ -135,10 +135,22 @@ Document::setTitle(Lang::txt('COM_KB') . ': ' . $this->category->get('title') . 
 
                         foreach ($categories as $row) { ?>
                             <?php
-                            if ($row->get('articles', 0) <= 0) {
+                            $children = $row->children($filters)->rows();
+                            $hasChildArticles = false;
+
+                            foreach ($children as $cat) {
+                                $count = $cat->articles()
+                                    ->whereEquals('state', 1)
+                                    ->whereIn('access', User::getAuthorisedViewLevels())
+                                    ->total();
+
+                                $cat->set('articles', $count);
+                                $hasChildArticles = $hasChildArticles || $count > 0;
+                            }
+
+                            if ($row->get('articles', 0) <= 0 && !$hasChildArticles) {
                                 continue;
                             }
-                            $children = $row->children($filters)->rows();
                             ?>
                             <li>
                                 <?php
@@ -146,12 +158,19 @@ Document::setTitle(Lang::txt('COM_KB') . ': ' . $this->category->get('title') . 
                                 ?>
                                 <a <?= $this->catid == $row->get('id') ? 'class="active" aria-current="page" ' : '' ?>
                                     href="<?= $linkUrl ?>">
-                                    <?= $this->escape(stripslashes($row->get('title'))) ?> <span
-                                        class="item-count"><?= $row->get('articles', 0) ?></span>
+                                    <?= $this->escape(stripslashes($row->get('title'))) ?>
+                                    <?php if ($row->get('articles', 0) > 0) { ?>
+                                        <span class="item-count"><?= $row->get('articles', 0) ?></span>
+                                    <?php } ?>
                                 </a>
-                                <?php if ($this->catid == $row->get('id') && count($children) > 0) { ?>
+                                <?php if ($this->catid == $row->get('id') && $hasChildArticles) { ?>
                                     <ul class="categories">
                                     <?php foreach ($children as $cat) { ?>
+                                        <?php
+                                        if ($cat->get('articles', 0) <= 0) {
+                                            continue;
+                                        }
+                                        ?>
                                         <li>
                                             <?php
                                             $linkUrl = Route::url($cat->link());

@@ -44,7 +44,20 @@ if (!empty($this->filters['search'])) {
             </li>
             <?php foreach ($categories as $row) { ?>
                 <?php
-                if ($row->get('articles', 0) <= 0) {
+                $children = $row->children($filters)->rows();
+                $hasChildArticles = false;
+
+                foreach ($children as $cat) {
+                    $count = $cat->articles()
+                        ->whereEquals('state', 1)
+                        ->whereIn('access', $filters['access'])
+                        ->total();
+
+                    $cat->set('articles', $count);
+                    $hasChildArticles = $hasChildArticles || $count > 0;
+                }
+
+                if ($row->get('articles', 0) <= 0 && !$hasChildArticles) {
                     continue;
                 }
                 ?>
@@ -54,12 +67,19 @@ if (!empty($this->filters['search'])) {
                     ?>
                     <a <?= $this->catid == $row->get('id') ? 'class="active" aria-current="page" ' : '' ?>
                         href="<?= $linkUrl ?>">
-                        <?= $this->escape(stripslashes($row->get('title'))) ?> <span
-                            class="item-count"><?= $row->get('articles', 0) ?></span>
+                        <?= $this->escape(stripslashes($row->get('title'))) ?>
+                        <?php if ($row->get('articles', 0) > 0) { ?>
+                            <span class="item-count"><?= $row->get('articles', 0) ?></span>
+                        <?php } ?>
                     </a>
-                    <?php if ($this->catid == $row->get('id') && $row->children($filters)->total() > 0) { ?>
+                    <?php if ($this->catid == $row->get('id') && $hasChildArticles) { ?>
                         <ul class="categories">
-                        <?php foreach ($row->children() as $cat) { ?>
+                        <?php foreach ($children as $cat) { ?>
+                            <?php
+                            if ($cat->get('articles', 0) <= 0) {
+                                continue;
+                            }
+                            ?>
                             <li>
                                 <?php
                                 $linkUrl = Route::url($cat->link() . $carry);
