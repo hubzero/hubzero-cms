@@ -443,20 +443,44 @@ class Shibboleth extends Plugin
             : (isset($_GET['shib-session']) ? $_GET['shib-session'] : ''));
         if ($key) {
             self::log('status', $key);
-            $dbh = App::get('db');
-            $dbh->setQuery('SELECT data FROM `#__shibboleth_sessions` WHERE session_key = ' . $dbh->quote($key));
-            $dbh->execute();
-            $sess = $dbh->loadResult();
+            $sess = self::storedSession($key);
         }
 
         if ($sess) {
-            $sess = json_decode($sess, true);
             self::log('found resumable session:', $sess);
             return $sess;
         }
         self::log('no shib session', $_GET);
         self::log('no shib session', $_COOKIE);
         return [];
+    }
+
+    /**
+     * The attributes login() stored under a key, optionally deleting them
+     *
+     * @param   string  $key      Session key
+     * @param   bool    $consume  Delete the stored attributes once read
+     * @return  array<string, mixed>  Attributes, or an empty array
+     */
+    private static function storedSession($key, $consume = false)
+    {
+        $dbh = App::get('db');
+        $dbh->setQuery('SELECT data FROM `#__shibboleth_sessions` WHERE session_key = ' . $dbh->quote($key));
+        $data = $dbh->loadResult();
+
+        if ($consume) {
+            $dbh->setQuery('DELETE FROM `#__shibboleth_sessions` WHERE session_key = ' . $dbh->quote($key));
+            $dbh->execute();
+        }
+
+        if (!$data) {
+            return [];
+        }
+        $data = json_decode($data, true);
+        if (!is_array($data)) {
+            return [];
+        }
+        return $data;
     }
 
     /**
@@ -495,24 +519,28 @@ class Shibboleth extends Plugin
             App::redirect($return ? $return : $service . '/index.php');
         }
 
-        // If someone is logged in already, then we're linking an account
-        if (!User::get('guest')) {
-            self::log('already logged in, redirect for link');
+        $sid = isset($_SERVER['REDIRECT_Shib-Session-ID'])
+            ? $_SERVER['REDIRECT_Shib-Session-ID']
+            : (isset($_SERVER['Shib-Session-ID']) ? $_SERVER['Shib-Session-ID'] : null);
+
+        // If someone is logged in already, then we're linking an account.
+        //
+        // Coming back from the IdP (mod_shib set a session), fall through: the
+        // attributes it just set are stored below and the link uses them.
+        // Without one, nothing in this request says whose identity to link. A
+        // sign-in stored earlier in this browser may be someone else's (a shared
+        // computer), so it is not reused: link() reports the failure.
+        if (!User::get('guest') && !$sid) {
+            self::log('already logged in without an IdP session, redirect for link');
+            App::get('session')->clear('shibboleth.link');
             list($service, $com_user, $task) = self::getLoginParams();
             App::redirect(
-                $service . '/index.php?option=' . $com_user . '&task=' . $task
-                . '&authenticator=shibboleth&shib-session=' . urlencode($_COOKIE['shib-session']),
+                $service . '/index.php?option=' . $com_user . '&task=' . $task . '&authenticator=shibboleth',
             );
         }
 
         // Extract variables set by mod_shib, if any
         // https://www.incommon.org/federation/attributesummary.html
-        // Extract variables set by mod_shib, if any
-        // https://www.incommon.org/federation/attributesummary.html
-        $sid = isset($_SERVER['REDIRECT_Shib-Session-ID'])
-            ? $_SERVER['REDIRECT_Shib-Session-ID']
-            : (isset($_SERVER['Shib-Session-ID']) ? $_SERVER['Shib-Session-ID'] : null);
-
         if ($sid) {
             $attrs = [
                 'id' => $sid,
@@ -585,6 +613,24 @@ class Shibboleth extends Plugin
                 . $dbh->quote(json_encode($attrs)) . ')';
             $dbh->setQuery($sql);
             $dbh->execute();
+
+            // Signed in and back from the IdP (see above): link the sign-in just
+            // stored. Returning instead would let com_users log this identity in
+            // over the signed-in account, as a new placeholder account when it is
+            // not linked yet.
+            //
+            // The key stays on the server, in this member's session, for link()
+            // to use once. In the URL it would be a credential: anyone could sign
+            // in, take their own key, and hand a signed-in member a link that
+            // ties the attacker's identity to the member's account.
+            if (!User::get('guest')) {
+                App::get('session')->set('shibboleth.link', $key);
+                self::log('already logged in, redirect for link');
+                list($service, $com_user, $task) = self::getLoginParams();
+                App::redirect(
+                    $service . '/index.php?option=' . $com_user . '&task=' . $task . '&authenticator=shibboleth',
+                );
+            }
         }
     }
 
@@ -834,46 +880,66 @@ class Shibboleth extends Plugin
     public function link($options = [])
     {
         self::log('do link', $options);
-        if (($status = $this->status())) {
-            self::log('link', $status);
-            // Get unique username
-            $username = $status['eppn'];
-            $hzad = \Hubzero\Auth\Domain::getInstance('authentication', 'shibboleth', $status['idp']);
 
-            if (\Hubzero\Auth\Link::getInstance($hzad->id, $username)) {
-                self::log('already linked', ['domain' => $hzad->id, 'username' => $username]);
-                App::redirect(
-                    Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account'),
-                    'This account appears to already be linked to a hub account',
-                    'error',
-                );
-            } else {
-                $hzal = \Hubzero\Auth\Link::findOrCreate('authentication', 'shibboleth', $status['idp'], $username);
-                // if `$hzal` === false, then either:
-                //    the authenticator Domain couldn't be found,
-                //    no username was provided,
-                //    or the Link record failed to be created
-                if ($hzal) {
-                    $hzal->set('user_id', User::get('id'));
-                    $hzal->set('email', $status['email']);
-                    self::log('setting link', $hzal);
-                    $hzal->update();
-                } else {
-                    Log::error(sprintf(
-                        'Hubzero\Auth\Link::findOrCreate("authentication", "shibboleth", %s, %s) returned false',
-                        $status['idp'],
-                        $username,
-                    ));
-                }
+        $account = Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account');
+        $failed  = 'There was an error linking your account, please try again later.';
+
+        // Only the sign-in login() put in this member's session when they came
+        // back from the IdP, and only once. Never one named in the request or by
+        // the shib-session cookie: either can be another person's.
+        $session = App::get('session');
+        $key     = $session->get('shibboleth.link');
+        $session->clear('shibboleth.link');
+
+        $status = [];
+        if ($key) {
+            $status = self::storedSession($key, true);
+        }
+
+        if (empty($status['eppn']) || empty($status['idp'])) {
+            self::log('link failed, no sign-in from the IdP, redir');
+            App::redirect($account, $failed, 'error');
+        }
+
+        self::log('link', $status);
+        $username = $status['eppn'];
+
+        $hzal = \Hubzero\Auth\Link::findOrCreate('authentication', 'shibboleth', $status['idp'], $username);
+
+        // findOrCreate() is false when the domain cannot be found or created,
+        // or the link row cannot be saved
+        if (!$hzal) {
+            Log::error(sprintf(
+                'Hubzero\Auth\Link::findOrCreate("authentication", "shibboleth", %s, %s) returned false',
+                $status['idp'],
+                $username,
+            ));
+            App::redirect($account, $failed, 'error');
+        }
+
+        // A row with no account behind it (an earlier login that never finished
+        // registering) belongs to nobody, and the IdP has just vouched for this
+        // member, so it is claimed. A row another account owns is refused.
+        $owner = (int) $hzal->get('user_id');
+
+        if ($owner && $owner != (int) User::get('id')) {
+            self::log('already linked', [
+                'domain'   => $hzal->get('auth_domain_id'),
+                'username' => $username,
+                'owner'    => $owner,
+            ]);
+            App::redirect($account, 'This account appears to already be linked to a hub account', 'error');
+        }
+
+        if (!$owner) {
+            $hzal->set('user_id', User::get('id'));
+            $hzal->set('email', $status['email'] ?? null);
+            self::log('setting link', $hzal);
+
+            if (!$hzal->update()) {
+                Log::error(sprintf('Saving the link of %s to user %d failed', $username, User::get('id')));
+                App::redirect($account, $failed, 'error');
             }
-        } else {
-            self::log('link failed, bad status, redir');
-            // User somehow got redirect back without being authenticated (not sure how this would happen?)
-            App::redirect(
-                Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account'),
-                'There was an error linking your account, please try again later.',
-                'error',
-            );
         }
     }
 }
