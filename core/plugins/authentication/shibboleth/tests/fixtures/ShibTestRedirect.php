@@ -19,11 +19,25 @@ class ShibTestRedirect extends \Exception
     public $url;
 
     /**
-     * @param   string  $url
+     * @var  string|null
      */
-    public function __construct($url)
+    public $text;
+
+    /**
+     * @var  string|null
+     */
+    public $type;
+
+    /**
+     * @param   string       $url
+     * @param   string|null  $text  The message shown after the redirect
+     * @param   string|null  $type  Its type ('error', 'success', ...)
+     */
+    public function __construct($url, $text = null, $type = null)
     {
         parent::__construct('redirect to ' . $url);
-        $this->url = $url;
+        $this->url  = $url;
+        $this->text = $text;
+        $this->type = $type;
     }
 }

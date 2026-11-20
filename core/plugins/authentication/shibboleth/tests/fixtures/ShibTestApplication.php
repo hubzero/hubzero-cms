@@ -17,13 +17,13 @@ use Hubzero\Base\Application;
 class ShibTestApplication extends Application
 {
     /**
-     * @param   string  $url
-     * @param   string  $message
-     * @param   string  $type
+     * @param   string       $url
+     * @param   string|null  $message
+     * @param   string       $type
      * @return  never
      */
     public function redirect($url, $message = null, $type = 'success')
     {
-        throw new ShibTestRedirect((string) $url);
+        throw new ShibTestRedirect((string) $url, $message, $type);
     }
 }

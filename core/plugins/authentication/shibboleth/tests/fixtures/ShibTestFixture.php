@@ -49,6 +49,8 @@ class ShibTestFixture
         $app['notification'] = new ShibTestNotify();
         $app['router']       = new ShibTestRouter();
         $app['document']     = new ShibTestDocument();
+        // Log::error() and friends: accepts any call, records nothing
+        $app['log']          = new ShibTestDocument();
         $app['template']     = (object) [
             'template'  => 'kameleon',
             'path'      => PATH_CORE . '/templates/kameleon',
