@@ -2054,7 +2054,7 @@ class Collections extends Plugin
         // Login check
         if (User::isGuest()) {
             App::redirect(
-                Route::url('index.php?option=com_login?return=' . base64_encode($collection)),
+                Route::url('index.php?option=com_users&view=login&return=' . base64_encode($collection)),
                 Lang::txt('MEMBERS_LOGIN_NOTICE'),
                 'warning',
             );
