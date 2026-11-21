@@ -71,7 +71,7 @@
 
 /* Folder Tree List */
 	.foldertree {
-		overflow-y: scroll;
+		overflow-y: auto; /* scroll drew an empty bar wherever scroll bars are not overlaid */
 		position: absolute;
 		top: 50px;
 		left: 10px;
@@ -217,7 +217,7 @@
 	}
 	.upload-filelist {
 		margin: 0 10px;
-		overflow-y: scroll;
+		overflow-y: auto; /* scroll drew an empty bar wherever scroll bars are not overlaid */
 	}
 	.upload-filelist ul {
 		margin: 0;
