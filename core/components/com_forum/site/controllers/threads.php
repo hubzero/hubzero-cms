@@ -192,6 +192,13 @@ class Threads extends SiteController
             App::abort(404, Lang::txt('COM_FORUM_CATEGORY_NOT_FOUND'));
         }
 
+        // A deleted discussion is gone, as a deleted section or category is: its
+        // address still showed the title, "No replies found." and a form to
+        // post in it
+        if ($thread->get('state') == Post::STATE_DELETED) {
+            App::abort(404, Lang::txt('COM_FORUM_THREAD_NOT_FOUND'));
+        }
+
         // Check logged in status
         if (!in_array($thread->get('access'), User::getAuthorisedViewLevels())) {
             $return = base64_encode(
@@ -915,6 +922,20 @@ class Threads extends SiteController
                 ['user', $post->get('created_by')],
             ],
         ]);
+
+        // A reply removed is a comment gone from a discussion that is still
+        // there: back to it. Taking the reader to the category saying "deleted
+        // the forum discussion" read as though the whole thread had gone.
+        if ($post->get('parent')) {
+            App::redirect(
+                Route::url(
+                    'index.php?option=' . $this->option . '&section=' . $section . '&category=' . $category
+                        . '&thread=' . $post->get('thread'),
+                ),
+                Lang::txt('COM_FORUM_TOPIC_DELETED'),
+                'message',
+            );
+        }
 
         // Redirect to main listing
         App::redirect(
