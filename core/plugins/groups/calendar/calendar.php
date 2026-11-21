@@ -1100,9 +1100,11 @@ class Calendar extends Plugin
         //load event data
         $view->set('event', new \Components\Events\Models\Event($eventId));
 
-        // make sure we have event, and that it is this group's
+        // make sure we have event, and that it is this group's. Deleting an
+        // event sets its state to 0, and its address still showed it.
         if (
             !$view->get('event')->get('id')
+            || !$view->get('event')->get('state')
             || $view->get('event')->get('scope') != 'group'
             || $view->get('event')->get('scope_id') != $this->group->get('gidNumber')
         ) {
