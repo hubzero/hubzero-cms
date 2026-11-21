@@ -1965,11 +1965,13 @@ class Wishlists extends SiteController
             ],
         ]);
 
-        // go back to the wishlist
+        // Back to the wish list, by its address rather than the bare
+        // "index.php?option=com_wishlist&...&task=wishlist", and saying the wish
+        // was withdrawn (the list only says so when shown by this task)
         App::redirect(
-            $wishlist->link(),
-            $this->getError(),
-            ($this->getError() ? 'error' : null),
+            Route::url($wishlist->link(), false),
+            $this->getError() ?: Lang::txt('COM_WISHLIST_NOTICE_WISH_DELETED'),
+            ($this->getError() ? 'error' : 'message'),
         );
     }
 
