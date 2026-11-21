@@ -368,7 +368,11 @@ class Todo extends Plugin
 
         $view->set('row', $this->todo->entry($todoid));
 
-        if (!$view->get('row')->exists() && $this->task != 'new') {
+        // Deleting marks a to-do with state 2 rather than removing it, and its
+        // address still showed it, with Edit, Check off and Delete; it is as gone
+        // as one that never existed
+        $gone = !$view->get('row')->exists() || $view->get('row')->get('state') == 2;
+        if ($gone && $this->task != 'new') {
             return $this->page();
         }
 
