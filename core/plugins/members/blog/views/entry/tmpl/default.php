@@ -212,7 +212,9 @@ $this
                 <p class="comment-member-photo">
                     <?php
                     $user = Components\Members\Models\Member::oneOrNew(User::get('id'));
-                    $anon = (User::isGuest() ? 0 : 1);
+                    // The anonymous picture for a visitor; it was the other way round, and a
+                    // signed-in member saw a grey silhouette beside their own comment box
+                    $anon = (User::isGuest() ? 1 : 0);
                     ?>
                     <img src="<?php echo $user->picture($anon); ?>" alt="" />
                 </p>
