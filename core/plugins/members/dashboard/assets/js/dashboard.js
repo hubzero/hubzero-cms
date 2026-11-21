@@ -38,7 +38,12 @@ HUB.Plugins.MemberDashboard = {
 	{
 		var $ = this.jQuery;
 
-		if (window.innerWidth <= 800) {
+		// The grid is three columns whatever room it has. Asking only about the
+		// window left a tablet (820px) with the member menu beside the grid and
+		// columns of 185px: module titles cut short ("My Poi") and the My Tools
+		// tabs on top of one another. Without room for three columns of 260px
+		// the modules stay stacked, as they are on a phone.
+		if (window.innerWidth <= 800 || $('.modules-container').innerWidth() < 780) {
 			return;
 		}
 
