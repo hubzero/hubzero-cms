@@ -76,7 +76,7 @@ class Register extends SiteController
                                     . $this->option
                                     . '&controller='
                                     . $this->controller
-                                    . 'task='
+                                    . '&task='
                                     . $this->task,
                                 false,
                                 true,
@@ -326,7 +326,7 @@ class Register extends SiteController
                                     . $this->option
                                     . '&controller='
                                     . $this->controller
-                                    . 'task='
+                                    . '&task='
                                     . $this->task,
                                 false,
                                 true,
