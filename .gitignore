@@ -37,3 +37,7 @@ __pycache__/
 # Editor swap files
 .*.sw[a-p]
 *~
+
+# The Mesozoic demo hub's template lives in a repository of its own and is
+# checked out here on the machines that run that hub
+core/templates/mesozoic/

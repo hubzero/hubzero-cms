@@ -84,7 +84,6 @@ loader falls back to `core/templates/system`.
 | `kimera` | Site | The reference site template. LESS sources (LESS is a stylesheet language the CMS compiles to CSS), a colour and background theme in its parameters, and a large set of output overrides in `html/`. Copy this one. |
 | `lucent` | Site | A newer site template. Leaner, with layered LESS. Registered but not made the home style by its migration, and its manifest is in the older form. |
 | `meridian` | Site | "A hub before it has a subject": a complete site layout with no subject's imagery. It is the home style on a fresh hub — see below. |
-| `mesozoic` | Site | The same layout dressed for a hub about deep time; a worked example of a themed template. |
 | `system` | Site | The fallback. Also holds the default `email.php`, `group.php`, `help.php`, `login.php` and `offline.php` layouts that other templates inherit. |
 | `kameleon` | Administrator | The administration template, with a set of colour themes. |
 

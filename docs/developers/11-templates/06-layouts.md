@@ -286,8 +286,8 @@ INSERT INTO `#__modules` (…, `position`, …, `published`, `module`, …, `cli
 VALUES (1,'Main Menu',…,'position-7',…,1,'mod_menu',…,0,'*');
 ```
 
-`position-7` appears in no layout of `kimera`, `lucent`, `meridian`,
-`mesozoic` or `system`. For the **Main Menu** that is put right after the
+`position-7` appears in no layout of `kimera`, `lucent`, `meridian` or
+`system`. For the **Main Menu** that is put right after the
 install: `Migration20260913090000MainMenu` finds the menu module, publishes it
 to `user3`, and builds a navigation for a hub that has none. The seeded
 **Login Form** stays where it was, and the module manager shows it published —

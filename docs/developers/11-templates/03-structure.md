@@ -90,7 +90,7 @@ parameters to edit and contributes no module positions. See
 | Path | What reads it |
 |---|---|
 | `index.php` | The document, for every normal page. See [Page layout](06-layouts.md). |
-| `home.php` | `index.php`, on the front page, where the template ships one. It replaces everything inside `main` — the gutters, the asides and the component alike — so the front page is the template's to lay out. Optional, and the shipped templates other than `mesozoic` do not have one. |
+| `home.php` | `index.php`, on the front page, where the template ships one. It replaces everything inside `main` — the gutters, the asides and the component alike — so the front page is the template's to lay out. Optional; of the shipped templates only `meridian` has one. |
 | `{tmpl}.php` | The document, when the request carries `tmpl={name}`. `tmpl=component` gives modal windows and popups their bare frame; `com_help` sets `tmpl=help`, `com_cpanel` sets `tmpl=cpanel`, `com_login` sets `tmpl=login`, and `com_groups` sets `tmpl=group` for super group pages. A name no template and no parent provides is a 404. |
 | `error.php` | The error document. |
 | `offline.php` | Rendered when the site is switched offline and the visitor lacks `core.login.offline`. |
