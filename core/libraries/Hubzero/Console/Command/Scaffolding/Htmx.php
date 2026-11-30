@@ -51,15 +51,9 @@ class Htmx extends Scaffolding
             $this->output->error('Error: controller name cannot be empty.');
         }
 
-        $installDir = PATH_CORE . DS . 'components';
-        if (
-            $this->arguments->getOpt('install-dir')
-            && strlen(trim((string) $this->arguments->getOpt('install-dir'))) > 0
-        ) {
-            $installDir = PATH_CORE . DS
-                . trim((string) $this->arguments->getOpt('install-dir'), DS)
-                . DS . 'components';
-        }
+        // The component is in the components directory of the base: core, the
+        // hub's app directory with --app, or --install-dir
+        $installDir = $this->baseDirectory() . DS . 'components';
 
         $componentPath = $installDir . DS . 'com_' . $component;
         if (!is_dir($componentPath)) {

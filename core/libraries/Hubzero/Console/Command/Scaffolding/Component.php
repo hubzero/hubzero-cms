@@ -9,6 +9,7 @@
 namespace Hubzero\Console\Command\Scaffolding;
 
 use Hubzero\Console\Command\Scaffolding;
+use Hubzero\Content\Migration;
 
 /**
  * Scaffolding class for components
@@ -41,28 +42,43 @@ class Component extends Scaffolding
             }
         }
 
-        // Define our install directory or get it from args
-        $install_dir = PATH_CORE . DS . 'components';
-        if ($this->arguments->getOpt('install-dir') && strlen(($this->arguments->getOpt('install-dir'))) > 0) {
-            // @FIXME: need to be able to distinguish between path_app and path_core here
-            $install_dir = PATH_CORE . DS . trim($this->arguments->getOpt('install-dir'), DS) . DS . 'components';
+        if (substr((string) $name, 0, 4) == 'com_') {
+            $name = substr((string) $name, 4);
         }
 
-        if (substr($name, 0, 4) == 'com_') {
-            $name = substr($name, 4);
+        // The name is the component's directory (com_name) and, capitalised,
+        // its namespace (Components\Name), which the class loader only maps
+        // back to the directory for letters and digits
+        if (!preg_match('/^[a-z][a-z0-9]*$/', (string) $name)) {
+            $this->output->error(
+                "Error: a component name must be lower-case letters and digits, starting with a letter.",
+            );
         }
+
+        // Components go in the components directory of the base: core, the
+        // hub's app directory with --app, or --install-dir
+        $install_dir = $this->baseDirectory() . DS . 'components';
 
         // Make sure component doesn't already exist
         if (is_dir($install_dir . DS . 'com_' . $name)) {
             $this->output->error("Error: the component name provided ({$name}) seems to already exists.");
         }
 
+        // The migration that installs it, named as the migration runner expects
+        $migration = 'Migration' . gmdate('YmdHis') . Migration::extensionSuffix('com_' . $name);
+
         // Make component
         $this
             ->addTemplateFile("{$this->getType()}.tmpl", $install_dir . DS . 'com_' . $name)
             ->addReplacement('component_name', $name)
             ->addReplacement('option', 'com_' . $name)
+            ->addReplacement('migration_class', $migration)
             ->make();
+
+        $this->output
+            ->addSpacer()
+            ->addLine('Install it with:')
+            ->addLine('muse migration -e=com_' . $name . ' -f', ['indentation' => '2', 'color' => 'blue']);
     }
 
     /**
@@ -84,10 +100,16 @@ class Component extends Scaffolding
                 'Example: -n=awesome, --name=awesomer',
             )
             ->addArgument(
+                '--app: install in the hub\'s app directory',
+                'Write the component to app/components instead of core/components,
+				which is where a hub keeps its own components.',
+                'Example: --app',
+            )
+            ->addArgument(
                 '--install-dir: installation directory',
-                'Directory in which the component should be installed. Can be helpful
-				when installing a component in some sort of subsite or alternate
-				configuration. Scaffolding with use PATH_CORE as the default.',
+                'Directory whose components directory the component is written to.
+				A relative path is taken from core (or app, with --app); an absolute
+				path is used as it is.',
                 'Example: --install-dir=site/groups/1987',
             );
     }

@@ -1,15 +1,64 @@
 <?php
+
 /**
  * @package    hubzero-cms
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
+// No direct access
+defined('_HZEXEC_') or die();
+
+/**
+ * What this template is given.
+ *
+ * @var \Hubzero\Component\View&object{rows: \Hubzero\Database\Rows, canEdit: bool} $this
+ */
+
+use Hubzero\Facades\Html;
+use Hubzero\Facades\Lang;
+use Hubzero\Facades\Route;
+
 $this->css()
      ->js();
+
+$base = 'index.php?option=' . $this->option . '&controller=' . $this->controller;
 ?>
+<header id="content-header">
+    <h2><?php echo Lang::txt('%=option+uc=%'); ?></h2>
+</header>
 
 <section class="main section">
-	<?php foreach ($this->%=component_name+p=% as $%=component_name=%) { ?>
-	<?php } // end foreach ?>
+    <?php if ($this->canEdit) : ?>
+        <p>
+            <a class="btn icon-add" href="<?php echo Route::url($base . '&task=new'); ?>">
+                <?php echo Lang::txt('%=option+uc=%_NEW'); ?>
+            </a>
+        </p>
+    <?php endif; ?>
+
+    <?php if ($this->rows->count()) : ?>
+        <ul class="entries">
+            <?php foreach ($this->rows as $row) : ?>
+                <li>
+                    <h3><?php echo $this->escape($row->get('title')); ?></h3>
+                    <p><?php echo $this->escape($row->get('description')); ?></p>
+                    <?php if ($this->canEdit) : ?>
+                        <form method="post" action="<?php echo Route::url($base); ?>">
+                            <a class="btn" href="<?php echo Route::url($base . '&task=edit&id=' . $row->get('id')); ?>">
+                                <?php echo Lang::txt('%=option+uc=%_EDIT'); ?>
+                            </a>
+                            <input type="hidden" name="task" value="delete" />
+                            <input type="hidden" name="id" value="<?php echo (int) $row->get('id'); ?>" />
+                            <?php echo Html::input('token'); ?>
+                            <button type="submit" class="btn btn-danger"><?php echo Lang::txt('%=option+uc=%_DELETE'); ?></button>
+                        </form>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php echo $this->rows->pagination; ?>
+    <?php else : ?>
+        <p><?php echo Lang::txt('%=option+uc=%_NONE'); ?></p>
+    <?php endif; ?>
 </section>

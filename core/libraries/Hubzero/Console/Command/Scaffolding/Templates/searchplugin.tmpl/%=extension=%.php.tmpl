@@ -1,0 +1,140 @@
+<?php
+
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+namespace Plugins\Search\%=extension+ucf=%;
+
+use Hubzero\Facades\App;
+use Hubzero\Facades\Lang;
+use Hubzero\Plugin\Plugin;
+use Hubzero\Utility\Sanitize;
+
+/**
+ * Search the records of com_%=extension=%: the site's basic search (onSearch)
+ * and a search index such as Solr (onGetTypes, onIndex)
+ *
+ * It reads the table a component made with "muse scaffolding create component"
+ * keeps, #__%=extension+p=%, with id, title, description, created and
+ * created_by. Change the queries to fit another table.
+ */
+class %=extension+ucf=% extends Plugin
+{
+    /**
+     * The type of document this plugin indexes
+     */
+    private const HUBTYPE = '%=extension=%';
+
+    /**
+     * Load the plugin's language file
+     *
+     * @var  bool
+     */
+    protected $autoloadLanguage = true;
+
+    /**
+     * Get the name of the area being searched
+     *
+     * @return  string
+     */
+    public static function getName()
+    {
+        return Lang::txt('PLG_SEARCH_%=extension+uc=%_NAME');
+    }
+
+    /**
+     * Add the matching records to the basic search's results
+     *
+     * @param   \Components\Search\Models\Basic\Request        $request
+     * @param   \Components\Search\Models\Basic\Result\Set     &$results
+     * @param   \Components\Search\Models\Basic\Authorization  $authz
+     * @return  void
+     */
+    public static function onSearch($request, &$results, $authz)
+    {
+        $db    = App::get('db');
+        $terms = $request->getTermAr();
+
+        $against = $db->quote(implode(' ', $terms['stemmed']));
+        $weight  = "match(r.title, r.description) against ({$against})";
+
+        $where = ["{$weight} > 0"];
+        foreach ($terms['mandatory'] as $term) {
+            $like    = $db->quote('%' . $term . '%');
+            $where[] = "(r.title LIKE {$like} OR r.description LIKE {$like})";
+        }
+        foreach ($terms['forbidden'] as $term) {
+            $like    = $db->quote('%' . $term . '%');
+            $where[] = "(r.title NOT LIKE {$like} AND r.description NOT LIKE {$like})";
+        }
+
+        $results->add(new \Components\Search\Models\Basic\Result\Sql(
+            "SELECT
+                r.title,
+                r.description,
+                concat('index.php?option=com_%=extension=%') AS link,
+                {$weight} AS weight,
+                r.created AS date,
+                '%=extension+ucf=%' AS section
+            FROM `#__%=extension+p=%` r
+            WHERE " . implode(' AND ', $where) . "
+            ORDER BY {$weight} DESC",
+        ));
+    }
+
+    /**
+     * Announce the type of document this plugin indexes
+     *
+     * @param   string|null  $type
+     * @return  string|null
+     */
+    public function onGetTypes($type = null)
+    {
+        if ($type === null || $type == self::HUBTYPE) {
+            return self::HUBTYPE;
+        }
+
+        return null;
+    }
+
+    /**
+     * Give the search index one record, or the ids of all of them
+     *
+     * @param   string      $type
+     * @param   int|string  $id
+     * @param   bool        $run   True for the record, false for the list of ids
+     * @return  mixed
+     */
+    public function onIndex($type, $id, $run = false)
+    {
+        if ($type != self::HUBTYPE) {
+            return null;
+        }
+
+        $db = App::get('db');
+
+        if ($run !== true) {
+            return $db->setQuery('SELECT id FROM `#__%=extension+p=%`')->query()->loadColumn();
+        }
+
+        $row = $db->setQuery('SELECT * FROM `#__%=extension+p=%` WHERE id = ' . (int) $id)->query()->loadObject();
+        if (!$row) {
+            return null;
+        }
+
+        $record = new \stdClass();
+        $record->id           = $type . '-' . $row->id;
+        $record->hubtype      = $type;
+        $record->title        = $row->title;
+        $record->description  = Sanitize::stripAll((string) $row->description);
+        $record->path         = '/%=extension=%';
+        $record->access_level = 'public';
+        $record->owner        = $row->created_by;
+        $record->owner_type   = 'user';
+
+        return $record;
+    }
+}

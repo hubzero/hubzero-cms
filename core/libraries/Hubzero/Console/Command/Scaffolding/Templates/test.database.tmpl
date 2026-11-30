@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    framework
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -7,19 +8,42 @@
 
 namespace %=namespace=%;
 
+use Hubzero\Database\Drivers\Sqlite\SqliteDriver;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Basic example test
+ * An example test against a database: an in-memory SQLite one, made fresh for
+ * each test, so nothing is left behind and no server is needed
  */
 class ExampleDatabaseTest extends TestCase
 {
-	/**
-	 * Sample test
-	 *
-	 * @return  void
-	 **/
-	public function testExample()
-	{
-	}
+    /**
+     * @var  SqliteDriver
+     */
+    private $db;
+
+    /**
+     * @return  void
+     **/
+    protected function setUp(): void
+    {
+        $this->db = new SqliteDriver(['database' => ':memory:', 'prefix' => 'jos_', 'user' => '', 'password' => '']);
+
+        $this->db->setQuery('CREATE TABLE jos_notes (id INTEGER PRIMARY KEY, title TEXT)');
+        $this->db->query();
+        $this->db->setQuery("INSERT INTO jos_notes (title) VALUES ('First'), ('Second')");
+        $this->db->query();
+    }
+
+    /**
+     * Queries name tables with the #__ prefix, as they do against MySQL
+     *
+     * @return  void
+     **/
+    public function testTheTableHoldsWhatWasInserted(): void
+    {
+        $this->db->setQuery('SELECT COUNT(*) FROM #__notes');
+
+        $this->assertSame(2, (int) $this->db->loadResult());
+    }
 }

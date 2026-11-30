@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+namespace Components\%=component_name+ucf=%\Migrations;
+
+use Hubzero\Content\Migration\Base;
+
+/**
+ * Migration script for installing %=option=%: its table, and its entry in the
+ * extensions table with an administrator menu item and a site address
+ **/
+class %=migration_class=% extends Base
+{
+    /**
+     * Up
+     *
+     * @return  void
+     **/
+    public function up()
+    {
+        if (!$this->db->tableExists('#__%=component_name+p=%')) {
+            $this->db->setQuery("CREATE TABLE `#__%=component_name+p=%` (
+                `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+                `title` varchar(255) NOT NULL DEFAULT '',
+                `description` text NOT NULL,
+                `created` datetime DEFAULT NULL,
+                `created_by` int(11) unsigned NOT NULL DEFAULT '0',
+                PRIMARY KEY (`id`),
+                FULLTEXT KEY `ftidx_title_description` (`title`, `description`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            $this->db->query();
+        }
+
+        // The site address is made for components in core only, unless asked for
+        $this->addComponentEntry('%=component_name+ucf=%', '%=option=%', 1, '', true, true);
+    }
+
+    /**
+     * Down
+     *
+     * @return  void
+     **/
+    public function down()
+    {
+        $this->deleteComponentEntry('%=component_name+ucf=%');
+
+        if ($this->db->tableExists('#__%=component_name+p=%')) {
+            $this->db->setQuery("DROP TABLE `#__%=component_name+p=%`");
+            $this->db->query();
+        }
+    }
+}

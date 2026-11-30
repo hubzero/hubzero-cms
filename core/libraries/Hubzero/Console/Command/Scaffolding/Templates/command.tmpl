@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    framework
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -7,31 +8,32 @@
 
 namespace Hubzero\Console\Command;
 
-use Hubzero\Console\Output;
-use Hubzero\Console\Arguments;
-
 /**
- * %=command_name+ucf=% command class
+ * The %=command_name=% command: muse %=command_name=% [task]
+ *
+ * Each public method other than help() is a task, run as
+ * "muse %=command_name=% <method>"; execute() runs when no task is given.
  **/
 class %=command_name+ucf=% extends Base implements CommandInterface
 {
-	/**
-	 * Default (required) command
-	 *
-	 * @return  void
-	 **/
-	public function execute()
-	{
+    /**
+     * Default (required) command
+     *
+     * @return  void
+     **/
+    public function execute()
+    {
+        $this->help();
+    }
 
-	}
-
-	/**
-	 * Output help documentation
-	 *
-	 * @return  void
-	 **/
-	public function help()
-	{
-
-	}
+    /**
+     * Help doc for the command
+     *
+     * @return  void
+     **/
+    public function help()
+    {
+        $this->helpOutput()
+            ->addOverview('Describe what "muse %=command_name=%" does here.');
+    }
 }

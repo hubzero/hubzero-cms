@@ -54,18 +54,14 @@ class Migration extends Scaffolding
         }
 
         // Determine our base path
-        $base       = $this->arguments->getOpt('app') ? PATH_APP : PATH_CORE;
-        $installDir = trim($this->arguments->getOpt('install-dir'));
-        if ($installDir) {
-            if (substr($installDir, 0, 1) == DS) {
-                $base = rtrim($installDir, DS);
-            } else {
-                $base .= DS . trim($installDir, DS);
-            }
-        }
+        $base = $this->baseDirectory();
 
-        // Install directory is migrations folder within base
+        // Install directory is migrations folder within base, which a hub's
+        // app directory may not have yet
         $installDir = $base . DS . 'migrations';
+        if (!is_dir($installDir) && !mkdir($installDir, 0755, true)) {
+            $this->output->error("Error: could not create {$installDir}.");
+        }
 
         // Extension
         $extension = null;

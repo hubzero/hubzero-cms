@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    hubzero-cms
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -7,27 +8,29 @@
 
 namespace Components\%=component_name+ucf=%\Admin\Controllers;
 
+use Components\%=component_name+ucf=%\Models\%=component_name+ucf=% as Record;
 use Hubzero\Component\AdminController;
 
 /**
- * Controller class for %=component_name=%
+ * Administrator controller for %=option=%
  */
 class %=component_name+ucf=% extends AdminController
 {
-	/**
-	 * Display primary page
-	 *
-	 * @return  void
-	 */
-	public function displayTask()
-	{
-		// Set any errors
-		foreach ($this->getErrors() as $error)
-		{
-			$this->view->setError($error);
-		}
+    /**
+     * List the records
+     *
+     * @return  void
+     */
+    public function displayTask()
+    {
+        $rows = Record::all()
+            ->paginated('limitstart', 'limit')
+            ->ordered()
+            ->rows();
 
-		// Output the HTML
-		$this->view->display();
-	}
+        $this->view
+            ->set('rows', $rows)
+            ->setErrors($this->getErrors())
+            ->display();
+    }
 }

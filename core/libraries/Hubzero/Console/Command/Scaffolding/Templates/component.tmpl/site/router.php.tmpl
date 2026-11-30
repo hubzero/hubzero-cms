@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    hubzero-cms
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -10,67 +11,60 @@ namespace Components\%=component_name+ucf=%\Site;
 use Hubzero\Component\Router\Base;
 
 /**
- * Routing class for the component
+ * Routing class for the component: /%=component_name=%[/controller][/task][/id]
  */
 class Router extends Base
 {
-	/**
-	 * Build the route for the component
-	 *
-	 * @param   array  &$query  An array of URL arguments
-	 * @return  array
-	 */
-	public function build(&$query)
-	{
-		$segments = array();
+    /**
+     * Build the route for the component
+     *
+     * @param   array<string, mixed>  &$query  An array of URL arguments
+     * @return  array<int, string>
+     */
+    public function build(&$query)
+    {
+        $segments = [];
 
-		if (!empty($query['controller']))
-		{
-			$segments[] = $query['controller'];
-			unset($query['controller']);
-		}
-		if (!empty($query['task']))
-		{
-			$segments[] = $query['task'];
-			unset($query['task']);
-		}
-		if (!empty($query['id']))
-		{
-			$segments[] = $query['id'];
-			unset($query['id']);
-		}
+        // The default controller is left out of the address
+        if (!empty($query['controller'])) {
+            if ($query['controller'] != '%=component_name=%') {
+                $segments[] = (string) $query['controller'];
+            }
+            unset($query['controller']);
+        }
+        if (!empty($query['task'])) {
+            $segments[] = (string) $query['task'];
+            unset($query['task']);
+        }
+        if (!empty($query['id'])) {
+            $segments[] = (string) $query['id'];
+            unset($query['id']);
+        }
 
-		return $segments;
-	}
+        return $segments;
+    }
 
-	/**
-	 * Parse the segments of a URL
-	 *
-	 * @param   array  &$segments  The segments of the URL to parse.
-	 * @return  array
-	 */
-	public function parse(&$segments)
-	{
-		$vars = array();
+    /**
+     * Parse the segments of a URL
+     *
+     * @param   array<int, string>  &$segments  The segments of the URL to parse.
+     * @return  array<string, string>
+     */
+    public function parse(&$segments)
+    {
+        $vars = [];
 
-		if (empty($segments))
-		{
-			return $vars;
-		}
+        // A first segment naming a controller selects it
+        if (isset($segments[0]) && is_file(__DIR__ . '/controllers/' . basename($segments[0]) . '.php')) {
+            $vars['controller'] = array_shift($segments);
+        }
+        if (isset($segments[0])) {
+            $vars['task'] = $segments[0];
+        }
+        if (isset($segments[1])) {
+            $vars['id'] = $segments[1];
+        }
 
-		if (isset($segments[0]))
-		{
-			$vars['controller'] = $segments[0];
-		}
-		if (isset($segments[1]))
-		{
-			$vars['task'] = $segments[1];
-		}
-		if (isset($segments[2]))
-		{
-			$vars['id'] = $segments[2];
-		}
-
-		return $vars;
-	}
+        return $vars;
+    }
 }

@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+namespace Components\%=component_name+ucf=%\Models;
+
+use Hubzero\Database\Relational;
+
+/**
+ * A %=component_name=% record
+ */
+class %=component_name+ucf=% extends Relational
+{
+    /**
+     * The table the records are kept in, made by the component's migration
+     *
+     * @var  string
+     */
+    protected $table = '#__%=component_name+p=%';
+
+    /**
+     * Default order by for the model
+     *
+     * @var  string
+     */
+    public $orderBy = 'title';
+
+    /**
+     * Fields and their validation criteria
+     *
+     * @var  array<string, string>
+     */
+    protected $rules = [
+        'title' => 'notempty',
+    ];
+
+    /**
+     * Fields to be parsed or filled in automatically
+     *
+     * @var  array<int, string>
+     */
+    public $initiate = [
+        'created',
+        'created_by',
+    ];
+}

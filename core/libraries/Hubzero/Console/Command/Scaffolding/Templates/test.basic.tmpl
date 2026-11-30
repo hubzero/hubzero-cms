@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    framework
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -10,16 +11,17 @@ namespace %=namespace=%;
 use Hubzero\Test\Basic;
 
 /**
- * Basic example test
+ * An example test: replace it with tests of the library's own classes
  */
 class ExampleBasicTest extends Basic
 {
-	/**
-	 * Sample test
-	 *
-	 * @return  void
-	 **/
-	public function testExample()
-	{
-	}
+    /**
+     * A test names what it expects, and asserts it
+     *
+     * @return  void
+     **/
+    public function testAddingTwoAndTwoGivesFour(): void
+    {
+        $this->assertSame(4, 2 + 2);
+    }
 }

@@ -48,12 +48,28 @@ class Test extends Scaffolding
             case 'lib':
                 unset($parts[0]);
                 // Hubzero\Console\Command\Scaffolding = __DIR__
-                // Hubzero\Console\Command             = dirname(__DIR__)
-                // Hubzero\Console                     = dirname(dirname(__DIR__))
                 // Hubzero                             = dirname(dirname(dirname(__DIR__)))
-                $path = dirname(dirname(dirname(__DIR__))) . DS . implode(DS, $parts) . DS;
+                // Each part names a directory below it, whatever its case:
+                // lib_utility is Hubzero/Utility, lib_console_command Hubzero/Console/Command
+                $path = dirname(dirname(dirname(__DIR__)));
+                $namespace = 'Hubzero';
+                foreach ($parts as $part) {
+                    $found = null;
+                    foreach (glob($path . DS . '*', GLOB_ONLYDIR) ?: [] as $dir) {
+                        if (strtolower(basename($dir)) === strtolower($part)) {
+                            $found = basename($dir);
+                            break;
+                        }
+                    }
+                    if ($found === null) {
+                        $this->output->error('Sorry, we couldn\'t find an extension by that name');
+                    }
+                    $path      .= DS . $found;
+                    $namespace .= '\\' . $found;
+                }
+                $path .= DS;
 
-                $this->addReplacement('namespace', 'Hubzero\\' . ucfirst($parts[1]) . '\\Tests');
+                $this->addReplacement('namespace', $namespace . '\\Tests');
                 break;
 
             default:

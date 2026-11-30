@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package    hubzero-cms
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
@@ -7,16 +8,18 @@
 
 namespace Components\%=component_name+ucf=%\Site;
 
-require_once dirname(__DIR__) . DS . 'models' . DS . '%=component_name=+p%.php';
+use Hubzero\Facades\Request;
 
-$controllerName = \Request::getCmd('controller', \Request::getCmd('view', '%=component_name=%'));
-if (!file_exists(__DIR__ . DS . 'controllers' . DS . $controllerName . '.php'))
-{
-	$controllerName = '%=component_name=%';
+require_once dirname(__DIR__) . '/models/%=component_name=%.php';
+
+$controllerName = Request::getCmd('controller', Request::getCmd('view', '%=component_name=%'));
+if (!file_exists(__DIR__ . '/controllers/' . $controllerName . '.php')) {
+    $controllerName = '%=component_name=%';
 }
-require_once __DIR__ . DS . 'controllers' . DS . $controllerName . '.php';
+require_once __DIR__ . '/controllers/' . $controllerName . '.php';
 $controllerName = __NAMESPACE__ . '\\Controllers\\' . ucfirst(strtolower($controllerName));
 
 // Instantiate controller
 $controller = new $controllerName();
 $controller->execute();
+$controller->redirect();

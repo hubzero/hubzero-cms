@@ -48,7 +48,9 @@ class Template extends Scaffolding
         // Normalize source and destination
         $to       = trim((string) $to, DS);
         $from     = trim((string) $from, DS);
-        $pathTo   = PATH_CORE;
+        // The copy goes to core, or to the hub's app directory with --app or an
+        // "app/" prefix on its name
+        $pathTo   = $this->arguments->getOpt('app') ? PATH_APP : PATH_CORE;
         $pathFrom = PATH_CORE;
 
         $matchesTo = [];
@@ -79,31 +81,43 @@ class Template extends Scaffolding
             $this->output->error("Error: the template source does not appear to exist.");
         }
 
-        // Make component
+        // Copy the template, renaming it inside its files
         $this
             ->addTemplateFile($pathFrom . DS . 'templates' . DS . $from, $pathTo . DS . 'templates' . DS . $to, true)
-            ->addTemplateFile($pathFrom
-                . DS
-                . 'language'
-                . DS
-                . 'en-GB'
-                . DS
-                . 'en-GB.tpl_'
-                . $from
-                . '.ini', $pathTo
-                . DS
-                . 'language'
-                . DS
-                . 'en-GB'
-                . DS
-                . 'en-GB.tpl_'
-                . $to
-                . '.ini', true)
             ->addReplacement(strtoupper($from), strtoupper($to))
             ->addReplacement(ucfirst($from), ucfirst($to))
             ->addReplacement($from, $to)
             ->doBlindReplacements()
             ->make();
+
+        // ...and in the names of its files: the migration's file must match its
+        // class, and the language file is tpl_{name}
+        $this->renameFiles($pathTo . DS . 'templates' . DS . $to, $from, $to);
+    }
+
+    /**
+     * Rename the files below a directory whose names contain the old template name
+     *
+     * @param   string  $dir   Directory to look in
+     * @param   string  $from  The template's old name
+     * @param   string  $to    Its new name
+     * @return  void
+     **/
+    private function renameFiles($dir, $from, $to)
+    {
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+        );
+
+        foreach ($files as $file) {
+            $name    = $file->getFilename();
+            $newName = str_replace([ucfirst($from), $from], [ucfirst($to), $to], $name);
+
+            if ($newName !== $name) {
+                rename($file->getPathname(), $file->getPath() . DS . $newName);
+                $this->output->addLine('Renamed ' . $file->getPathname() . ' to ' . $newName, 'success');
+            }
+        }
     }
 
     /**
@@ -115,7 +129,9 @@ class Template extends Scaffolding
     {
         $this->helpOutput()
             ->addOverview(
-                'Scaffolding for templates',
+                'Copy a template under a new name: "muse scaffolding copy template meridian to northgate".
+				Name the source or the copy as core/name or app/name to choose where it is read
+				from or written to; --app writes the copy to the hub\'s app directory.',
             );
     }
 }

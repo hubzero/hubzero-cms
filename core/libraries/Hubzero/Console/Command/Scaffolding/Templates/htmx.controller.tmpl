@@ -46,7 +46,7 @@ class %=controller+ucf=% extends SiteController
     public function createTask()
     {
         if (strtoupper((string) \Request::getMethod()) !== 'POST') {
-            $this->htmxRedirect(Htmx::actionUrl('%=option=%', 'display'));
+            $this->htmxRedirect(Htmx::actionUrl('%=option=%', 'display', ['controller' => '%=controller=%']));
             return;
         }
 
@@ -61,7 +61,7 @@ class %=controller+ucf=% extends SiteController
             return;
         }
 
-        $this->htmxRedirect(Htmx::actionUrl('%=option=%', 'display'));
+        $this->htmxRedirect(Htmx::actionUrl('%=option=%', 'display', ['controller' => '%=controller=%']));
     }
 
     /**
@@ -86,8 +86,8 @@ class %=controller+ucf=% extends SiteController
     protected function routes(): array
     {
         return array(
-            'index'  => Htmx::actionUrl('%=option=%', 'display'),
-            'create' => Htmx::actionUrl('%=option=%', 'create'),
+            'index'  => Htmx::actionUrl('%=option=%', 'display', ['controller' => '%=controller=%']),
+            'create' => Htmx::actionUrl('%=option=%', 'create', ['controller' => '%=controller=%']),
         );
     }
 }

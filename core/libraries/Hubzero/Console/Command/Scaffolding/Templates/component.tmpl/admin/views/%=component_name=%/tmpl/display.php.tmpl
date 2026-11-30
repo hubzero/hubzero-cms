@@ -1,13 +1,55 @@
 <?php
+
 /**
  * @package    hubzero-cms
  * @copyright  Copyright © 2005-2026 Purdue University. All Rights Reserved.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
+// No direct access
+defined('_HZEXEC_') or die();
+
+/**
+ * What this template is given.
+ *
+ * @var \Hubzero\Component\View&object{rows: \Hubzero\Database\Rows} $this
+ */
+
+use Hubzero\Facades\Lang;
+use Hubzero\Facades\Route;
+use Hubzero\Facades\Toolbar;
+
 Toolbar::title(Lang::txt('%=option+uc=%'));
 Toolbar::preferences('%=option=%', '550');
 ?>
 
-<div>
-</div>
+<form action="<?php echo Route::url('index.php?option=' . $this->option . '&controller=' . $this->controller); ?>"
+    method="post" name="adminForm" id="adminForm">
+    <table class="adminlist">
+        <thead>
+            <tr>
+                <th scope="col"><?php echo Lang::txt('%=option+uc=%_COL_ID'); ?></th>
+                <th scope="col"><?php echo Lang::txt('%=option+uc=%_COL_TITLE'); ?></th>
+                <th scope="col"><?php echo Lang::txt('%=option+uc=%_COL_CREATED'); ?></th>
+            </tr>
+        </thead>
+        <tfoot>
+            <tr>
+                <td colspan="3"><?php echo $this->rows->pagination; ?></td>
+            </tr>
+        </tfoot>
+        <tbody>
+            <?php foreach ($this->rows as $row) : ?>
+                <tr>
+                    <td><?php echo (int) $row->get('id'); ?></td>
+                    <td><?php echo $this->escape($row->get('title')); ?></td>
+                    <td><?php echo $this->escape((string) $row->get('created')); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <input type="hidden" name="option" value="<?php echo $this->option; ?>" />
+    <input type="hidden" name="controller" value="<?php echo $this->controller; ?>" />
+    <input type="hidden" name="task" value="" />
+</form>
