@@ -1,7 +1,7 @@
 <?php
 /**
  * @package    hubzero-cms
- * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @copyright  Copyright (c) 2005-2026 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
@@ -76,29 +76,49 @@ $this->css();
 				$row['scope'] = implode('/', $parts);
 				$row['core']  = ($parts[0] == 'core');
 
-				$item      = ltrim($row['file'], 'Migration');
+				$item      = preg_replace('/^Migration/', '', $row['file']);
 				$date      = Date::of(strtotime(substr($item, 0, 14).'UTC'))->format('Y-m-d g:i:sa');
 				$component = substr($item, 14, -4);
 
-				if (is_file(PATH_ROOT . DS . $row['entry']))
+				$path = PATH_ROOT . DS . $row['entry'];
+
+				if (is_file($path))
 				{
-					$classname = substr($row['file'], 0, -4);
-					if (!class_exists($classname))
+					// Resolve the class the way the runner does: the bare name
+					// first, then the namespace the file's location calls for.
+					$bare      = substr($row['file'], 0, -4);
+					$namespace = Hubzero\Content\Migration::deriveNamespaceFromPath($path);
+					$qualified = ($namespace ? $namespace . '\\' . $bare : null);
+
+					if (!class_exists($bare) && !($qualified && class_exists($qualified)))
 					{
-						require_once PATH_ROOT . DS . $row['entry'];
+						require_once $path;
 					}
-					// Migrations may be namespaced (the runner supports it), so
-					// fall back to the namespace the file declares
-					if (!class_exists($classname)
-					 && preg_match('/^\s*namespace\s+([\w\\\\]+)\s*;/m', file_get_contents(PATH_ROOT . DS . $row['entry']), $ns))
+
+					$classname = null;
+					if (class_exists($bare))
 					{
-						$classname = $ns[1] . '\\' . $classname;
+						$classname = $bare;
 					}
-					$desc = '';
-					if (class_exists($classname))
+					elseif ($qualified && class_exists($qualified))
+					{
+						$classname = $qualified;
+					}
+
+					if ($classname)
 					{
 						$class = new ReflectionClass($classname);
-						$desc  = trim(rtrim(ltrim($class->getDocComment(), "/**\n *"), '**/'));
+						$doc   = (string) $class->getDocComment();
+						// Strip the comment delimiters, the " * " that prefixes
+						// each line and any @tag lines, keeping the text intact
+						$desc  = preg_replace('/^\s*(\/\*\*|\*+\/|\*)\s?/m', '', $doc);
+						$desc  = preg_replace('/\s*\*+\/\s*$/', '', $desc);
+						$desc  = preg_replace('/^@.*$/m', '', $desc);
+						$desc  = $this->escape(trim($desc));
+					}
+					else
+					{
+						$desc = '<span class="warning">' . Lang::txt('COM_INSTALLER_MSG_MIGRATIONS_CLASS_NOT_FOUND') . '</span>';
 					}
 				}
 				else
