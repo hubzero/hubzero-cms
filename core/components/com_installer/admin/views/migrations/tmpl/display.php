@@ -117,31 +117,46 @@ $formAction = Route::url(
                 $row['scope'] = implode('/', $parts);
                 $row['core']  = ($parts[0] == 'core');
 
-                $item      = ltrim($row['file'], 'Migration');
+                $item      = preg_replace('/^Migration/', '', $row['file']);
                 $date      = Date::of(strtotime(substr($item, 0, 14) . 'UTC'))->format('Y-m-d g:i:sa');
                 $component = substr($item, 14, -4);
 
-                if (is_file(PATH_ROOT . DS . $row['entry'])) {
-                    $className = substr($row['file'], 0, -4);
-                    if (!class_exists($className)) {
-                        require_once PATH_ROOT . DS . $row['entry'];
+                $path = PATH_ROOT . DS . $row['entry'];
+
+                if (is_file($path)) {
+                    // Resolve the class the way the runner does: the bare name
+                    // first, then the namespace the file's location calls for.
+                    $bare      = substr($row['file'], 0, -4);
+                    $namespace = Hubzero\Content\Migration::deriveNamespaceFromPath($path);
+                    $qualified = null;
+                    if ($namespace) {
+                        $qualified = $namespace . '\\' . $bare;
                     }
-                    // Migrations may be namespaced (the runner supports it), so
-                    // fall back to the namespace the file declares
-                    if (
-                        !class_exists($className)
-                        && preg_match(
-                            '/^\s*namespace\s+([\w\\\\]+)\s*;/m',
-                            (string) file_get_contents(PATH_ROOT . DS . $row['entry']),
-                            $ns,
-                        )
-                    ) {
-                        $className = $ns[1] . '\\' . $className;
+
+                    if (!class_exists($bare) && !($qualified && class_exists($qualified))) {
+                        require_once $path;
                     }
-                    $desc = '';
-                    if (class_exists($className)) {
+
+                    $className = null;
+                    if (class_exists($bare)) {
+                        $className = $bare;
+                    } elseif ($qualified && class_exists($qualified)) {
+                        $className = $qualified;
+                    }
+
+                    if ($className) {
                         $class = new ReflectionClass($className);
-                        $desc  = trim(rtrim(ltrim((string) $class->getDocComment(), "/**\n *"), '**/'));
+                        $doc   = (string) $class->getDocComment();
+                        // Strip the comment delimiters, the " * " that prefixes
+                        // each line and any @tag lines, keeping the text intact
+                        $desc  = (string) preg_replace('/^\s*(\/\*\*|\*+\/|\*)\s?/m', '', $doc);
+                        $desc  = (string) preg_replace('/\s*\*+\/\s*$/', '', $desc);
+                        $desc  = (string) preg_replace('/^@.*$/m', '', $desc);
+                        $desc  = $this->escape(trim($desc));
+                    } else {
+                        $desc = '<span class="warning">'
+                            . Lang::txt('COM_INSTALLER_MSG_MIGRATIONS_CLASS_NOT_FOUND')
+                            . '</span>';
                     }
                 } else {
                     $notFoundTxt = Lang::txt('COM_INSTALLER_MSG_MIGRATIONS_FILE_NOT_FOUND');

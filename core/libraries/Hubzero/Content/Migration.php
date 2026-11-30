@@ -606,7 +606,7 @@ class Migration
             // First try unqualified (backward compatible with non-namespaced migrations)
             if (!class_exists($classname)) {
                 // Derive the expected namespace from the file path
-                $namespace = $this->deriveNamespaceFromPath($fullpath);
+                $namespace = self::deriveNamespaceFromPath($fullpath);
 
                 if ($namespace) {
                     $fqcn = $namespace . '\\' . $classname;
@@ -896,7 +896,7 @@ class Migration
 
                 // Support namespaced hooks
                 if (!class_exists($classname)) {
-                    $namespace = $this->deriveNamespaceFromPath($fullpath);
+                    $namespace = self::deriveNamespaceFromPath($fullpath);
                     if ($namespace) {
                         $fqcn = $namespace . '\\' . $classname;
                         if (class_exists($fqcn)) {
@@ -1578,7 +1578,7 @@ class Migration
      * @param   string  $path  An absolute path inside the core or app tree
      * @return  array<mixed>|null  The path from the core/app segment on, or null
      */
-    private function splitTreePath($path)
+    private static function splitTreePath($path)
     {
         $parts = explode(DS, str_replace(PATH_ROOT . DS, '', $path));
         $start = null;
@@ -1600,7 +1600,7 @@ class Migration
      */
     private function scopeFromPath($path)
     {
-        $parts = $this->splitTreePath($path);
+        $parts = self::splitTreePath($path);
 
         return ($parts === null)
             ? str_replace(PATH_ROOT . DS, '', $path)
@@ -1610,12 +1610,16 @@ class Migration
     /**
      * Derive the expected namespace from a migration file path
      *
+     * This is the namespace a migration must declare for the runner to find
+     * its class, so the administrator's migration list resolves classes with
+     * it too.
+     *
      * @param   string  $path  Full path to migration file
      * @return  string|null  Expected namespace or null if cannot determine
      */
-    private function deriveNamespaceFromPath($path)
+    public static function deriveNamespaceFromPath($path)
     {
-        $parts = $this->splitTreePath($path);
+        $parts = self::splitTreePath($path);
 
         if ($parts === null) {
             return null;
@@ -1648,7 +1652,7 @@ class Migration
                 $namespace[] = 'Components';
                 if (isset($parts[1])) {
                     $name = preg_replace('/^com_/', '', $parts[1]);
-                    $namespace[] = $this->studlyCase($name);
+                    $namespace[] = self::studlyCase($name);
                 }
                 $namespace[] = 'Migrations';
                 break;
@@ -1658,7 +1662,7 @@ class Migration
                 $namespace[] = 'Modules';
                 if (isset($parts[1])) {
                     $name = preg_replace('/^mod_/', '', $parts[1]);
-                    $namespace[] = $this->studlyCase($name);
+                    $namespace[] = self::studlyCase($name);
                 }
                 $namespace[] = 'Migrations';
                 break;
@@ -1667,10 +1671,10 @@ class Migration
                 // Plugin: core/plugins/system/cache/migrations/MigrationXXX.php
                 $namespace[] = 'Plugins';
                 if (isset($parts[1])) {
-                    $namespace[] = $this->studlyCase($parts[1]);
+                    $namespace[] = self::studlyCase($parts[1]);
                 }
                 if (isset($parts[2])) {
-                    $namespace[] = $this->studlyCase($parts[2]);
+                    $namespace[] = self::studlyCase($parts[2]);
                 }
                 $namespace[] = 'Migrations';
                 break;
@@ -1679,7 +1683,7 @@ class Migration
                 // Template: core/templates/protostar/migrations/MigrationXXX.php
                 $namespace[] = 'Templates';
                 if (isset($parts[1])) {
-                    $namespace[] = $this->studlyCase($parts[1]);
+                    $namespace[] = self::studlyCase($parts[1]);
                 }
                 $namespace[] = 'Migrations';
                 break;
@@ -1697,7 +1701,7 @@ class Migration
      * @param   string  $value  The string to convert
      * @return  string
      */
-    private function studlyCase($value)
+    private static function studlyCase($value)
     {
         $value = ucwords(str_replace(['-', '_'], ' ', $value));
         return str_replace(' ', '', $value);
