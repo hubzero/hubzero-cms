@@ -153,7 +153,7 @@ settings:
 {$SERVER_NAME} {
 	root * /var/www/hub
 
-	@private path_regexp ^/(app/(config|logs|tmp)|core/(bin|vendor/bin))(/|$)
+	@private path_regexp ^/(app/(config|logs|tmp|site/(tickets|protected|massmail|forum|wishlist))|core/(bin|vendor/bin))(/|$)
 	@dotfiles {
 		path_regexp /\.
 		not path /.well-known/*

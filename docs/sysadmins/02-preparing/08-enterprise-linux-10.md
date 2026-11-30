@@ -170,7 +170,7 @@ and reload the web server.
         SetHandler "proxy:unix:/run/php-fpm/www.sock|fcgi://localhost"
     </FilesMatch>
 
-    <LocationMatch "^/(app/(config|logs|tmp)|core/(bin|vendor/bin))(/|$)">
+    <LocationMatch "^/(app/(config|logs|tmp|site/(tickets|protected|massmail|forum|wishlist))|core/(bin|vendor/bin))(/|$)">
         Require all denied
     </LocationMatch>
     <LocationMatch "/\.(?!well-known)">
@@ -213,7 +213,7 @@ server {
 
     client_max_body_size 100m;
 
-    location ~ ^/(app/(config|logs|tmp)|core/(bin|vendor/bin))(/|$) { deny all; }
+    location ~ ^/(app/(config|logs|tmp|site/(tickets|protected|massmail|forum|wishlist))|core/(bin|vendor/bin))(/|$) { deny all; }
     location ~ /\.(?!well-known) { deny all; }
 
     location / {

@@ -78,18 +78,18 @@ public function onReservationCreate($reservation)
 `plg_{group}_{name}` and then tries three locations, stopping at the first
 that yields strings:
 
-1. `$basePath/language/{tag}/{tag}.plg_group_name.ini` — the argument you
-   passed. `PATH_APP` and `PATH_CORE` are rewritten by the translator to
-   `{path}/bootstrap/{client}`, the hub's own override directory.
+1. The argument you passed. The translator reads `PATH_APP` as
+   `app/language/{client}/{tag}/`, the hub's own language directory, and
+   `PATH_CORE` as `core/bootstrap/{Client}/language/{tag}/`; any other path as
+   `$basePath/language/{tag}/`.
 2. `app/plugins/{group}/{name}/language/{tag}/…`
 3. `core/plugins/{group}/{name}/language/{tag}/…`
 
-The constructor's automatic call passes
-`PATH_APP/bootstrap/{client}` explicitly, so the order is the same either way:
-hub override, then `app/`, then `core/`.
+The constructor's automatic call passes `PATH_APP`, so the order is the same
+either way: hub override, then `app/`, then `core/`.
 
 > **Warning:** Loading stops at the first file that parses. A hub override in
-> `app/bootstrap/site/language/en-GB/` therefore replaces the plugin's file
+> `app/language/site/en-GB/` therefore replaces the plugin's file
 > rather than merging with it, and must contain every key the plugin uses.
 
 The translator loads the site's default language before the requested one

@@ -163,7 +163,7 @@ whatever `addTemplateEntry()` wrote into `#__extensions`.
 | `<positions>` | `com_modules` | Fills the position dropdown when someone places a module. |
 | `<config>` | `com_templates` | Becomes the style-editing form. |
 | `<languages>` | Nothing | The language file is found by [naming convention](02-languages.md), not by this list. |
-| `<files>` | Nothing | Left over from the old XML installer. `kimera` lists 18 files out of the 140 it ships; `lucent` and `welcome` list none. Harmless either way. |
+| `<files>` | Nothing | Left over from the old XML installer. `kimera` lists 18 files out of the 140 it ships; `lucent` and `meridian` list none. Harmless either way. |
 | `<license>` | Nothing | Informational. |
 
 ### Positions

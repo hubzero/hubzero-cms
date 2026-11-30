@@ -53,7 +53,7 @@ loads the module's language file immediately before it includes the entry
 file and runs the class,
 trying two locations and stopping at the first that produces strings:
 
-1. `app/bootstrap/{client}/language/{tag}/{tag}.mod_upcoming_bookings.ini`
+1. `app/language/{client}/{tag}/{tag}.mod_upcoming_bookings.ini`
 2. `{module directory}/language/{tag}/{tag}.mod_upcoming_bookings.ini`
 
 The first path is the hub's own override directory, where `{client}` is `site`

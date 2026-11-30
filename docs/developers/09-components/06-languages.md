@@ -99,8 +99,8 @@ order:
 
 1. `{client directory}/language/{tag}/{tag}.com_bookings.ini` — the component's
    own strings, from the client that is running.
-2. `PATH_APP/bootstrap/{client}/language/{tag}/{tag}.com_bookings.ini` — the
-   hub's overrides.
+2. `app/language/{client}/{tag}/{tag}.com_bookings.ini` — the hub's
+   overrides.
 
 The second is loaded after the first, so a hub can redefine any single string
 by putting just that key in its own file. Nothing is copied and nothing needs

@@ -75,7 +75,7 @@ This is what the shipped templates provide:
 |---|---|---|---|---|---|---|---|---|---|
 | `kimera` (site) | ✓ | ✓ | ✓ | ✓ | | | | | |
 | `lucent` (site) | ✓ | ✓ | ✓ | | | | | | |
-| `welcome` (site) | ✓ | | | | | | | | |
+| `meridian` (site) | ✓ | ✓ | ✓ | | | | | | |
 | `kameleon` (administrator) | ✓ | ✓ | ✓ | | ✓ | ✓ | | | |
 | `system` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
@@ -234,10 +234,10 @@ them, and declares `banner` and `introblock` without using them.
 | Template | Positions used in its layouts |
 |---|---|
 | `kimera` | `helppane`, `notices`, `search`, `user3`, `breadcrumbs`, `welcome`, `left`, `right`, `footer`, `endpage` |
-| `lucent` | `html-head`, `notices`, `helppane`, `user3`, `left`, `right`, `search`, `endpage` |
+| `lucent` | `html-head`, `notices`, `helppane`, `hero`, `user3`, `banner`, `breadcrumbs`, `welcome`, `introblock`, `left`, `right`, `footer`, `search`, `endpage` |
+| `meridian` | the same as `lucent`, plus `home-1`, `home-2` and `home-3` in `home.php` |
 | `kameleon` | `notices`, `menu`, `title`, `toolbar`, `submenu` |
 | `system` | `notices`, `helppane`, `endpage` (in `group.php` only) |
-| `welcome` | none |
 
 ## Why a position renders nothing
 

@@ -20,7 +20,7 @@ the hub cannot be translated no matter what anyone does to the components.
 
 More immediately, a hub that installs your template can replace any string in
 it *without editing your files* — by dropping a file into its own
-`app/bootstrap/site/language/` directory. That is the supported way for one hub
+`app/language/site/{tag}/` directory. That is the supported way for one hub
 to say **Reserve** where `northgate` says **Book**. A hardcoded string forces a
 fork of the template.
 
@@ -70,13 +70,17 @@ Files must be UTF-8 with no byte order mark.
 You do not need to load the template's own file. The document loads it while
 fetching the template:
 
-<!--include: core/libraries/Hubzero/Document/Type/Html.php:568-576-->
+<!--include: core/libraries/Hubzero/Document/Type/Html.php:565-568-->
 
-Note the pair of calls. The first looks under
-`app/bootstrap/{client}/language/{tag}/`, which is where a hub puts a
-*replacement* for a shipped template's strings; the second falls back to the
-template's own directory. Whichever loads first wins, so a hub can override
-individual templates' strings without touching `core/`.
+Note the pair of calls. The first looks under `app/language/{client}/{tag}/`,
+which is where a hub puts a *replacement* for a shipped template's strings; the
+second falls back to the template's own directory. Whichever loads first wins,
+so a hub can override individual templates' strings without touching `core/`.
+
+The site template's own file in `app/templates/` is also read as an override of
+every string on the hub, not only the template's: see
+[Overrides](../05-basics/04-languages.md#overrides). Keep only `TPL_` keys in
+it unless that is what you want.
 
 To load some other extension's strings, call `Lang::load()` yourself. A
 template layout that prints a `com_bookings` string needs this, because nothing
@@ -87,7 +91,7 @@ component:
 <?php
 defined('_HZEXEC_') or die();
 
-// From app/bootstrap/site/language/en-GB/en-GB.com_bookings.ini
+// From app/language/site/en-GB/en-GB.com_bookings.ini
 Lang::load('com_bookings');
 
 // From a specific directory

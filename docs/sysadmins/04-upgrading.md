@@ -8,9 +8,11 @@ summary: Bringing a hub up to the latest code on its release branch, with a back
 # Upgrading a hub
 
 A hub installed as the [installation overview](01-installing.md) describes is a git
-checkout of its release branch, `2.4-main`. Upgrading it means bringing that
+checkout of its release branch, `2.5-main`. Upgrading it means bringing that
 checkout up to date, then the libraries Composer installs, then the database.
-It takes a few minutes, most of it Composer and the migrations.
+It takes a few minutes, most of it Composer and the migrations. A hub still on
+`2.4-main` moves to 2.5 by switching branch once, as
+[Moving a hub from 2.4 to 2.5](#moving-a-hub-from-2-4-to-2-5) describes.
 
 Upgrading a hub from the 2.4.6 release, 825 commits and 21 database
 migrations behind, to the head of `2.4-main`, then rolling it back and
@@ -89,7 +91,7 @@ uses MariaDB's own.
    `muse repository update` last fetched, so run that first, as in
    [Before you start](#before-you-start), and it can say **complete** even
    when it stopped. Check with `git status`, which should say the branch is
-   up to date with `origin/2.4-main`.
+   up to date with `origin/2.5-main`.
 
 2. **Bring the libraries, the database and the cache up to the new code.**
 
@@ -120,6 +122,35 @@ uses MariaDB's own.
    It should report no failures. Then sign in to the administrator interface
    and to the site, and open the pages your members use most. Then set
    **Site Offline** back to **No**.
+
+## Moving a hub from 2.4 to 2.5
+
+`2.5-main` does not continue `2.4-main`: the two branches went separate ways,
+so `muse repository update` will not take a 2.4 hub to 2.5. The move is a
+one-off branch switch in place of step 1 above; everything else is the same.
+
+1. **Install PHP 8.4** alongside the PHP the hub runs now, with the same
+   extensions, as the [server preparation](02-preparing/index.md) pages
+   describe, and point the web server at PHP 8.4. 2.5 refuses to run on
+   anything older.
+2. **Read [Migrating to 2.5](https://github.com/hubzero/hubzero-cms/blob/2.5-main/docs/2.5-migration.md)**, and make the changes it
+   lists for the hub's own templates, extensions and settings on a copy of the
+   hub first. Some of them have to be in place before the hub runs 2.5: the
+   language files under `app/bootstrap/`, `live_site`, and any copy of the
+   retired `welcome` template.
+3. Do [Before you start](#before-you-start), then **switch the checkout** as
+   the account that owns it:
+
+   ```bash
+   sudo -u "$(stat -c %U /var/www/hub)" git fetch origin
+   sudo -u "$(stat -c %U /var/www/hub)" git checkout -b 2.5-main --track origin/2.5-main
+   ```
+
+4. Carry on from step 2 of [Upgrade](#upgrade): `muse upgrade`, reload PHP —
+   the 8.4 one — and `muse install verify`.
+
+To go back, check out `2.4-main` again, point the web server back at the old
+PHP, and restore the database from the backup, as below.
 
 ## If something goes wrong
 
@@ -183,9 +214,9 @@ what they are.
 **"This checkout is not on a branch that follows another."** The checkout
 is not on a branch, usually because someone checked out a release tag, or it
 is on a branch of its own that follows nothing on GitHub. Put it back on the
-release branch first, running `git checkout 2.4-main` in `/var/www/hub` as the
-account that owns it: `sudo -u "$(stat -c %U /var/www/hub)" git checkout 2.4-main`,
-or under Docker `sudo docker exec hub git checkout 2.4-main`.
+release branch first, running `git checkout 2.5-main` in `/var/www/hub` as the
+account that owns it: `sudo -u "$(stat -c %U /var/www/hub)" git checkout 2.5-main`,
+or under Docker `sudo docker exec hub git checkout 2.5-main`.
 
 **The fetch fails.** The server cannot reach GitHub, or the checkout's
 `origin` points somewhere it can no longer reach. `git remote -v` shows where

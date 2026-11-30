@@ -109,15 +109,15 @@ parameters to edit and contributes no module positions. See
 Not one of them has the full tree, which is a useful measure of what you can
 skip:
 
-| | `kimera` | `lucent` | `welcome` | `kameleon` | `system` |
+| | `kimera` | `lucent` | `meridian` | `kameleon` | `system` |
 |---|---|---|---|---|---|
 | `index.php` | yes | yes | yes | yes | yes |
-| `component.php` | yes | yes | — | yes | yes |
-| `error.php` | yes | yes | — | yes | yes |
+| `component.php` | yes | yes | yes | yes | yes |
+| `error.php` | yes | yes | yes | yes | yes |
 | `templateDetails.xml` | yes | yes | yes | yes | — |
-| `composer.json` | yes | — | yes | yes | yes |
+| `composer.json` | yes | — | — | yes | yes |
 | `migrations/` | yes | yes | yes | yes | — |
-| `html/` overrides | 32 files | — | — | 4 files | — |
+| `html/` overrides | 32 files | 17 files | 16 files | 4 files | `modules.php` |
 | `template_thumbnail.png` | yes | — | — | yes | — |
 
 `system` is the fallback and is never registered as a style, which is why it

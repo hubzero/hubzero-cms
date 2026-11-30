@@ -198,8 +198,8 @@ see, and you can delete it.
 Overrides are written to a plain INI file per language and client:
 
 ```text
-app/bootstrap/site/language/overrides/en-GB.override.ini
-app/bootstrap/administrator/language/overrides/en-GB.override.ini
+app/language/site/en-GB/en-GB.override.ini
+app/language/administrator/en-GB/en-GB.override.ini
 ```
 
 The translator merges that file over the shipped strings on every request, so

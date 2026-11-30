@@ -58,8 +58,8 @@ remember these.
 
 1. **The template is searched first, then the extension.** Nothing merges; the
    first file found wins outright.
-2. **The override directory is named for the request's `option`**, not for the
-   component that owns the view.
+2. **The override directory is named for the component that owns the view**,
+   not for the request's `option`.
 3. **A component layout is called `display`**, not `default`.
 4. **A plugin view has no fallback above its own `tmpl` directory.**
 5. **Asset override paths are flat.** No `assets`, no `css`, no `js`.
@@ -100,25 +100,29 @@ paragraph you wanted to add renders a page that is only that paragraph.
 misspelled override filename does not silently fall through to the component's
 copy if the component has no `default.php` either; it takes the page down.
 
-## Rule 2: the directory is named for the request
+## Rule 2: the directory is named for the component that owns the view
 
-`{option}` is the `option` request variable — `com_bookings`, `com_kb` — read
-fresh from the request, not from the view. Two consequences, and both bite.
+`{option}` is the component the view's files belong to, worked out from the
+view's `base_path` — the directory after `components/` in it. A component's
+controllers create their views with that path, so the override of a
+`com_bookings` view lives under `html/com_bookings/` wherever the view is
+drawn: on `com_bookings`' own pages, and inside a group page where the request
+is `option=com_groups`.
 
-**A view rendered on behalf of another component is overridden under the
-requesting component's name.** If `com_bookings` builds a `com_tags` view
-object to draw its tag cloud, the override for it is
-`html/com_bookings/…`, not `html/com_tags/…`.
+<!--include: core/libraries/Hubzero/Component/View.php:62-71-->
 
-**An override only fires on requests that carry its `option`.** A
-`com_bookings` view rendered inside a group page — where `option=com_groups` —
-does not see `html/com_bookings/`. The override is not broken; the request is a
-different one. If your override works on the component's own pages and nowhere
-else, this is why.
+So a view one component renders on behalf of another is overridden under its
+owner's name. If `com_bookings` builds a `com_tags` view object to draw its tag
+cloud, the override is `html/com_tags/…`, not `html/com_bookings/…`; a group's
+wiki pages are `com_wiki` views and are overridden under `html/com_wiki/`.
 
-A view can be told otherwise: passing `override_path` in a view's construction
-config replaces the request's `option` with a fixed directory name. Component
-code that renders another component's views should set it. Most does not.
+Only a view built with no `base_path` falls back to the request's `option`.
+Passing `override_path` in a view's construction config names the directory
+outright and overrides both.
+
+Releases before October 2026 (2.4.6 and earlier) always used the request's
+`option`, so an override written for them, for a view drawn inside another
+component, may need moving.
 
 ## Rule 3: the layout is `display`
 

@@ -73,9 +73,8 @@ Older layouts still spell the address out:
 href="<?php echo $this->baseurl; ?>/templates/<?php echo $this->template; ?>/css/index.css?v=<?php echo filemtime(__DIR__ . '/css/index.css'); ?>"
 ```
 
-`kimera`, `kameleon`, `welcome` and `system` are still written this way. It
-works for a template that is nobody's child, and it is what you will find when
-you open them.
+`kimera`, `kameleon` and `system` are still written this way, and it is what
+you will find when you open them.
 
 ### What each shipped template links
 
@@ -87,7 +86,8 @@ you open them.
 | | `offline.php` | `css/offline.css` |
 | `lucent` | `index.php`, `error.php` | `less/main.css` — the compiled CSS sits beside its LESS sources, not in `css/` |
 | | `component.php` | `css/component.css` |
-| `welcome` | `index.php` | `css/normalize.min.css`, `css/main.css` |
+| `meridian` | `index.php`, `error.php` | `less/main.css`, through `$this->asset()` |
+| | `component.php` | `css/component.css` |
 | `kameleon` | `index.php` | `css/index.css`, `css/browser/ie9.css`, the custom theme declaration |
 | | `cpanel.php` | `css/index.css`, `css/cpanel.css` |
 | | `component.php` | `css/component.css` |

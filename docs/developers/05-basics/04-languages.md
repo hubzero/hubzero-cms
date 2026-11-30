@@ -237,18 +237,24 @@ echo Lang::txts('COM_BOOKINGS_SLOTS', $total);
 ## Overrides
 
 A hub can replace any string without touching the extension. Overrides are
-per client, and live in:
+per client and per language, and live in:
 
 ```
-app/bootstrap/site/language/overrides/en-GB.override.ini
-app/bootstrap/administrator/language/overrides/en-GB.override.ini
-app/bootstrap/cli/language/overrides/en-GB.override.ini
-app/bootstrap/api/language/overrides/en-GB.override.ini
+app/language/site/en-GB/en-GB.override.ini
+app/language/administrator/en-GB/en-GB.override.ini
+app/language/cli/en-GB/en-GB.override.ini
+app/language/api/en-GB/en-GB.override.ini
 ```
 
-The translator reads the override file in its constructor and re-applies it
-after **every** extension file it loads. An override therefore always wins,
-whatever loads afterwards.
+The translator reads the override file in its constructor and merges it over
+the extension strings once they have loaded, so an override always wins.
+
+The site template can carry a second layer:
+`app/templates/{template}/language/{tag}/{tag}.tpl_{template}.ini` is merged
+last and overrides any string, on every page. The template is the one named by
+`site_template` (or `administrator_template`) in `app/config/app.php`, which is
+written when a template style is made the default. Keep only the template's own
+`TPL_` keys in that file unless you mean to override other text.
 
 To change a string, find its key and add a line:
 
@@ -258,7 +264,7 @@ grep -rn "Just one more thing" core/components/
 ```
 
 ```ini
-; app/bootstrap/site/language/overrides/en-GB.override.ini
+; app/language/site/en-GB/en-GB.override.ini
 COM_PROJECTS_SETUP_BEFORE_COMPLETE = "One more thing before you start."
 ```
 

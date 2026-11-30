@@ -51,7 +51,7 @@ every real hub template is, and it is the route these chapters take:
 4. Rework the [layout](06-layouts.md) and the [stylesheets](07-css.md).
 5. Add [output overrides](09-overrides.md) for the components that need them.
 
-Where a chapter shows `kimera`, `lucent`, `welcome`, `kameleon` or `system`,
+Where a chapter shows `kimera`, `lucent`, `meridian`, `kameleon` or `system`,
 that is code you can open in this repository. Where it shows `northgate`, that
 is what you write.
 
