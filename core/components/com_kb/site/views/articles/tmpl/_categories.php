@@ -35,40 +35,32 @@ if (!empty($this->filters['search']))
 				</a>
 			</li>
 			<?php foreach ($categories as $row) {
-				$children = $row->children($filters)->rows();
-				$hasChildArticles = false;
+				// Subcategories arrive with the category, each with its own count
+				$children = array();
 
-				foreach ($children as $cat)
+				foreach ($row->get('subcategories', array()) as $cat)
 				{
-					$count = $cat->articles()
-						->whereEquals('state', 1)
-						->whereIn('access', $filters['access'])
-						->total();
-
-					$cat->set('articles', $count);
-					$hasChildArticles = $hasChildArticles || $count > 0;
+					if ($cat->get('articles', 0) > 0)
+					{
+						$children[] = $cat;
+					}
 				}
 
-				if ($row->get('articles', 0) <= 0 && !$hasChildArticles)
+				if ($row->get('articles', 0) <= 0 && !$children)
 				{
 					continue;
 				}
 				?>
 				<li>
 					<a <?php if ($this->catid == $row->get('id')) { echo 'class="active" aria-current="page" '; } ?> href="<?php echo Route::url($row->link() . $carry); ?>">
-						<?php echo $this->escape(stripslashes($row->get('title'))); ?> 
+						<?php echo $this->escape(stripslashes($row->get('title'))); ?>
 						<?php if ($row->get('articles', 0) > 0) { ?>
 							<span class="item-count"><?php echo $row->get('articles', 0); ?></span>
 						<?php } ?>
 					</a>
-					<?php if ($this->catid == $row->get('id') && $hasChildArticles) { ?>
+					<?php if ($this->catid == $row->get('id') && $children) { ?>
 						<ul class="categories">
-						<?php foreach ($children as $cat) { 
-							if ($cat->get('articles', 0) <= 0) 
-							{
-								continue;
-							}	
-							?>
+						<?php foreach ($children as $cat) { ?>
 							<li>
 								<a <?php if ($this->category->get('id') == $cat->get('id')) { echo 'class="active" aria-current="page" '; } ?> href="<?php echo Route::url($cat->link() . $carry); ?>">
 									<?php echo $this->escape(stripslashes($cat->get('title'))); ?> <span class="item-count"><?php echo $cat->get('articles', 0); ?></span>

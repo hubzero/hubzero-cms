@@ -1,7 +1,7 @@
 <?php
 /**
  * @package    hubzero-cms
- * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @copyright  Copyright (c) 2005-2026 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
@@ -81,69 +81,15 @@ Document::setTitle(Lang::txt('COM_KB') . ': ' . $this->category->get('title') . 
 			</article><!-- / .container -->
 		</div><!-- / .subject -->
 		<aside class="aside">
-			<nav aria-label="<?php echo Lang::txt('COM_KB_CATEGORIES'); ?>">
-				<div class="container">
-					<h3><?php echo Lang::txt('COM_KB_CATEGORIES'); ?></h3>
-					<ul class="categories">
-						<li>
-							<a<?php if ($this->catid <= 0) { echo ' class="active" aria-current="page"'; } ?> href="<?php echo Route::url('index.php?option=' . $this->option . '&section=all'); ?>">
-								<?php echo Lang::txt('COM_KB_ALL_ARTICLES'); ?>
-							</a>
-						</li>
-						<?php
-						$filters = array('state' => Components\Kb\Models\Category::STATE_PUBLISHED, 'access' => User::getAuthorisedViewLevels());
-
-						$categories = $this->archive->categories($filters);
-
-						foreach ($categories as $row) { ?>
-							<?php
-							$children = $row->children($filters)->rows();
-							$hasChildArticles = false;
-
-							foreach ($children as $cat)
-							{
-								$count = $cat->articles()
-									->whereEquals('state', 1)
-									->whereIn('access', User::getAuthorisedViewLevels())
-									->total();
-
-								$cat->set('articles', $count);
-								$hasChildArticles = $hasChildArticles || $count > 0;
-							}
-
-							if ($row->get('articles', 0) <= 0 && !$hasChildArticles)
-							{
-								continue;
-							}
-							?>
-							<li>
-								<a <?php if ($this->catid == $row->get('id')) { echo 'class="active" aria-current="page" '; } ?> href="<?php echo Route::url($row->link()); ?>">
-									<?php echo $this->escape(stripslashes($row->get('title'))); ?> 
-									<?php if ($row->get('articles', 0) > 0) { ?>
-										<span class="item-count"><?php echo $row->get('articles', 0); ?></span>
-									<?php } ?>
-								</a>
-								<?php if ($this->catid == $row->get('id') && $hasChildArticles) { ?>
-									<ul class="categories">
-									<?php foreach ($children as $cat) { 
-										if ($cat->get('articles', 0) <= 0) 
-										{
-											continue;
-										}
-										?>
-										<li>
-											<a <?php if ($this->category->get('id') == $cat->get('id')) { echo 'class="active" aria-current="page" '; } ?> href="<?php echo Route::url($cat->link()); ?>">
-												<?php echo $this->escape(stripslashes($cat->get('title'))); ?> <span class="item-count"><?php echo $cat->get('articles', 0); ?></span>
-											</a>
-										</li>
-									<?php } ?>
-									</ul>
-								<?php } ?>
-							</li>
-						<?php } ?>
-					</ul>
-				</div><!-- / .container -->
-			</nav>
+			<?php
+			$this->view('_categories')
+			     ->set('option', $this->option)
+			     ->set('archive', $this->archive)
+			     ->set('catid', $this->catid)
+			     ->set('category', $this->category)
+			     ->set('filters', array())
+			     ->display();
+			?>
 		</aside><!-- / .aside -->
 	</div><!-- / .section-inner -->
 </section><!-- / .main section -->
