@@ -114,7 +114,20 @@ class Dispatcher implements DispatcherInterface
             foreach ($this->getListenerLoaders() as $loader) {
                 $loaded += $loader->loadListeners($listeners);
             }
-            $listeners = $loaded;
+
+            // Some of the group may be registered already, on their own:
+            // Plugin::import() registers a group's plugins without loading
+            // the group. The objects just built are new ones, which
+            // hasListener() does not recognise, so leave out any class that
+            // already has an object registered, or both would answer.
+            $registered = $this->registeredClasses();
+            $listeners  = [];
+            foreach ($loaded as $listener) {
+                if (is_object($listener) && isset($registered[get_class($listener)])) {
+                    continue;
+                }
+                $listeners[] = $listener;
+            }
         }
 
         foreach ($listeners as $listener) {
@@ -127,6 +140,29 @@ class Dispatcher implements DispatcherInterface
         }
 
         return $this;
+    }
+
+    /**
+     * The classes of the objects registered as listeners, unwrapped
+     *
+     * @return  array<string, true>
+     */
+    protected function registeredClasses()
+    {
+        $classes = [];
+
+        foreach ($this->listeners as $queue) {
+            foreach ($queue->getAll() as $listener) {
+                if ($listener instanceof WrappedListener) {
+                    $listener = $listener->getWrappedListener();
+                }
+                if (is_object($listener) && !($listener instanceof Closure)) {
+                    $classes[get_class($listener)] = true;
+                }
+            }
+        }
+
+        return $classes;
     }
 
     /**
