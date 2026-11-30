@@ -44,20 +44,16 @@ if (!empty($this->filters['search'])) {
             </li>
             <?php foreach ($categories as $row) { ?>
                 <?php
-                $children = $row->children($filters)->rows();
-                $hasChildArticles = false;
+                // Subcategories arrive with the category, each with its own count
+                $children = [];
 
-                foreach ($children as $cat) {
-                    $count = $cat->articles()
-                        ->whereEquals('state', 1)
-                        ->whereIn('access', $filters['access'])
-                        ->total();
-
-                    $cat->set('articles', $count);
-                    $hasChildArticles = $hasChildArticles || $count > 0;
+                foreach ($row->get('subcategories', []) as $cat) {
+                    if ($cat->get('articles', 0) > 0) {
+                        $children[] = $cat;
+                    }
                 }
 
-                if ($row->get('articles', 0) <= 0 && !$hasChildArticles) {
+                if ($row->get('articles', 0) <= 0 && !$children) {
                     continue;
                 }
                 ?>
@@ -72,14 +68,9 @@ if (!empty($this->filters['search'])) {
                             <span class="item-count"><?= $row->get('articles', 0) ?></span>
                         <?php } ?>
                     </a>
-                    <?php if ($this->catid == $row->get('id') && $hasChildArticles) { ?>
+                    <?php if ($this->catid == $row->get('id') && $children) { ?>
                         <ul class="categories">
                         <?php foreach ($children as $cat) { ?>
-                            <?php
-                            if ($cat->get('articles', 0) <= 0) {
-                                continue;
-                            }
-                            ?>
                             <li>
                                 <?php
                                 $linkUrl = Route::url($cat->link() . $carry);

@@ -96,11 +96,9 @@
 	.com_kb .articles-group-title + .articles {
 		margin-top: 0;
 	}
-	.aside li {
+	/* A category and its subcategory list stack, whatever the template does with aside items */
+	.com_kb .aside ul.categories > li {
+		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		margin-top: 4px;
-	}
-	.aside li ul.categories {
-		padding-left: 16px;
 	}

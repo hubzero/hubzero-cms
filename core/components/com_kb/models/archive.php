@@ -8,6 +8,8 @@
 
 namespace Components\Kb\Models;
 
+use Hubzero\Database\Rows;
+
 /**
  * Knowledgebase archive model class
  */
@@ -35,10 +37,14 @@ class Archive
     }
 
     /**
-     * Get a count or list of categories
+     * Get the top-level categories, each carrying its own article count
+     * and its subcategories (`subcategories`, each with its own count)
      *
-     * @param      array<mixed>   $filters Filters to apply to data retrieval
-     * @return     mixed
+     * Two queries however many categories there are: one grouped count
+     * over the articles and one over the categories.
+     *
+     * @param   array<string, mixed>  $filters  state, access
+     * @return  Rows  Top-level categories, ordered by title
      */
     public function categories($filters = [])
     {
@@ -55,9 +61,11 @@ class Archive
             $counts->whereIn('access', $filters['access']);
         }
 
-        $cts = $counts
-            ->group('category')
-            ->rows();
+        $totals = [];
+
+        foreach ($counts->group('category')->rows() as $c) {
+            $totals[$c->get('category')] = (int) $c->get('articles');
+        }
 
         $categories = Category::all();
 
@@ -69,17 +77,23 @@ class Archive
             $categories->whereIn('access', $filters['access']);
         }
 
-        $cats = $categories
-            ->whereEquals('parent_id', 1)
-            ->order('title', 'ASC')
-            ->rows();
+        $cats     = new Rows();
+        $children = [];
+
+        foreach ($categories->order('title', 'ASC')->rows() as $category) {
+            $id = $category->get('id');
+
+            $category->set('articles', $totals[$id] ?? 0);
+
+            if ((int) $category->get('parent_id') == 1) {
+                $cats->push($category);
+            } else {
+                $children[$category->get('parent_id')][] = $category;
+            }
+        }
 
         foreach ($cats as $category) {
-            foreach ($cts as $c) {
-                if ($c->get('category') == $category->get('id')) {
-                    $category->set('articles', $c->get('articles'));
-                }
-            }
+            $category->set('subcategories', $children[$category->get('id')] ?? []);
         }
 
         return $cats;
