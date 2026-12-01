@@ -91,6 +91,35 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 	}
 
 	/**
+	 * The address to guess the user's institution from
+	 *
+	 * Request::ip(), unless the plugin is set as behind a proxy: then the
+	 * first valid address in X-Forwarded-For, which such a proxy sets to the
+	 * client's. Without a proxy any client can set that header, and have the
+	 * hub look up an address of its choosing at every sign-in page view.
+	 *
+	 * @param   bool    $behindProxy  The plugin's behind_proxy option
+	 * @return  string
+	 */
+	private static function clientAddress($behindProxy)
+	{
+		if ($behindProxy && !empty($_SERVER['HTTP_X_FORWARDED_FOR']))
+		{
+			foreach (explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']) as $address)
+			{
+				$address = \Hubzero\Utility\Ip::normalize($address);
+
+				if ($address !== '')
+				{
+					return $address;
+				}
+			}
+		}
+
+		return (string) Request::ip();
+	}
+
+	/**
 	 * Looks up a hostname by ip address to see if we can infer and institution
 	 *
 	 * We use this instead of standard php function gethostbyaddr because we need
@@ -198,7 +227,8 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 			$service = $_SERVER['HTTP_HOST'];
 		}
 
-		$com_user = 'com_users';
+		// In the administrator, com_users is the user manager; logins go through com_login
+		$com_user = App::isAdmin() ? 'com_login' : 'com_users';
 		$task     = (User::isGuest()) ? 'user.login' : 'user.link';
 
 		self::log('getLoginParams', array($service, $com_user, $task));
@@ -225,8 +255,52 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 
 		// if we couldn't figure out where they want to go to log in, we can't really help, so we redirect them with ?reset to get the full log-in provider list
 		list($service, $com_user, $task) = self::getLoginParams();
-		self::log('no eid context, redirect', $service.'/index.php?reset=1&option='.$com_user.'&view=login'.(isset($_COOKIE['shib-return']) ? '&return='.$_COOKIE['shib-return'] : $return));
-		App::redirect($service.'/index.php?reset=1&option='.$com_user.'&view=login'.(isset($_COOKIE['shib-return']) ? '&return='.$_COOKIE['shib-return'] : $return));
+		$return = self::returnQuery(isset($_COOKIE['shib-return']) ? $_COOKIE['shib-return'] : $return);
+		self::log('no eid context, redirect', $service.'/index.php?reset=1&option='.$com_user.'&view=login'.$return);
+		App::redirect($service.'/index.php?reset=1&option='.$com_user.'&view=login'.$return);
+	}
+
+	/**
+	 * The base64 return value in $value, or '' if it is not one
+	 *
+	 * @param   mixed   $value  Base64, or "&return=<base64>" as the login views pass it
+	 * @return  string
+	 */
+	private static function returnValue($value)
+	{
+		if (!is_string($value))
+		{
+			return '';
+		}
+		if (strpos($value, '&return=') === 0)
+		{
+			$value = substr($value, strlen('&return='));
+		}
+		return preg_match('#^[A-Za-z0-9+/=]+$#', $value) ? $value : '';
+	}
+
+	/**
+	 * "&return=<base64>" for a query string, or '' if $value is not a return value.
+	 * Encoded, because a raw "+" in base64 would be read back as a space.
+	 *
+	 * @param   mixed   $value  Base64, or "&return=<base64>"
+	 * @return  string
+	 */
+	private static function returnQuery($value)
+	{
+		$value = self::returnValue($value);
+		return $value === '' ? '' : '&return=' . rawurlencode($value);
+	}
+
+	/**
+	 * Cookie path of the administrator, e.g. "/administrator"
+	 *
+	 * @return  string
+	 */
+	private static function adminCookiePath()
+	{
+		$path = rtrim((string) Request::base(true), '/');
+		return $path === '' ? '/' : $path;
 	}
 
 	private static function htmlify()
@@ -248,7 +322,7 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 		// Saved id provider? Use it as the default
 		$prefill = isset($_COOKIE['shib-entity-id']) ? $_COOKIE['shib-entity-id'] : null;
 		if (!$prefill && // no cookie
-				($host = self::getHostByAddress(isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : $_SERVER['REMOTE_ADDR'], $params->get('dns', '8.8.8.8'))) && // can get a host
+				($host = self::getHostByAddress(self::clientAddress((bool) $params->get('behind_proxy', 0)), $params->get('dns', '8.8.8.8'))) && // can get a host
 				preg_match('/[.]([^.]*?[.][a-z0-9]+?)$/', $host, $ma))
 		{ // Hostname lookup seems php jsonrational (not an ip address, has a few dots in it)
 			// Try to look up a provider to pre-select based on the user's hostname
@@ -262,8 +336,16 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 			}
 		}
 
+		$admin = App::isAdmin();
+
 		// Attach style and scripts
-		foreach (array('bootstrap-select.min.js', 'shibboleth.js', 'bootstrap-select.min.css', 'bootstrap-theme.min.css', 'shibboleth.css') as $asset)
+		$assets = array('bootstrap-select.min.js', 'shibboleth.js', 'bootstrap-select.min.css', 'bootstrap-theme.min.css', 'shibboleth.css');
+		if ($admin)
+		{
+			// The admin template lacks the Bootstrap dropdown CSS that bootstrap-select relies on
+			$assets[] = 'adminlogin.css';
+		}
+		foreach ($assets as $asset)
 		{
 			$mtd = 'addPlugin'.(preg_match('/[.]js$/', $asset) ? 'script': 'stylesheet');
 			\Hubzero\Document\Assets::$mtd('authentication', 'shibboleth', $asset);
@@ -271,12 +353,28 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 
 		list($a, $h) = self::htmlify();
 
+		// In the administrator, a selection must log in through com_login so that the
+		// session it creates is an administrator one. shibboleth.js appends the entityID
+		// to data-login-url; without it, it uses the frontend /login route.
+		$loginAttr = '';
+		$loginUrl  = '';
+		if ($admin)
+		{
+			// mod_adminlogin passes $return as "&return=<base64 URL>". Carry it so that
+			// display() can send the admin back to that page after the login.
+			$loginUrl  = Route::url('index.php?option=com_login&task=display&authenticator=shibboleth', false) . self::returnQuery($return) . '&idp=';
+			$loginAttr = ' data-login-url="' . htmlspecialchars($loginUrl, ENT_QUOTES) . '"';
+		}
+
 		// Make a dropdown/button combo that (hopefully) gets prettied up client-side into a bootstrap dropdown
-		$html = ['<div class="shibboleth account incommon-color" data-placeholder="'.$a($title).'">'];
+		$html = ['<div class="shibboleth account incommon-color" data-placeholder="'.$a($title).'"'.$loginAttr.'>'];
 		$html[] = '<h3>Select Institutional Credentials</h3>';
 		$html[] = '<ol>';
-		$html = array_merge($html, array_map(function($idp) use($h, $a) {
-			return '<li data-entityid="'.$a($idp['entity_id']).'" data-content="'.(isset($idp['logo_data']) ? $a($idp['logo_data']) : '').' '.$h($idp['label']).'"><a href="'.Route::url('index.php?option=com_users&view=login&authenticator=shibboleth&idp='.$a($idp['entity_id'])).'">'.$h($idp['label']).'</a></li>';
+		$html = array_merge($html, array_map(function($idp) use($h, $a, $admin, $loginUrl) {
+			$href = $admin
+				? htmlspecialchars($loginUrl . rawurlencode($idp['entity_id']), ENT_QUOTES)
+				: Route::url('index.php?option=com_users&view=login&authenticator=shibboleth&idp='.$a($idp['entity_id']));
+			return '<li data-entityid="'.$a($idp['entity_id']).'" data-content="'.(isset($idp['logo_data']) ? $a($idp['logo_data']) : '').' '.$h($idp['label']).'"><a href="'.$href.'">'.$h($idp['label']).'</a></li>';
 		}, self::getInstitutions()));
 		$html[] = '</ol></div>';
 		$html[] = '<div class="noorg" ><a href="/support/ticket/new">If your US institution is not listed in the dropdown but is part of InCommon, ask us to add it! Otherwise, use one of the other options below.</a></div>';
@@ -309,21 +407,41 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 		if (($key = trim(isset($_COOKIE['shib-session']) ? $_COOKIE['shib-session'] : (isset($_GET['shib-session']) ? $_GET['shib-session'] : ''))))
 		{
 			self::log('status', $key);
-			$dbh = App::get('db');
-			$dbh->setQuery('SELECT data FROM `#__shibboleth_sessions` WHERE session_key = '.$dbh->quote($key));
-			$dbh->execute();
-			$sess = $dbh->loadResult();
+			$sess = self::storedSession($key);
 		}
 
 		if ($sess)
 		{
-			$sess = json_decode($sess, true);
 			self::log('found resumable session:', $sess);
 			return $sess;
 		}
 		self::log('no shib session', $_GET);
 		self::log('no shib session', $_COOKIE);
 		return array();
+	}
+
+	/**
+	 * The attributes login() stored under a key, optionally deleting them
+	 *
+	 * @param   string   $key      Session key
+	 * @param   boolean  $consume  Delete the stored attributes once read
+	 * @return  array    Attributes, or an empty array
+	 */
+	private static function storedSession($key, $consume = false)
+	{
+		$dbh = App::get('db');
+		$dbh->setQuery('SELECT data FROM `#__shibboleth_sessions` WHERE session_key = ' . $dbh->quote($key));
+		$data = $dbh->loadResult();
+
+		if ($consume)
+		{
+			$dbh->setQuery('DELETE FROM `#__shibboleth_sessions` WHERE session_key = ' . $dbh->quote($key));
+			$dbh->execute();
+		}
+
+		$data = $data ? json_decode($data, true) : null;
+
+		return is_array($data) ? $data : array();
 	}
 
 	/**
@@ -335,7 +453,20 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 	 */
 	public function login(&$credentials, &$options)
 	{
-		if ($return = Request::getString('return', ''))
+		$return = Request::getString('return', '');
+
+		// In the administrator, display() sent the browser to mod_shib without a query
+		// string and kept the page to return to in a cookie. Use it once.
+		if (App::isAdmin() && isset($_COOKIE['shib-return']))
+		{
+			if (!$return)
+			{
+				$return = (string) $_COOKIE['shib-return'];
+			}
+			setcookie('shib-return', '', time() - 3600, self::adminCookiePath());
+		}
+
+		if ($return)
 		{
 			$return = base64_decode($return);
 			if (!\Hubzero\Utility\Uri::isInternal($return))
@@ -345,17 +476,37 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 		}
 		$options['return'] = $return;
 
-		// If someone is logged in already, then we're linking an account
-		if (!User::get('guest'))
+		// Already logged in to the administrator: there is nothing to link here (account
+		// linking is a frontend com_users task), so go back to the administrator
+		if (!User::get('guest') && App::isAdmin())
 		{
-			self::log('already logged in, redirect for link');
+			self::log('already logged in to the administrator, redirect');
+			list($service) = self::getLoginParams();
+			App::redirect($return ? $return : $service . '/index.php');
+		}
+
+		$sid = isset($_SERVER['REDIRECT_Shib-Session-ID'])
+			? $_SERVER['REDIRECT_Shib-Session-ID']
+			: (isset($_SERVER['Shib-Session-ID']) ? $_SERVER['Shib-Session-ID'] : null);
+
+		// If someone is logged in already, then we're linking an account.
+		//
+		// Coming back from the IdP (mod_shib set a session), fall through: the
+		// attributes it just set are stored below and the link uses them.
+		// Without one, nothing in this request says whose identity to link. A
+		// sign-in stored earlier in this browser may be someone else's (a shared
+		// computer), so it is not reused: link() reports the failure.
+		if (!User::get('guest') && !$sid)
+		{
+			self::log('already logged in without an IdP session, redirect for link');
+			App::get('session')->clear('shibboleth.link');
 			list($service, $com_user, $task) = self::getLoginParams();
-			App::redirect($service . '/index.php?option=' . $com_user . '&task=' . $task . '&authenticator=shibboleth&shib-session=' . urlencode($_COOKIE['shib-session']));
+			App::redirect($service . '/index.php?option=' . $com_user . '&task=' . $task . '&authenticator=shibboleth');
 		}
 
 		// Extract variables set by mod_shib, if any
 		// https://www.incommon.org/federation/attributesummary.html
-		if (($sid = isset($_SERVER['REDIRECT_Shib-Session-ID']) ? $_SERVER['REDIRECT_Shib-Session-ID'] : (isset($_SERVER['Shib-Session-ID']) ? $_SERVER['Shib-Session-ID'] : null)))
+		if ($sid)
 		{
 			$attrs = array(
 				'id' => $sid,
@@ -429,6 +580,25 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 			$dbh = App::get('db');
 			$dbh->setQuery('INSERT INTO `#__shibboleth_sessions` (session_key, data) VALUES('.$dbh->quote($key).', '.$dbh->quote(json_encode($attrs)).')');
 			$dbh->execute();
+
+			// Signed in and back from the IdP (see above): link the sign-in just
+			// stored. Returning instead would let com_users log this identity in
+			// over the signed-in account, as a new placeholder account when it is
+			// not linked yet.
+			//
+			// The key stays on the server, in this member's session, for link()
+			// to use once. In the URL it would be a credential: anyone could sign
+			// in, take their own key, and hand a signed-in member a link that
+			// ties the attacker's identity to the member's account.
+			if (!User::get('guest'))
+			{
+				App::get('session')->set('shibboleth.link', $key);
+				self::log('already logged in, redirect for link');
+				list($service, $com_user, $task) = self::getLoginParams();
+				App::redirect(
+					$service . '/index.php?option=' . $com_user . '&task=' . $task . '&authenticator=shibboleth'
+				);
+			}
 		}
 	}
 
@@ -443,7 +613,7 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 	public function display($view, $tpl)
 	{
 		list($service, $com_user, $task) = self::getLoginParams();
-		$return = $view->return ? '&return='.$view->return : '';
+		$return = self::returnQuery($view->return);
 
 		// Discovery service for mod_shib to feed back the appropriate id provider
 		// entityID. See below for more info
@@ -454,9 +624,13 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 				self::log('wayf passthru', $_COOKIE['shib-entity-id']);
 				App::redirect($_GET['return'].'&entityID='.$_COOKIE['shib-entity-id']);
 			}
-			self::log('failed wayf', $service.'/index.php?option='.$com_user.'&view=login'.(isset($_COOKIE['shib-return']) ? '&return='.$_COOKIE['shib-return'] : $return));
+			if (isset($_COOKIE['shib-return']))
+			{
+				$return = self::returnQuery($_COOKIE['shib-return']);
+			}
+			self::log('failed wayf', $service.'/index.php?option='.$com_user.'&view=login'.$return);
 			// Invalid request, back to the login page with you
-			App::redirect($service.'/index.php?option='.$com_user.'&view=login'.(isset($_COOKIE['shib-return']) ? '&return='.$_COOKIE['shib-return'] : $return));
+			App::redirect($service.'/index.php?option='.$com_user.'&view=login'.$return);
 		}
 
 		// Invalid idp in request, send back to login landing
@@ -475,6 +649,20 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 		if (isset($_GET['idp']))
 		{
 			setcookie('shib-entity-id', $_GET['idp'], time()+60*60*24, '/');
+		}
+		// The redirect below carries no query string, so the administrator's login() reads
+		// the return page from this cookie. Scoped to the administrator's path. Without a
+		// return page, drop the cookie of an earlier, unfinished attempt.
+		if (App::isAdmin())
+		{
+			if (($returnValue = self::returnValue($view->return)) !== '')
+			{
+				setcookie('shib-return', $returnValue, 0, self::adminCookiePath(), '', false, true);
+			}
+			elseif (isset($_COOKIE['shib-return']))
+			{
+				setcookie('shib-return', '', time() - 3600, self::adminCookiePath());
+			}
 		}
 		// Send the request to mod_shib.
 		//
@@ -551,7 +739,10 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 		if (isset($options['shibboleth']['eppn']))
 		{
 			self::log('auth with', $options['shibboleth']);
-			$method = (\Component::params('com_members')->get('allowUserRegistration', false)) ? 'find_or_create' : 'find';
+			// Only create a link when the caller allows registration: the administrator's
+			// com_login passes autoregister=false, and the frontend does not set it
+			$autoregister = !isset($options['autoregister']) || $options['autoregister'];
+			$method = ($autoregister && \Component::params('com_members')->get('allowUserRegistration', false)) ? 'find_or_create' : 'find';
 			$hzal = \Hubzero\Auth\Link::$method('authentication', 'shibboleth', $options['shibboleth']['idp'], $options['shibboleth']['eppn']);
 
 			if ($hzal === false)
@@ -642,47 +833,72 @@ class plgAuthenticationShibboleth extends \Hubzero\Plugin\Plugin
 	public function link($options = array())
 	{
 		self::log('do link', $options);
-		if (($status = $this->status()))
-		{
-			self::log('link', $status);
-			// Get unique username
-			$username = $status['eppn'];
-			$hzad = \Hubzero\Auth\Domain::getInstance('authentication', 'shibboleth', $status['idp']);
 
-			if (\Hubzero\Auth\Link::getInstance($hzad->id, $username))
-			{
-				self::log('already linked', array('domain' => $hzad->id, 'username' => $username));
-				App::redirect(
-					Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account'),
-					'This account appears to already be linked to a hub account',
-					'error'
-				);
-			}
-			else
-			{
-				$hzal = \Hubzero\Auth\Link::find_or_create('authentication', 'shibboleth', $status['idp'], $username);
-				// if `$hzal` === false, then either:
-				//    the authenticator Domain couldn't be found,
-				//    no username was provided,
-				//    or the Link record failed to be created
-				if ($hzal)
-				{
-					$hzal->set('user_id', User::get('id'));
-					$hzal->set('email', $status['email']);
-					self::log('setting link', $hzal);
-					$hzal->update();
-				}
-				else
-				{
-					Log::error(sprintf('Hubzero\Auth\Link::find_or_create("authentication", "shibboleth", %s, %s) returned false', $status['idp'], $username));
-				}
-			}
-		}
-		else
+		$account = Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account');
+		$failed  = 'There was an error linking your account, please try again later.';
+
+		// Only the sign-in login() put in this member's session when they came
+		// back from the IdP, and only once. Never one named in the request or by
+		// the shib-session cookie: either can be another person's.
+		$session = App::get('session');
+		$key     = $session->get('shibboleth.link');
+		$session->clear('shibboleth.link');
+
+		$status = $key ? self::storedSession($key, true) : array();
+
+		if (empty($status['eppn']) || empty($status['idp']))
 		{
-			self::log('link failed, bad status, redir');
-			// User somehow got redirect back without being authenticated (not sure how this would happen?)
-			App::redirect(Route::url('index.php?option=com_members&id=' . User::get('id') . '&active=account'), 'There was an error linking your account, please try again later.', 'error');
+			self::log('link failed, no sign-in from the IdP, redir');
+			App::redirect($account, $failed, 'error');
+			return;
+		}
+
+		self::log('link', $status);
+		$username = $status['eppn'];
+
+		$hzal = \Hubzero\Auth\Link::find_or_create('authentication', 'shibboleth', $status['idp'], $username);
+
+		// find_or_create() is false when the domain cannot be found or created,
+		// or the link row cannot be saved
+		if (!$hzal)
+		{
+			Log::error(sprintf(
+				'Hubzero\Auth\Link::find_or_create("authentication", "shibboleth", %s, %s) returned false',
+				$status['idp'],
+				$username
+			));
+			App::redirect($account, $failed, 'error');
+			return;
+		}
+
+		// A row with no account behind it (an earlier login that never finished
+		// registering) belongs to nobody, and the IdP has just vouched for this
+		// member, so it is claimed. A row another account owns is refused.
+		$owner = (int) $hzal->get('user_id');
+
+		if ($owner && $owner != (int) User::get('id'))
+		{
+			self::log('already linked', array(
+				'domain'   => $hzal->get('auth_domain_id'),
+				'username' => $username,
+				'owner'    => $owner
+			));
+			App::redirect($account, 'This account appears to already be linked to a hub account', 'error');
+			return;
+		}
+
+		if (!$owner)
+		{
+			$hzal->set('user_id', User::get('id'));
+			$hzal->set('email', isset($status['email']) ? $status['email'] : null);
+			self::log('setting link', $hzal);
+
+			if (!$hzal->update())
+			{
+				Log::error(sprintf('Saving the link of %s to user %d failed', $username, User::get('id')));
+				App::redirect($account, $failed, 'error');
+				return;
+			}
 		}
 	}
 }

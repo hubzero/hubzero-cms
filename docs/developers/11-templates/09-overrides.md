@@ -3,8 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/templates/overrides
-source-id: 3512
 -->
 # Output overrides
 
@@ -40,7 +38,7 @@ surprise when someone changes the default style and half the wording reverts.
 The root is `App::get('template')->path . '/html'` — the active template's
 directory plus `html`. That directory is `app/templates/{name}` when it
 exists and `core/templates/{name}` otherwise; see
-[the book's introduction](README.md#where-templates-live).
+[the book's introduction](index.md#where-templates-live).
 
 Site and administrator templates are separate. An override of an admin screen
 goes under the admin template's `html` directory, not the site template's.
@@ -356,7 +354,7 @@ through a view whose layout is
 > adds `{override_path}/html/pagination/` to its search path only when an
 > `override_path` was passed into its constructor, and `Paginator::render()`
 > never passes one. A `html/pagination/paginator.php` in your template is
-> ignored. This is recorded with the project.
+> ignored. This is a known defect.
 >
 > The older mechanism — a `templates/{name}/html/pagination.php` defining
 > `pagination_list_footer()`, `pagination_list_render()`,

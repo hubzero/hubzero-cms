@@ -89,24 +89,23 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 				return $arr;
 			}
 
+			$this->group = $group;
+			$this->base  = 'index.php?option=com_groups&cn=' . $group->get('cn');
+
 			//check if guest and force login if plugin access is registered or members
 			if (User::isGuest()
 			 && ($group_plugin_acl == 'registered' || $group_plugin_acl == 'members'))
 			{
-				$url = Route::url('index.php?option=com_groups&cn=' . $group->get('cn') . '&active=' . $active, false, true);
-
-				App::redirect(
-					Route::url('index.php?option=com_users&view=login&return=' . base64_encode($url)),
-					Lang::txt('GROUPS_PLUGIN_REGISTERED', ucfirst($active)),
-					'warning'
-				);
+				$this->loginRedirect();
 				return;
 			}
+
+			$siteAdmin = User::authorise('core.admin', 'com_groups');
 
 			//check to see if user is member and plugin access requires members
 			if (!in_array(User::get('id'), $members)
 			 && $group_plugin_acl == 'members'
-			 && $authorized != 'admin')
+			 && !$siteAdmin)
 			{
 				$arr['html'] = '<p class="info">' . Lang::txt('GROUPS_PLUGIN_REQUIRES_MEMBER', ucfirst($active)) . '</p>';
 				return $arr;
@@ -114,8 +113,10 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 
 			include_once __DIR__ . '/models/attachment.php';
 
-			$this->group = $group;
-			$this->base  = 'index.php?option=com_groups&cn=' . $group->get('cn');
+			// Managers and site administrators may hide any entry in the feed.
+			// Starring marks the entry for the whole group, so it is for members.
+			$this->canModerate = ($authorized == 'manager' || $siteAdmin);
+			$this->canStar     = ($this->canModerate || $authorized == 'member');
 
 			$action = Request::getCmd('action', 'feed');
 
@@ -226,6 +227,9 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 		$view = $this->view('default', 'activity')
 			->set('name', $this->_name)
 			->set('group', $this->group)
+			->set('canModerate', $this->canModerate)
+			->set('canStar', $this->canStar)
+			->set('plugin', $this)
 			->set('categories', null)
 			->set('filters', $filters)
 			->set('total', $total)
@@ -235,22 +239,154 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 	}
 
 	/**
+	 * Is this a post (a comment or a reply) written in this feed by the
+	 * current user? Only those can be edited here.
+	 *
+	 * @param   object   $log  Hubzero\Activity\Log
+	 * @return  boolean
+	 */
+	public function isOwnPost($log)
+	{
+		if (!$this->isAuthor($log))
+		{
+			return false;
+		}
+
+		return ($log->get('scope') == 'activity.comment' || $log->get('parent'));
+	}
+
+	/**
+	 * Is this something the current user wrote -- a post here, or a forum,
+	 * blog, wiki, project ... entry relayed to the feed -- rather than an
+	 * event about the group itself?
+	 *
+	 * Group events ("X joined the group", a changed page or setting) carry
+	 * the id of the user they are about, so authorship alone doesn't make
+	 * an entry theirs to hide.
+	 *
+	 * @param   object   $log  Hubzero\Activity\Log
+	 * @return  boolean
+	 */
+	public function isOwnContent($log)
+	{
+		if ($this->isOwnPost($log))
+		{
+			return true;
+		}
+
+		if (!$this->isAuthor($log))
+		{
+			return false;
+		}
+
+		$scope = (string) $log->get('scope');
+
+		return !($scope == 'group' || strpos($scope, 'group.') === 0 || substr($scope, -9) == '.settings');
+	}
+
+	/**
+	 * Did the current (logged-in) user create this log entry?
+	 *
+	 * @param   object   $log  Hubzero\Activity\Log
+	 * @return  boolean
+	 */
+	protected function isAuthor($log)
+	{
+		return !User::isGuest() && (int) $log->get('created_by') === (int) User::get('id');
+	}
+
+	/**
+	 * Did this group's feed receive the given log entry?
+	 *
+	 * @param   integer  $logId
+	 * @return  boolean
+	 */
+	protected function receivedByGroup($logId)
+	{
+		return (bool) $this->groupAudience($logId);
+	}
+
+	/**
+	 * Which of this group's feeds received the given log entry: 'group' (all
+	 * members), 'group_managers' (managers only), or null for neither
+	 *
+	 * @param   integer  $logId
+	 * @return  string|null
+	 */
+	protected function groupAudience($logId)
+	{
+		$scopes = Hubzero\Activity\Recipient::all()
+			->select('scope')
+			->whereEquals('log_id', (int) $logId)
+			->whereIn('scope', array('group', 'group_managers'))
+			->whereEquals('scope_id', (int) $this->group->get('gidNumber'))
+			->rows()
+			->fieldsByKey('scope');
+
+		if (in_array('group', $scopes))
+		{
+			return 'group';
+		}
+
+		return in_array('group_managers', $scopes) ? 'group_managers' : null;
+	}
+
+	/**
+	 * Load a feed entry, which must belong to this group
+	 *
+	 * @param   integer  $id
+	 * @return  object
+	 */
+	protected function groupEntry($id)
+	{
+		$entry = Hubzero\Activity\Recipient::oneOrFail($id);
+
+		if (!in_array($entry->get('scope'), array('group', 'group_managers')) || $entry->get('scope_id') != $this->group->get('gidNumber'))
+		{
+			App::abort(403, Lang::txt('You are not authorized to perform this action.'));
+		}
+
+		return $entry;
+	}
+
+	/**
+	 * Send a guest to log in, returning to the group's activity feed
+	 *
+	 * @return  void
+	 */
+	protected function loginRedirect()
+	{
+		$url = Route::url($this->base . '&active=' . $this->_name, false, true);
+
+		App::redirect(
+			Route::url('index.php?option=com_users&view=login&return=' . base64_encode($url)),
+			Lang::txt('GROUPS_PLUGIN_REGISTERED', ucfirst($this->_name)),
+			'warning'
+		);
+	}
+
+	/**
 	 * Unpublish an entry
 	 *
 	 * @return  string
 	 */
 	protected function removeAction()
 	{
+		if (User::isGuest())
+		{
+			return $this->loginRedirect();
+		}
+
 		// Check for request forgeries
-		Request::checkToken(['get', 'post']);
+		Request::checkToken();
 
 		$id      = Request::getInt('activity', 0);
 		$no_html = Request::getInt('no_html', 0);
 
-		$entry = Hubzero\Activity\Recipient::oneOrFail($id);
+		$entry = $this->groupEntry($id);
 
-		// The record must belong to this group
-		if (!in_array($entry->get('scope'), array('group', 'group_managers')) || $entry->get('scope_id') != $this->group->get('gidNumber'))
+		// Managers may hide any entry; anyone else only what they wrote
+		if (!$this->canModerate && !$this->isOwnContent($entry->log))
 		{
 			App::abort(403, Lang::txt('You are not authorized to perform this action.'));
 		}
@@ -301,14 +437,28 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 	 */
 	protected function starAction()
 	{
+		if (User::isGuest())
+		{
+			return $this->loginRedirect();
+		}
+
+		if (!$this->canStar)
+		{
+			App::abort(403, Lang::txt('You are not authorized to perform this action.'));
+		}
+
+		// Check for request forgeries
+		Request::checkToken();
+
 		$id      = Request::getInt('activity', 0);
 		$no_html = Request::getInt('no_html', 0);
 		$action  = Request::getWord('action', 'star');
 
-		$entry = Hubzero\Activity\Recipient::oneOrFail($id);
+		$entry = $this->groupEntry($id);
 
-		// The record must belong to this group
-		if (!in_array($entry->get('scope'), array('group', 'group_managers')) || $entry->get('scope_id') != $this->group->get('gidNumber'))
+		// Members star what they can see: top-level entries, and the managers'
+		// channel only for managers
+		if ($entry->log->get('parent') || ($entry->get('scope') == 'group_managers' && !$this->canModerate))
 		{
 			App::abort(403, Lang::txt('You are not authorized to perform this action.'));
 		}
@@ -328,6 +478,7 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 			$response = new stdClass;
 			$response->success = true;
 			$response->message = $success;
+			$response->starred = ($action == 'star');
 			if ($err = $this->getError())
 			{
 				$response->success = false;
@@ -362,6 +513,11 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 	 */
 	protected function postAction()
 	{
+		if (User::isGuest())
+		{
+			return $this->loginRedirect();
+		}
+
 		// Check for request forgeries
 		Request::checkToken();
 
@@ -372,10 +528,16 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 		$lid = isset($comment['id']) ? (int) $comment['id'] : 0;
 		$row = Hubzero\Activity\Log::oneOrNew($lid);
 
-		if (!$row->isNew()
-		 && (!in_array($row->get('scope'), array('group', 'group_managers')) || $row->get('scope_id') != $this->group->get('gidNumber')))
+		// An id that matches no entry makes a new post, checked as one
+		$isEdit = !$row->isNew();
+
+		// Only the author may change a post, and only one this group received
+		if ($isEdit)
 		{
-			App::abort(403, Lang::txt('You are not authorized to perform this action.'));
+			if (!$this->receivedByGroup($row->get('id')) || !$this->isOwnPost($row))
+			{
+				App::abort(403, Lang::txt('You are not authorized to perform this action.'));
+			}
 		}
 
 		// Only the body and the anonymous flag come from the form. The rest
@@ -393,18 +555,21 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 			$scopeId = (int) $this->group->get('gidNumber');
 			$parent  = isset($comment['parent']) ? (int) $comment['parent'] : 0;
 
+			// Starting a discussion is for managers, as the form shows; a reply
+			// in the managers' channel is for managers too
+			if ((!$parent && !$this->canModerate)
+			 || ($parent && $this->groupAudience($parent) == 'group_managers' && !$this->canModerate))
+			{
+				App::abort(403, Lang::txt('You are not authorized to perform this action.'));
+			}
+
 			// A reply inherits the scope of the entry it answers, which has to
 			// be one this group received
 			if ($parent)
 			{
 				$parentLog = Hubzero\Activity\Log::oneOrNew($parent);
-				$received  = Hubzero\Activity\Recipient::all()
-					->whereEquals('log_id', $parent)
-					->whereIn('scope', array('group', 'group_managers'))
-					->whereEquals('scope_id', $scopeId)
-					->total();
 
-				if (!$parentLog->get('id') || !$received)
+				if (!$parentLog->get('id') || !$this->receivedByGroup($parent))
 				{
 					App::abort(404, Lang::txt('You are not authorized to perform this action.'));
 				}
@@ -423,7 +588,7 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 		// Process attachment
 		$upload = Request::getArray('activity_file', '', 'files');
 
-		if (!empty($upload) && $upload['name'])
+		if (!empty($upload['name']))
 		{
 			if ($upload['error'])
 			{
@@ -465,19 +630,24 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 			);
 		}
 
-		$who = Request::getWord('activity_recipients', 'all');
-
-		// Record the activity
-		$recipients = array();
-
-		if ($who == 'managers')
+		// An edit stays where the post was made and a reply goes where the entry
+		// it answers went; only a new discussion picks its audience
+		if ($isEdit)
 		{
-			$recipients[] = ['group_managers', $this->group->get('gidNumber')];
+			$audience = $this->groupAudience($row->get('id'));
+		}
+		elseif ($row->get('parent'))
+		{
+			$audience = $this->groupAudience($row->get('parent'));
 		}
 		else
 		{
-			$recipients[] = ['group', $this->group->get('gidNumber')];
+			$audience = (Request::getWord('activity_recipients', 'all') == 'managers') ? 'group_managers' : 'group';
 		}
+
+		// Record the activity
+		$recipients = array();
+		$recipients[] = [$audience, $this->group->get('gidNumber')];
 		$recipients[] = ['user', $row->get('created_by')];
 		if ($row->get('parent'))
 		{
@@ -487,7 +657,7 @@ class plgGroupsActivity extends \Hubzero\Plugin\Plugin
 		Event::trigger('system.logActivity', [
 			'activity' => [
 				'id'          => $row->get('id'),
-				'action'      => ($lid ? 'updated' : 'created'),
+				'action'      => ($isEdit ? 'updated' : 'created'),
 				'scope'       => $row->get('scope'),
 				'scope_id'    => $row->get('scope_id'),
 				'anonymous'   => $row->get('anonymous', 0),

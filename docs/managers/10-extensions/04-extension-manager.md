@@ -2,10 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: stale
-source: https://help.hubzero.org/documentation/240/managers/extensions/extmanger
-source-id: 3409
-imported: 2026-09-09
+screenshots: ok
 -->
 # Extension Manager
 
@@ -56,6 +53,8 @@ This tab lists the platform's own extensions. They can be disabled and
 re-enabled, but never installed or removed from here — they come and go with
 the codebase. A core extension can be overridden by putting a replacement of
 the same name under `app/`.
+
+![The Hubzero Core tab listing the platform's own extensions, with each one's location, status, type, version and folder](../media/extension-manager-core.png)
 
 Columns: **Name**, **Location** (Site or Administrator), **Status**, **Type**,
 **Version**, **Date**, **Author**, **Folder** (plugins only) and **ID**. The
@@ -154,14 +153,14 @@ Columns: **Name**, **Status**, **Location**, **Type**, **Folder**,
 | Field | Notes |
 |---|---|
 | **GIT HTTPS URL** | Required. The full HTTPS clone URL, ending in `.git`. |
-| **Name** | Required. A title for the extension. |
-| **Alias** | Required. The directory name to create, including any `com_` or `mod_` prefix. |
+| **Name** | Required. How the extension appears in the list. The form accepts letters, digits and underscores only — no spaces — and not a leading underscore, so *Cron_Docs_Demo* rather than *Cron - Docs Demo*. |
+| **Alias** | Required. The directory name to create, including any `com_` or `mod_` prefix. The same characters as **Name**. |
 | **Type** | Required. One of `component`, `language`, `library`, `module`, `plugin`, `template`, `non-standard`. |
 | **Folder (Plugins Only)** | The plugin group to install into, for `plugin` extensions. |
 | **Description** | Free text. |
 | **GIT Personal Access Token** | Needed only for a private repository. |
-| **GIT Branch** | The branch to install, in the form `origin/main`. Blank uses the repository's default branch. |
-| **Location (Legacy)** | Site or Administrator. Only relevant to very old extensions. |
+| **GIT Branch** | The branch to install, in the form `origin/main`. The form accepts only letters, digits and underscores after `origin/`, so a branch such as `release-2.4` cannot be entered. Blank uses the repository's default branch — not `origin/master`, whatever the form's warning says. |
+| **Location (Legacy)** | Site or Administrator. Only relevant to very old extensions; left unselected, it is saved as Site. |
 
 To add one:
 
@@ -174,15 +173,7 @@ Editing works the same way: tick the row, select **Edit**, change the form,
 **Save & Close**. Enabling and disabling work as they do on the Hubzero Core
 tab.
 
-![The custom extension form, with each field annotated](../media/extension-manager-extman1.png)
-
-![The Type drop-down open, listing the extension types](../media/extension-manager-extman3.png)
-
-![The Folder drop-down open, listing the plugin groups](../media/extension-manager-extman2.png)
-
-> **Note:** These three images are out of date. The form now also has a
-> **GIT Branch** field, and what they label *GIT API Key* is now
-> **GIT Personal Access Token**.
+![The custom extension form: the git URL, name, alias, type, plugin folder, description, access token, branch and legacy location](../media/extension-manager-custom-form.png)
 
 ### Installing and updating the code
 
@@ -192,17 +183,31 @@ button.
 1. Tick the extension on the **Custom Extensions** tab.
 2. Select **Update Selected Custom Extensions**.
 
-   ![The update button in the Custom Extensions toolbar](../media/extension-manager-extman4.png)
+   ![The Custom Extensions toolbar; the circular-arrows button is Update Selected Custom Extensions](../media/extension-manager-update-button.png)
 
-3. Hubzero clones the repository if it has not been cloned, or fetches it if
-   it has, and lists the incoming commits. Select **Merge Code** to apply
-   them.
+3. The first time, Hubzero clones the repository into the extension's
+   directory under `app/` and runs the extension's migrations. Nothing more
+   is asked.
 
-   ![The list of incoming commits with the Merge Code button](../media/extension-manager-extman5.png)
+   ![The report after the first update: the extension's repository was cloned](../media/extension-manager-cloned.png)
 
-4. A confirmation screen reports what was merged.
+4. After that, the same button fetches the repository and lists the commits
+   that are not yet on the hub, one block per extension, each with a
+   **Merge** box that starts ticked. Untick any extension you are not ready
+   to update, then select **Merge Code** in the toolbar.
 
-   ![The confirmation that the code was updated](../media/extension-manager-extman6.png)
+   ![Two fetched commits waiting to be merged, with the extension's Merge box ticked](../media/extension-manager-fetched.png)
+
+5. A confirmation screen reports which extensions were updated.
+
+   ![The confirmation that the extension was updated](../media/extension-manager-merged.png)
+
+The clone, fetch and merge are `muse` commands run on the server as the
+account named in the component's **Options** (`system_user`, `hubadmin` by
+default, through `sudo`). If that account does not exist, they run as the
+web server's own account. Either way, git uses that account's own git
+configuration and credentials, which is how a repository needing no access
+token can still fail on one server and work on another.
 
 ## Warnings
 

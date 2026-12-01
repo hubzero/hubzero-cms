@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/supergroups/migrations
-source-id: 3525
-modified: 2014-09-10
 -->
 # Migrations
 
@@ -30,7 +27,7 @@ constructor arguments filled in:
 
 Everything else — the file naming, the class shape, `up()` and `down()`, the
 dry run, the `#__migrations` log — is the hub's machinery unchanged. Read
-[Migrations](../06-database.md#migrations) first; this chapter is only what
+[Migrations](../06-database/03-migrations.md) first; this chapter is only what
 the two substituted arguments change.
 
 Both consequences follow from that table and are worth holding on to: only one
@@ -197,5 +194,4 @@ that arrive with a merge are applied as part of the merge.
 > fails. It decides by looking for the word `ineligble` in the update output —
 > misspelled, and in any case a word muse never prints. The test therefore
 > always passes and migrations run even after a failed update. Read the
-> output of a merge rather than trusting that it stopped itself. This is
-> recorded in the review findings.
+> output of a merge rather than trusting that it stopped itself. This is a known defect.

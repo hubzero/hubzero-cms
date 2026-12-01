@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/components/languages
 -->
 # Languages
 
@@ -75,7 +74,7 @@ Nothing is logged, so the only way to find the ones you have not exercised is
 to look:
 
 ```bash
-php docs/_tools/lint/undefined-language-keys.php app/components/com_bookings
+php core/bin/lint/undefined-language-keys.php app/components/com_bookings
 ```
 
 Any further arguments are passed to `sprintf()`, so a string can carry

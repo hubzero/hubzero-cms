@@ -2,10 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/users/groups
-source-id: 3360
-modified: 2016-07-12
+screenshots: ok
 -->
 # Groups
 
@@ -19,7 +16,7 @@ exist.
 > **Note:** A hub group is not an access group. Access groups are the
 > permission buckets described in [Access Groups](06-accessgroups.md), and
 > the two systems are unrelated. See the
-> [section introduction](README.md#two-different-things-are-called-a-group).
+> [section introduction](index.md#two-different-things-are-called-a-group).
 > Putting somebody in a hub group grants them nothing on the rest of the hub.
 > It gives them the group's own pages, forum, wiki and files, and stops there.
 
@@ -73,6 +70,8 @@ The list shows **Group ID**, **Name**, **Alias**, **Type**, **Published**,
 in the group's URL. Selecting the name or the alias opens the group for
 editing; the member count opens the membership screen for that group; the
 page count opens its page list.
+
+![The Groups list: the type, discoverability, join policy and state filters, and each group with its ID, name, alias, type, published and approved flags, member count and pages](../media/groups-admin-list.png)
 
 Filter with the search box and the **Type**, **Discoverability**, **Join
 Policy** and **State** menus.
@@ -152,7 +151,7 @@ shell, and unpublishing it puts it out of sight without losing anything.
 ### Worked example: a group for the workshop cohort
 
 Continuing the scenario from the [section
-introduction](README.md#a-worked-example), the forty visiting participants need
+introduction](index.md#a-worked-example), the forty visiting participants need
 somewhere to work together for the two weeks of the workshop.
 
 1. Go to **Users** → **Groups** and select **New**.

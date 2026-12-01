@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -65,7 +68,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -146,7 +149,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -218,7 +225,9 @@ a mistake matters — the hub will only ever deliver an assertion there.</li>
 service expects to identify people by. Ask; do not guess. Changing it later
 makes the service treat returning members as new people.</li>
 <li>Decide <strong>Allowed groups</strong>. Left empty, every member of the hub can sign in
-to that service. If the survey is for one group, put that group's <code>cn</code> here.</li>
+to that service. If the survey is for one group, put that group's <code>cn</code> here.
+The same list is what <code>groups:allowed</code> releases, if you go on to send the
+service a member's groups.</li>
 <li>Save, with the state set to enabled.</li>
 <li>Give the service the hub's metadata URL from the <strong>Overview</strong> screen, and
 ask them to try a sign-on.</li>
@@ -280,6 +289,51 @@ ID</strong>. <strong>NameID format</strong> declares which of those it is. <stro
 default set (email, common name, given name, surname) and entering <code>[]</code>
 releases none. <strong>Allowed groups</strong> takes a comma-separated list of group
 <code>cn</code>s; leave it empty to let every hub member in.</p>
+<p><strong>Releasing group membership</strong> — two attribute-map sources carry a member's
+groups. Both release one value per group, naming groups by <code>cn</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>groups:allowed</code></td>
+<td>the groups from <strong>Allowed groups</strong> that this member belongs to</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>every HUB group this member belongs to</td>
+</tr>
+</tbody>
+</table>
+<p>Prefer <code>groups:allowed</code>. It tells the service which of its own gates the
+member came through and nothing else. <code>groups</code> hands over the member's whole
+HUB group list, which is more than most services need and is readable by
+whoever runs that service. An SP with <strong>Allowed groups</strong> empty has no gate to
+report, so <code>groups:allowed</code> releases nothing there — it does not fall back to
+releasing everything.</p>
+<p>Only confirmed membership is released: someone who has applied to a group, or
+been invited and not yet accepted, is not a member and is not reported as one.
+Project and course groups are never released by <code>groups</code>, though either can
+still gate access through <strong>Allowed groups</strong>. Nothing is released until a map
+names one of these sources, so upgrading the hub does not start sending groups
+to services that are already registered.</p>
+<p>A map entry looks like this. The name is the one services that already
+understand group attributes expect; <code>friendly</code> is the human-readable label
+that travels beside it:</p>
+<pre><code class="language-json">[
+  {
+    &quot;name&quot;: &quot;urn:oid:1.3.6.1.4.1.5923.1.5.1.1&quot;,
+    &quot;friendly&quot;: &quot;isMemberOf&quot;,
+    &quot;source&quot;: &quot;groups:allowed&quot;
+  }
+]
+</code></pre>
+<p>Adding an entry replaces the default set rather than adding to it, so a map
+that should still release the usual attributes has to list them too.</p>
 <p><strong>Publishing</strong> — the enabled/disabled state, plus the ID, creation date, and
 the metadata URL an imported registration came from.</p>
 <p><strong>Import from metadata</strong> takes the service's <code>EntityDescriptor</code> XML, pasted
@@ -329,16 +383,22 @@ selecting rows by hand.</p>
 </table>
 <p>There is nothing at <code>/saml</code> itself; it returns a 404, as does every endpoint
 when <strong>Enable IdP</strong> is off or the signing certificate and key are unreadable.</p>
-<p>A sign-on runs like this. The service posts or redirects a request to
-<code>/saml/idp/login</code>. The hub checks the whole request first — that the issuer
-is a registered, enabled service provider, that the signature verifies, that
-the request has not already been answered, and that it asks for delivery to
-the registered ACS URL — and rejects anything that fails with a plain error
-page. Only then, if the visitor is a guest, are they sent to the hub's login
-form and returned here afterwards. If the service has <strong>Allowed groups</strong> set
-and the member is not in one, the hub shows its own <em>Access not available</em>
-page rather than a protocol error. Otherwise it records the session and posts
-a signed response back to the ACS URL.</p>
+<p>A sign-on runs like this:</p>
+<ol>
+<li>The service posts or redirects a request to <code>/saml/idp/login</code>.</li>
+<li>The hub checks the whole request first — that the issuer is a registered,
+enabled service provider, that the signature verifies, that the request
+has not already been answered, and that it asks for delivery to the
+registered ACS URL — and rejects anything that fails with a plain error
+page.</li>
+<li>Only then, if the visitor is a guest, are they sent to the hub's login
+form and returned here afterwards.</li>
+<li>If the service has <strong>Allowed groups</strong> set and the member is not in one,
+the hub shows its own <em>Access not available</em> page rather than a protocol
+error.</li>
+<li>Otherwise it records the session and posts a signed response back to the
+ACS URL.</li>
+</ol>
 <p>The errors a member might see, all rendered on the hub's ordinary error page,
 are listed in
 <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_saml/site/language/en-GB/en-GB.com_saml.ini"><code>site/language/en-GB/en-GB.com_saml.ini</code></a>.</p>
@@ -380,8 +440,7 @@ fieldset, so <strong>Options</strong> shows no <strong>Permissions</strong> tab,
 can be granted or denied on this component. They fall back to whatever the
 group inherits from the global configuration, which in practice means the
 screens are open to any group with global <code>core.manage</code> and closed to
-everyone else. <code>com_system</code> and <code>com_search</code> have the same gap; it is
-Recorded with the project.</p>
+everyone else. <code>com_system</code> and <code>com_search</code> have the same gap; it is a known defect.</p>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 009ec973b7</code> on 2026-09-10.</p>
@@ -395,9 +454,9 @@ Recorded with the project.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

@@ -125,7 +125,13 @@ class plgAuthenticationHubzero extends \Hubzero\Plugin\Plugin
 
 		if ($result)
 		{
-			if (\Hubzero\User\Password::passwordMatches($result->username, $credentials['password'], true))
+			$hzup = \Hubzero\User\Password::getInstance($result->id);
+
+			// An account expired for inactivity may not sign in with a password. It fails
+			// exactly like a wrong password, so the form confirms neither the password nor the
+			// account's state; "Forgot password" mails the explanation to the owner.
+			if (\Hubzero\User\Password::passwordMatches($result->username, $credentials['password'], true)
+			 && !\Hubzero\User\Password::isInactive($hzup))
 			{
 				$user = User::getInstance($result->id);
 
@@ -144,7 +150,7 @@ class plgAuthenticationHubzero extends \Hubzero\Plugin\Plugin
 				{
 					App::get('session')->set('badpassword', '1');
 				}
-				if (\Hubzero\User\Password::isPasswordExpired($result->username))
+				if (\Hubzero\User\Password::isPasswordExpired($hzup))
 				{
 					App::get('session')->set('expiredpassword', '1');
 				}
@@ -225,7 +231,7 @@ class plgAuthenticationHubzero extends \Hubzero\Plugin\Plugin
 		$params    = \Component::params('com_members');
 		$limit     = (int)$params->get('blocked_accounts_limit', 10);
 		$timeframe = (int)$params->get('blocked_accounts_timeframe', 1);
-		$ip        = $_SERVER['REMOTE_ADDR'];
+		$ip        = Request::ip();
 		$fail2ban  = $params->get('fail2ban', 0);
 		$jailname  = $params->get('fail2ban-jail', 'hub-login');
 		$username  = $response->username;

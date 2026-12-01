@@ -12,6 +12,7 @@ use Hubzero\Config\Registry;
 use Components\Groups\Models\Log;
 use Components\Groups\Tables\Reason;
 use Request;
+use Session;
 use Config;
 use Event;
 use Route;
@@ -640,7 +641,6 @@ class Membership extends Base
 		$group_inviteemails = new \Hubzero\User\Group\InviteEmail();
 		$inviteemails = $group_inviteemails->getInviteEmails($this->view->group->get('gidNumber'), true);
 		$inviteemails = array_map('strtolower', $inviteemails);
-		$inviteemails_with_token = $group_inviteemails->getInviteEmails($this->view->group->get('gidNumber'), false);
 
 		//are we already a member
 		if (in_array(User::get('id'), $members))
@@ -649,46 +649,62 @@ class Membership extends Base
 			return;
 		}
 
-		//get request vars
-		$return = strtolower(trim(Request::getString('return', '', 'get')));
-
-		//check to make sure weve been invited
+		// The invitation this token stands for, for THIS group: a token is issued
+		// per invitation, and one for any group used to admit its holder to the
+		// group on the URL.
+		$invite = null;
 		if ($token)
 		{
-			// ...for THIS group: a token is issued per invitation, and one
-			// for any group used to admit its holder to the group on the URL.
 			$sql = "SELECT * FROM `#__xgroups_inviteemails` WHERE token=" . $this->database->quote($token)
 				. " AND gidNumber=" . (int) $this->view->group->get('gidNumber');
 			$this->database->setQuery($sql);
 			$invite = $this->database->loadAssoc();
+		}
 
-			if ($invite)
-			{
-				$this->view->group->add('members', array(User::get('id')));
-				$this->view->group->update();
+		$invitedByEmail = in_array(strtolower(User::get('email')), $inviteemails);
+		$invitedAsUser  = in_array(User::get('id'), $invitees);
 
-				$sql = "DELETE FROM `#__xgroups_inviteemails` WHERE id=" . $this->database->quote($invite['id']);
-				$this->database->setQuery($sql);
-				$this->database->query();
-			}
-		}
-		elseif (in_array(strtolower(User::get('email')), $inviteemails))
-		{
-			$this->view->group->add('members', array(User::get('id')));
-			$this->view->group->update();
-			$sql = "DELETE FROM `#__xgroups_inviteemails` WHERE LOWER(email)=" . $this->database->quote(strtolower(User::get('email'))) . " AND gidNumber=" . $this->database->quote($this->view->group->get('gidNumber'));
-			$this->database->setQuery($sql);
-			$this->database->query();
-		}
-		elseif (in_array(User::get('id'), $invitees))
-		{
-			$this->view->group->add('members', array(User::get('id')));
-			$this->view->group->remove('invitees', array(User::get('id')));
-			$this->view->group->update();
-		}
-		else
+		if (!$invite && !$invitedByEmail && !$invitedAsUser)
 		{
 			$this->_errorHandler(404, Lang::txt('COM_GROUPS_ERROR_UNABLE_TO_JOIN'));
+		}
+
+		// Joining is done by a posted form. A link followed from an invitation
+		// e-mail, or the return from logging in, arrives by GET and gets a page
+		// whose button posts it (carrying the invitation token, if any).
+		if (Request::method() !== 'POST')
+		{
+			$this->_buildTitle();
+			$this->_buildPathway();
+
+			$this->view
+				->set('title', Lang::txt('COM_GROUPS_ACCEPT_INVITE') . ': ' . $this->view->group->get('description'))
+				->set('token', $invite ? $token : '')
+				->setLayout('accept')
+				->display();
+			return;
+		}
+
+		// Check for request forgeries
+		Request::checkToken();
+
+		//get request vars
+		$return = strtolower(trim(Request::getString('return', '', 'get')));
+
+		// Join, and use up the invitation that let us in
+		$this->view->group->add('members', array(User::get('id')));
+		$this->view->group->remove('invitees', array(User::get('id')));
+		$this->view->group->update();
+
+		if ($invite)
+		{
+			$this->database->setQuery("DELETE FROM `#__xgroups_inviteemails` WHERE id=" . $this->database->quote($invite['id']));
+			$this->database->query();
+		}
+		if ($invitedByEmail)
+		{
+			$this->database->setQuery("DELETE FROM `#__xgroups_inviteemails` WHERE LOWER(email)=" . $this->database->quote(strtolower(User::get('email'))) . " AND gidNumber=" . $this->database->quote($this->view->group->get('gidNumber')));
+			$this->database->query();
 		}
 
 		// log invites
@@ -792,6 +808,17 @@ class Membership extends Base
 	 */
 	public function cancelTask()
 	{
+		// Check if they're logged in
+		if (User::isGuest())
+		{
+			// Return to the group rather than to this POST-only task
+			$this->loginTask(
+				Lang::txt('COM_GROUPS_INVITE_MUST_BE_LOGGED_IN_TO_CANCEL'),
+				'index.php?option=' . $this->_option . '&cn=' . $this->cn
+			);
+			return;
+		}
+
 		// Require POST to prevent accidental cancellation by crawlers
 		if (Request::method() !== 'POST')
 		{
@@ -800,13 +827,6 @@ class Membership extends Base
 
 		// Check for request forgeries
 		Request::checkToken();
-
-		// Check if they're logged in
-		if (User::isGuest())
-		{
-			$this->loginTask(Lang::txt('COM_GROUPS_INVITE_MUST_BE_LOGGED_IN_TO_CANCEL'));
-			return;
-		}
 
 		//check to make sure we have  cname
 		if (!$this->cn)
@@ -932,10 +952,14 @@ class Membership extends Base
 	 */
 	public function joinTask()
 	{
-		// Check if they're logged in
+		// Check if they're logged in. A posted join can't be replayed after
+		// logging in, so come back to the page that asks to join.
 		if (User::isGuest())
 		{
-			return $this->loginTask(Lang::txt('COM_GROUPS_INVITE_MUST_BE_LOGGED_IN_TO_JOIN'));
+			return $this->loginTask(
+				Lang::txt('COM_GROUPS_INVITE_MUST_BE_LOGGED_IN_TO_JOIN'),
+				'index.php?option=' . $this->_option . '&cn=' . $this->cn . '&task=join'
+			);
 		}
 
 		//check to make sure we have  cname
@@ -1001,6 +1025,24 @@ class Membership extends Base
 		//if this group is open just make a member
 		if ($this->view->group->get('join_policy') == 0)
 		{
+			// Joining is done by a posted form. A link to this task (an older
+			// page or template, or the return from logging in) arrives by GET
+			// and gets a page whose button posts it.
+			if (Request::method() !== 'POST')
+			{
+				$this->_buildTitle();
+				$this->_buildPathway();
+
+				$this->view
+					->set('title', Lang::txt('COM_GROUPS_TOOLBAR_JOIN') . ': ' . $this->view->group->get('description'))
+					->setLayout('join')
+					->display();
+				return;
+			}
+
+			// Check for request forgeries
+			Request::checkToken();
+
 			$this->view->group->add('members', array(User::get('id')));
 			$this->view->group->remove('applicants', array(User::get('id')));
 			$this->view->group->remove('invitees', array(User::get('id')));
@@ -1052,6 +1094,15 @@ class Membership extends Base
 	 */
 	public function requestTask()
 	{
+		// joinTask() shows this form once it has loaded the group and checked
+		// that the user may ask to join it. A link straight to this task
+		// (/groups/<cn>/request) arrives without the group, so it goes the
+		// same way.
+		if (empty($this->view->group))
+		{
+			return $this->joinTask();
+		}
+
 		// Get view notifications
 		$notifications = ($this->getNotifications()) ? $this->getNotifications() : array();
 

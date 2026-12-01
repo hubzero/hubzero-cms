@@ -1,0 +1,782 @@
+/**
+ * Modernized "brushed aluminum" session viewer frame (QuickTime/Aqua vibe).
+ *
+ * Loaded AFTER tools.css and scoped to the #app-* session viewer, so it
+ * overrides the legacy gradient chrome without affecting other com_tools
+ * pages. Removing this stylesheet restores the old look.
+ *
+ * @package    hubzero-cms
+ * @copyright  Copyright (c) 2005-2024 The Regents of the University of California.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+/* ---- Brushed-silver 3D metal frame with side rails -------------------- */
+#app-wrap {
+	/* content-box so the side-rail padding adds OUTSIDE the JS-set width --
+	   a global box-sizing:border-box (Tailwind) would otherwise shrink the
+	   content box and let the fixed-width canvas overflow the right rail. */
+	box-sizing: content-box;
+	position: relative;   /* positioning context for the timeout-warning popup */
+	padding: 0 7px;   /* brushed-metal side rails around the screen */
+	background:
+		url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nNDgnPjxmaWx0ZXIgaWQ9J2InPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjAxMyAwLjgyJyBudW1PY3RhdmVzPScyJyBzZWVkPScxMScgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHR5cGU9J3NhdHVyYXRlJyB2YWx1ZXM9JzAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjYiknIG9wYWNpdHk9JzAuNScvPjwvc3ZnPg=="),
+		linear-gradient(180deg, #ccd1d8 0%, #aeb4bc 54%, #9fa5ae 100%);
+	background-blend-mode: soft-light, normal;
+	border: 1px solid #787e88;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow:
+		0 5px 16px rgba(0, 0, 0, 0.4),
+		inset 0 1px 0 rgba(255, 255, 255, 0.9),
+		inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+		inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+/* The bars are transparent so the single, continuous #app-wrap brushed metal
+   shows through -- side rails and top/bottom bars are then the exact same
+   surface at every height (they diverged when each bar compressed its own
+   gradient into 46px). The bevel comes from the inset sheen + edge borders. */
+#app-header,
+#app-footer {
+	background: transparent;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+	color: #2b2f35;
+	filter: none;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+	overflow: visible;
+}
+/* Small footer text renders crisp only without the emboss shadow, and in one
+   face throughout so labels and figures share a baseline. */
+#app-footer {
+	font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	text-shadow: none;
+	zoom: normal;
+}
+
+/* ---- Header: title (left) · toolbar (right) --------------------------- */
+#app-header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 46px;
+	padding: 0 0.4rem 0 1rem;
+	border-bottom: 1px solid #9198a1;
+	border-radius: 0;
+}
+#app-header h2#session-title {
+	float: none;
+	width: auto;
+	flex: 0 1 auto;
+	margin: 0;
+	padding: 0;
+	font: 600 0.98rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	color: #23272c;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#app-header ul#session-options,
+#app-header ul.app-toolbar {
+	position: static;
+	float: none;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	width: auto;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+/* ---- Toolbar / footer control buttons (metal, dark labels) ----------- */
+#app-header ul.app-toolbar li,
+#app-footer > ul li {
+	float: none;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+#app-header ul.app-toolbar li a,
+#app-footer > ul li a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.42rem;
+	height: 32px;
+	padding: 0 0.75rem;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	background: none;
+	color: #494f57;
+	font: 500 0.82rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+	text-decoration: none;
+	cursor: pointer;
+}
+#app-header ul.app-toolbar li a svg,
+#app-footer > ul li a svg {
+	width: 15px;
+	height: 15px;
+	flex: none;
+}
+#app-footer > ul li a {
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	text-shadow: none;
+}
+/* Neutralize legacy span styling (sprite icons, Fontcons glyphs, indents) */
+#app-header ul.app-toolbar li a span,
+#app-footer > ul li a span {
+	position: static;
+	display: inline;
+	overflow: visible;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	font-size: inherit;
+	font-weight: inherit;
+	line-height: 1;
+	white-space: nowrap;
+	color: inherit;
+	text-shadow: inherit;
+	background: none !important;
+}
+#app-header ul.app-toolbar li a span::before,
+#app-footer > ul li a span::before,
+#app-header a.keep span::before,
+#app-header a.terminate span::before,
+#app-header a.options span::before,
+#app-footer a.refresh span::before,
+#app-footer a.resize span::before,
+#app-footer a.popout span::before {
+	content: none !important;
+	margin: 0 !important;
+	font: inherit !important;
+}
+#app-footer a.refresh span,
+#app-footer a.resize span,
+#app-footer a.popout span {
+	width: auto !important;
+	padding: 0 !important;
+	font-size: inherit !important;
+	line-height: 1 !important;
+	display: inline !important;
+	overflow: visible !important;
+	white-space: nowrap !important;
+}
+#app-header ul.app-toolbar li a:hover,
+#app-header ul.app-toolbar li.active a,
+#app-footer > ul li a:hover,
+#app-footer > ul li.active a {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.04));
+	border-color: rgba(0, 0, 0, 0.22);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 1px rgba(0, 0, 0, 0.14);
+	color: #23272c;
+	filter: none;
+}
+#app-header ul.app-toolbar li a.terminate:hover {
+	background: linear-gradient(180deg, rgba(214, 69, 61, 0.24), rgba(214, 69, 61, 0.10));
+	border-color: rgba(180, 45, 38, 0.55);
+	color: #a5241c;
+}
+
+/* ---- Canvas: sunken screen recessed into the metal bezel ------------- */
+/* Dark fill so the screen area (and any letterbox gap left by the centered
+   noVNC canvas) reads as the screen, not the silver frame showing through. */
+#app-content {
+	position: relative;   /* anchor the absolutely-positioned resize grip */
+	background: #0b0d10;
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+		inset 0 4px 12px rgba(0, 0, 0, 0.6),
+		inset 0 -2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* ---- Footer: storage (left) · injected controls · countdown (right) -- */
+#app-footer {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 46px;
+	padding: 0 2rem 0 1rem;   /* right: clear the bottom-right corner for the resize grip */
+	border-top: 1px solid #b9bec5;
+	border-bottom: none;
+}
+#app-logo        { order: 0; }
+#diskusage       { order: 1; margin-right: auto; }
+#app-footer > ul { order: 2; flex: none; display: flex; align-items: center; gap: 0.25rem; float: none; margin: 0 0.4rem 0 0; padding: 0; border: 0; list-style: none; background: none; }
+
+/* HUBzero mark engraved into the brushed-metal footer (lower-left). The shape
+   sits sunk into the metal: a light lower lip catches the light and a faint
+   dark upper edge deepens the groove, while a translucent fill lets the brushed
+   texture read through the recess. */
+#app-logo {
+	flex: none;
+	display: flex;
+	align-items: center;
+	margin: 0 0.6rem 0 0.05rem;
+	filter:
+		drop-shadow(0 1px 0.4px rgba(255, 255, 255, 0.75))
+		drop-shadow(0 -0.5px 0.4px rgba(0, 0, 0, 0.4));
+}
+#app-logo svg {
+	display: block;
+	width: auto;
+	height: 24px;
+	fill: rgba(46, 51, 61, 0.55);
+}
+
+/* Alternate mark (HUB0 wordmark + grey spoke wheel): wider aspect, and a subtle
+   two-tone recess -- the wordmark sits a touch deeper than the spokes, echoing
+   the original black-on-grey while both stay engraved into the metal. */
+#app-logo.alt svg      { height: 21px; }
+#app-logo.alt .logo-text  { fill: rgba(38, 42, 52, 0.62); }
+#app-logo.alt .logo-wheel { fill: rgba(52, 57, 67, 0.46); stroke: rgba(52, 57, 67, 0.46); }
+
+/* Designer mark: keep the SVG's own dark two-tone fills, engraved into the
+   metal via the base #app-logo treatment. Tall/narrow, so give it more height. */
+#app-logo.brand svg { height: 30px; }
+
+/* Storage indicator: label · slim recessed meter · figure */
+#diskusage {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 auto 0 1.25rem;   /* sit a bit further right of the logo */
+	padding: 0;
+	border: none;
+}
+#diskusage dt {
+	float: none;
+	display: flex;          /* centre the link box, not its text baseline */
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	font: 600 0.8125rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	color: #3a4048;
+	text-shadow: none;
+	white-space: nowrap;
+}
+/* The label is the link to the storage page. Keep it in the etched footer tone
+   (not a loud blue "manage" link); the small glyph + hover underline signal it
+   opens your storage details. */
+#diskusage dt a.du-view {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	color: inherit;
+	text-decoration: none;
+	text-shadow: none;   /* the legacy footer link shadow (#111 above the glyphs) smears them */
+}
+#diskusage dt a.du-view span {
+	border-bottom: 1px solid transparent;
+}
+#diskusage dt a.du-view:hover,
+#diskusage dt a.du-view:focus {
+	color: #23272c;
+}
+#diskusage dt a.du-view:hover span,
+#diskusage dt a.du-view:focus span {
+	border-bottom-color: rgba(0, 0, 0, 0.35);
+}
+#diskusage dt a.du-view .du-disk {
+	width: 1em;
+	height: 1em;
+	flex: none;
+	opacity: 0.85;
+}
+#diskusage dt a.du-view .du-view-ico {
+	width: 0.82em;
+	height: 0.82em;
+	opacity: 0.65;
+	flex: none;
+}
+#diskusage dt a.du-view:hover .du-view-ico,
+#diskusage dt a.du-view:focus .du-view-ico {
+	opacity: 1;
+}
+#diskusage #du-amount {
+	position: relative;
+	float: none;
+	display: inline-block;
+	width: 180px;
+	height: 18px;
+	margin: 0;
+	padding: 0;
+	border-radius: 9px;
+	background: #c3c8cf;   /* light recessed track so the figure reads over it */
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.6);
+	filter: none;
+}
+#diskusage #du-amount .du-amount-bar,
+#diskusage #du-amount div {
+	position: static;
+	height: 18px;
+	margin: 0;
+	border-radius: 9px;
+	background: linear-gradient(180deg, #8ccaf5, #4f9ad3);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+	filter: none;
+}
+#diskusage #du-amount div strong { display: none; }
+#diskusage #du-amount .du-amount-text,
+#diskusage #du-amount div span {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	padding: 3px 0 0;   /* Inter's figures sit high in a line-height:1 box; this centres the ink (measured) */
+	text-indent: 0;     /* legacy tools.css indents this span 7px, pushing it off centre */
+	font: 600 0.72rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	color: #1b1f24;
+	text-shadow: 0 0 2px rgba(255, 255, 255, 0.55);   /* halo keeps it legible where it crosses the fill edge */
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* injected "size" (W x H) read-out */
+#app-footer a.resize #app-size,
+#app-footer #app-size {
+	font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Session countdown (hard-timeout tools only) --------------------- */
+#session-timer {
+	/* A plain read-out, not a control: no box or fill, only a faint engraved
+	   divider (on the right) setting it apart from the exit/power buttons that
+	   follow it in the header. State shows in the text colour. */
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 30px;
+	padding: 0 0.9rem 0 0;
+	margin-right: 0.5rem;
+	border: 0;
+	border-right: 1px solid rgba(0, 0, 0, 0.18);
+	box-shadow: 1px 0 0 rgba(255, 255, 255, 0.45);
+	background: none;
+	color: #2b2f35;
+}
+#app-header ul.app-toolbar li.timer-li { display: inline-flex; align-items: center; }
+#session-timer[hidden] { display: none; }
+#session-timer svg { width: 15px; height: 15px; flex: none; }
+#session-timer .st-label { font: 500 0.75rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #3a4048; white-space: nowrap; }
+#session-timer .st-clock {
+	font: 700 0.875rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	color: #14171b;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.01em;
+}
+#session-timer.warn,
+#session-timer.warn .st-clock { color: #7a3305; }
+#session-timer.crit,
+#session-timer.crit .st-clock { color: #7f1810; }
+/* At 0 the countdown gives way to a "time limit reached" note; ending the
+   session is the middleware's job, and it may not happen at once */
+#session-timer.ended .st-label { display: none; }
+#session-timer.ended .st-clock { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: #7f1810; }
+/* !important so the hub's global prefers-reduced-motion reset can't freeze it */
+#session-timer.crit svg { animation: session-timer-tick 1s steps(2) infinite !important; }
+#session-timer.ended svg { animation: none !important; }   /* nothing left to count */
+/* Hover/focus explanation of the terse expired notice, raised above the footer */
+#session-timer { position: relative; }
+#session-timer.ended { cursor: help; }
+#session-timer.ended:focus-visible { outline: 2px solid #2f6db3; outline-offset: 2px; border-radius: 4px; }
+#session-timer.ended[data-tip]:hover::after,
+#session-timer.ended[data-tip]:focus-visible::after {
+	content: attr(data-tip);
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 10px);
+	z-index: 950;
+	width: max-content;
+	max-width: 19rem;
+	padding: 0.6rem 0.75rem;
+	border-radius: 8px;
+	background: #1f2329;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+	color: #f3f4f6;
+	font: 400 0.8125rem/1.4 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	text-align: left;
+	white-space: normal;
+	pointer-events: none;
+}
+@keyframes session-timer-tick { 50% { opacity: 0.4; } }
+
+/* ---- Hide the Refresh control (removed per design) ------------------- */
+#app-footer a.refresh { display: none !important; }
+#app-footer > ul li:has(> a.refresh) { display: none !important; }
+/* Drop the "W x H" size read-out from the footer -- not useful to end users
+   (the corner grip still resizes). */
+#app-footer a.resize { display: none !important; }
+#app-footer > ul li:has(> a.resize) { display: none !important; }
+
+/* ---- Resize grip: engraved diagonal grooves (Aqua corner) ------------ */
+.ui-resizable-handle,
+.ui-resizable-se {
+	/* jQuery UI makes #app-content position:relative, so the grip anchors there;
+	   a negative bottom drops it out of the VNC display and onto the metal
+	   footer's bottom-right corner (the footer controls are given right margin
+	   to keep this corner clear). */
+	position: absolute;
+	right: 4px;
+	bottom: -37px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	display: block;
+	z-index: 700;
+	cursor: se-resize;
+	background:
+		repeating-linear-gradient(-45deg,
+			rgba(0, 0, 0, 0.42) 0 1px,
+			rgba(255, 255, 255, 0.7) 1px 2px,
+			transparent 2px 4px);
+	-webkit-clip-path: polygon(100% 0, 100% 100%, 0 100%);
+	        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+	opacity: 0.9;
+}
+.ui-resizable-handle:hover,
+.ui-resizable-se:hover { opacity: 1; }
+
+/* ---- Privacy: blank the display for passers-by ----------------------- */
+#app-content.privacy-on::after {
+	content: "\1F512";          /* padlock */
+	position: absolute;
+	inset: 0;
+	z-index: 60;                /* over the VNC canvas/iframe, under the footer */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #14171c;
+	color: rgba(255, 255, 255, 0.16);
+	font-size: 2.8rem;
+}
+/* The Hide button highlights while privacy is on; Theater/Fullscreen while on */
+#app-footer a.hide-display.active,
+#app-footer a.theater.active,
+#app-footer a.fullscreen.active {
+	background: linear-gradient(180deg, rgba(47, 109, 179, 0.30), rgba(47, 109, 179, 0.12));
+	border-color: rgba(47, 109, 179, 0.55);
+	color: #1f5591;
+}
+
+/* Legacy noVNC status indicator (the "lightning" glyph) -- redundant now that
+   the reconnect overlay handles connection state. */
+#noVNC_status_bar { display: none; }
+
+/* ---- Timeout warning popup (5-min = orange, 1-min = red) ------------- */
+#session-timeout-popup {
+	position: absolute;
+	inset: 0;
+	z-index: 900;                 /* above the display + resize grip */
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 1.25rem;
+	background: rgba(8, 10, 13, 0.5);
+}
+#session-timeout-popup.is-open { display: flex; }
+#session-timeout-popup .stp-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.9rem;
+	max-width: 30em;
+	padding: 1rem 1.15rem;
+	background: #ffffff;
+	border: 1px solid #e2e5ea;
+	border-left: 5px solid #c2410c;      /* orange accent (5-minute) */
+	border-radius: 12px;
+	box-shadow: 0 14px 44px rgba(0, 0, 0, 0.4);
+	color: #23272c;
+	font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+#session-timeout-popup.crit .stp-card { border-left-color: #cf4033; }  /* red (1-minute) */
+#session-timeout-popup .stp-ico { width: 26px; height: 26px; flex: none; color: #c2410c; margin-top: 1px; }
+#session-timeout-popup.crit .stp-ico { color: #cf4033; }
+#session-timeout-popup .stp-body { flex: 1 1 auto; }
+#session-timeout-popup .stp-title { margin: 0 0 0.2rem; font-size: 1rem; font-weight: 600; }
+#session-timeout-popup .stp-msg { margin: 0; color: #4b5560; }
+#session-timeout-popup .stp-dismiss {
+	flex: none;
+	align-self: center;
+	padding: 0.45rem 0.95rem;
+	border: 1px solid #c2410c;
+	background: #c2410c;
+	color: #fff;
+	border-radius: 7px;
+	font: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+#session-timeout-popup.crit .stp-dismiss { border-color: #cf4033; background: #cf4033; }
+#session-timeout-popup .stp-dismiss:hover { filter: brightness(1.08); }
+
+/* ---- Narrow frames ----------------------------------------------------
+   sessions.js steps the footer down only as far as needed to fit, adding
+   these classes cumulatively; the header goes icon-only once the session
+   title starts to truncate. */
+#app-footer.fc-label #diskusage dt a.du-view span.du-label { display: none; }
+#app-footer.fc-timer #session-timer .st-label { display: none; }
+#app-footer.fc-meter #diskusage #du-amount { width: 112px; }
+#app-footer.fc-meter #diskusage #du-amount .du-amount-text { font-size: 0.66rem; }
+/* Storage down to its icon and percentage (the link's tooltip has the rest) */
+#diskusage dt a.du-view span.du-pct { display: none; }
+#app-footer.fc-nometer #diskusage #du-amount { display: none; }
+#app-footer.fc-nometer #diskusage dt a.du-view .du-view-ico { display: none; }
+#app-footer.fc-nometer #diskusage dt a.du-view span.du-pct {
+	display: inline;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+#app-footer.fc-nometer #diskusage { margin-left: 0.9rem; }
+#app-footer.fc-tight #session-timer { padding-left: 0.6rem; }
+#app-footer.fc-tight #session-timer.ended .st-clock { display: none; }   /* the icon + its tooltip remain */
+
+#app-header.hc-icons ul.app-toolbar li a span { display: none; }
+#app-header.hc-icons ul.app-toolbar li a { padding: 0 0.55rem; }
+
+/* "More" overflow menu for footer controls that no longer fit */
+#app-footer li#app-more-li { position: relative; }
+#app-footer li#app-more-li[hidden] { display: none; }
+#app-footer > ul { overflow: visible; }
+#app-more-menu {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 8px);
+	z-index: 960;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 11rem;
+	width: max-content;
+	max-width: 16rem;        /* sessions.js also keeps it inside the frame */
+	margin: 0;
+	padding: 0.3rem;
+	list-style: none;
+	border-radius: 8px;
+	background: #1f2329;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+#app-more-menu[hidden] { display: none; }
+#app-footer > ul #app-more-menu li a {
+	justify-content: flex-start;
+	gap: 0.6rem;
+	width: 100%;
+	height: auto;
+	padding: 0.45rem 0.6rem;
+	border: 0;
+	border-radius: 5px;
+	background: none;
+	color: #e6e8eb;
+	font: 500 13px/1.3 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	white-space: normal;
+	text-align: left;
+}
+#app-footer > ul #app-more-menu li a svg { flex: none; }
+#app-footer > ul #app-more-menu li a:hover,
+#app-footer > ul #app-more-menu li a:focus-visible { background: #2f3640; outline: none; }
+#app-footer > ul #app-more-menu li a.active { color: #8cc4ff; }
+/* label from the control's own title (it changes with state, e.g. Hide/Show) */
+#app-footer > ul #app-more-menu li a::after { content: attr(title); position: static; width: auto; height: auto; background: none; box-shadow: none; }
+/* Hover help for the header and footer controls (sessions.js) */
+#app-help-tip {
+	position: fixed;
+	z-index: 1000;
+	box-sizing: border-box;
+	max-width: min(18rem, calc(100vw - 16px));
+	padding: 0.5rem 0.7rem;
+	border-radius: 8px;
+	background: #1f2329;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+	color: #c9ced5;
+	font: 400 0.78rem/1.4 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	text-align: left;
+	white-space: normal;
+	pointer-events: none;
+}
+#app-help-tip[hidden] { display: none; }
+#app-help-tip strong { display: block; margin-bottom: 0.1rem; color: #f3f4f6; font-weight: 600; }
+
+/* ---- Session leave/terminate confirmation modal ---------------------- */
+.ts-confirm {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+}
+.ts-confirm[hidden] { display: none; }
+.ts-confirm-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(10, 12, 15, 0.55);
+	backdrop-filter: blur(2px);
+}
+.ts-confirm-card {
+	position: relative;
+	width: 100%;
+	max-width: 440px;
+	padding: 1.25rem 1.25rem 1rem;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	border-radius: 14px;
+	background: #f4f6f8;
+	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+	font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+.ts-confirm-title {
+	margin: 0 0 1rem;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: #23272c;
+	text-align: center;
+}
+.ts-confirm-choices {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+}
+.ts-choice {
+	display: grid;
+	grid-template-columns: 24px 1fr;
+	grid-template-rows: auto auto;
+	column-gap: 0.7rem;
+	align-items: center;
+	padding: 0.7rem 0.85rem;
+	border: 1px solid #c7ced6;
+	border-radius: 10px;
+	background: #fff;
+	color: #2b2f35;
+	text-decoration: none;
+	cursor: pointer;
+	transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+.ts-choice svg { grid-row: 1 / span 2; width: 22px; height: 22px; }
+.ts-choice-label { font-weight: 600; font-size: 0.92rem; }
+.ts-choice-desc { grid-column: 2; font-size: 0.78rem; color: #6a717a; }
+.ts-choice:hover { border-color: #9aa3ad; background: #fbfcfd; }
+.ts-choice:focus {
+	outline: none;
+	border-color: #2f7ec4;
+	box-shadow: 0 0 0 3px rgba(47, 126, 196, 0.35);
+}
+.ts-choice-terminate { color: #9b1c1c; }
+.ts-choice-terminate .ts-choice-desc { color: #b06a6a; }
+.ts-choice-terminate:hover { border-color: #d98a8a; background: #fff6f6; }
+.ts-choice-terminate:focus {
+	border-color: #c0392b;
+	box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.35);
+}
+/* The default (the button that was pressed) is a solid, filled button; the
+   other choice stays a plain outline. Which one is selected needs no thought. */
+.ts-choice.is-default { box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22); }
+.ts-choice.is-default.ts-choice-leave {
+	background: #2f6db3;
+	border-color: #2f6db3;
+	color: #fff;
+}
+.ts-choice.is-default.ts-choice-leave .ts-choice-desc { color: #dcebf8; }
+.ts-choice.is-default.ts-choice-leave:hover { background: #3a80cf; border-color: #3a80cf; }
+.ts-choice.is-default.ts-choice-terminate {
+	background: #c0392b;
+	border-color: #c0392b;
+	color: #fff;
+}
+.ts-choice.is-default.ts-choice-terminate .ts-choice-desc { color: #f7dcd8; }
+.ts-choice.is-default.ts-choice-terminate:hover { background: #d0432f; border-color: #d0432f; }
+.ts-choice.is-default:focus {
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6), 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+/* With one choice filled, dim the other so the default clearly leads. */
+.ts-confirm-choices:has(.is-default) .ts-choice:not(.is-default) { opacity: 0.75; }
+.ts-confirm-cancel {
+	display: block;
+	width: 100%;
+	margin-top: 0.85rem;
+	padding: 0.5rem;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: #5a6069;
+	font: 500 0.85rem/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	cursor: pointer;
+}
+.ts-confirm-cancel:hover { color: #23272c; text-decoration: underline; }
+
+/* ---- Theater mode: the viewer frame fills the browser window ---------- */
+body.app-theater { overflow: hidden; }
+/* Hide the surrounding site chrome so the tool is immersive. */
+body.app-theater > header,
+body.app-theater .site-header,
+body.app-theater .breadcrumbs,
+body.app-theater footer.site-footer,
+body.app-theater > footer { display: none !important; }
+body.app-theater #app-wrap {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	display: flex;
+	flex-direction: column;
+	/* border-box here: the base rule is content-box (for the side rails), which
+	   put the 1px borders outside 100vh and the bottom edge 2px off-screen. */
+	box-sizing: border-box;
+	width: auto !important;
+	max-width: none;
+	height: 100vh;
+	margin: 0;
+	border-radius: 0;
+}
+/* The screen area grows to fill the space between the header and footer;
+   the fixed-size canvas sits centered in it (dark surround). */
+body.app-theater #app-content {
+	flex: 1 1 auto;
+	min-height: 0;
+	/* Override the inline px the viewer sets (sizeFrame) so the screen fills the
+	   theater area; noVNC's scaleViewport then rescales the canvas to match. */
+	width: auto !important;
+	height: auto !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #0b0d10;
+}
+body.app-theater #app-header,
+body.app-theater #app-footer { flex: 0 0 auto; }
+
+/* Native fullscreen on the viewer frame: same fill behavior as theater. */
+#app-wrap:fullscreen,
+#app-wrap:-webkit-full-screen {
+	display: flex;
+	flex-direction: column;
+	width: 100% !important;
+	max-width: none;
+	height: 100vh;
+	border-radius: 0;
+}
+#app-wrap:fullscreen #app-content,
+#app-wrap:-webkit-full-screen #app-content {
+	flex: 1 1 auto;
+	min-height: 0;
+	width: auto !important;
+	height: auto !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #0b0d10;
+}
+#app-wrap:fullscreen #app-header,
+#app-wrap:fullscreen #app-footer,
+#app-wrap:-webkit-full-screen #app-header,
+#app-wrap:-webkit-full-screen #app-footer { flex: 0 0 auto; }

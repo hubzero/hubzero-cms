@@ -2,7 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 42a7a5b5c7
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/users/wiki
+screenshots: ok
 -->
 # Wiki
 
@@ -11,7 +11,7 @@ Editing them takes a permission, and who has it differs between the hub's own
 wiki and a group's — see [Who may edit](#who-may-edit). Every save keeps the
 old text, so nothing is ever lost. The hub's wiki is at
 `https://<your hub>/wiki`, and each group has its own wiki under the group's
-**Wiki** tab; see [Groups](11-groups/README.md).
+**Wiki** tab; see [Groups](11-groups/index.md).
 
 A wiki is the right place for knowledge that changes and has no single owner.
 A thermal transport lab writes down how it prepares samples and calibrates the
@@ -26,7 +26,7 @@ shows what changed when a result stops reproducing.
   rewritten. See [Blog](05-blog.md).
 - A **project**'s files are private to the project team and are the work
   itself. A wiki page is the writing about the work. See
-  [Projects](16-projects.md).
+  [Projects](16-projects/index.md).
 - A **resource** is a finished thing you are publishing to the whole hub,
   with authors and a citation. A wiki page is a living document. See
   [Resources](21-resources.md).
@@ -75,6 +75,8 @@ lists of links:
 Above the page body is a row of tabs: **Article**, **Edit**, **Comments**,
 **History**, and **Delete**. You only see the tabs you have rights to use.
 
+![A page of the hub's wiki as a guest sees it: the Search box and the Wiki and Tools links in the sidebar, and only the Article and History tabs above the page](media/wiki-page.png)
+
 > **Note:** The wiki search uses MySQL full-text matching. It works well once
 > a wiki has a lot of content, but it returns few or no results on a small
 > wiki, and it ignores very common words such as "the".
@@ -120,6 +122,8 @@ Open a page and choose the **Edit** tab. The same form appears, filled in.
 Write your **Edit summary**, then **Save**. Say the lab's calibration step
 changes: open the protocol page, change the paragraph, put *new calibration
 interval* in the summary, and save. The old text stays in the history.
+
+![Editing a page in a group's wiki: the Article, Edit, Comments and History tabs, the Parent page, Template and Title fields, and the page text in wiki markup under its formatting buttons](media/wiki-edit.png)
 
 Your revision goes live immediately. There is no approval queue for the people
 who may edit.
@@ -215,6 +219,8 @@ optionally filtered by a name prefix), `[[TableOfContents]]`,
 The **History** tab lists every revision, newest first, with when it was made,
 who made it, its length and the change in bytes, and its status. Click a date
 to read that version, or **Markup** to see its raw wiki text.
+
+![The History tab: how many versions the page has, the Compare selected versions button, and the revisions with their radio buttons, date, author, length and status](media/wiki-history.png)
 
 Pick two revisions with the radio buttons and press **Compare selected
 versions** to see a line-by-line difference: deletions are marked before the

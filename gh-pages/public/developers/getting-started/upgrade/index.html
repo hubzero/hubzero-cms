@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Upgrade guide · Developers · Hubzero Documentation</title>
-  <meta name="description" content="Before 2.0 the platform used an older set of class names, and 2.0 replaced most of them. An extension written against , and still needs converting. This page…">
+  <meta name="description" content="Hubzero 1.x was built on the Joomla content management system, and its extensions used Joomla&#x27;s -prefixed classes: , , . Hubzero 2.0 replaced most of them with…">
   <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/developers/getting-started/upgrade/">
   <link rel="icon" href="../../../assets/hubzero-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -62,7 +62,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../browsersupport/index.html">Browser support</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../devenvironment/index.html">Development environment</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../../tutorials/index.html">Video tutorials</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../foundation/index.html">Foundation</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../foundation/structure/index.html">Application structure</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../foundation/constants/index.html">Constants</a></li>
@@ -91,7 +90,12 @@
 <li class="tree__leaf"><a class="tree__link" href="../../basics/dates/index.html">Dates</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../basics/redirect/index.html">Redirect</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../../database/index.html">Database</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/orm/index.html">ORM</a></li>
+</ul></details></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../extensions/index.html">Extensions</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extreqs/index.html">Requirements</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/parameters/index.html">Parameters</a></li>
@@ -161,9 +165,14 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../api/index.html">REST API</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../aws/index.html">AWS</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../contributing/index.html">Contributing</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../conventions/index.html">Conventions</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -179,11 +188,12 @@
         </header>
         
         <div class="prose">
-<p>Before 2.0 the platform used an older set of class names, and 2.0 replaced
-most of them. An extension written against <code>JFactory</code>, <code>JText</code> and
-<code>JRequest</code> still needs converting. This page is that
-translation table, plus what to do about the database when you upgrade a
-hub.</p>
+<p>Hubzero 1.x was built on the Joomla content management system, and its
+extensions used Joomla's <code>J</code>-prefixed classes: <code>JFactory</code>, <code>JText</code>,
+<code>JRequest</code>. Hubzero 2.0 replaced most of them with the framework's own
+classes, so an extension written against the Joomla names still needs
+converting. This page is that translation table, plus what to do about the
+database when you upgrade a hub.</p>
 <p><strong>This page is for inherited code only.</strong> Read it when you have an old
 extension to bring forward, or when you are reading a file in this tree that
 still uses the old names — there are plenty. Do not use it as a menu. Nothing
@@ -199,7 +209,7 @@ sets out.</p>
 extension. The order that wastes least time: rename the classes, add the
 <code>use</code> lines for every facade the file now names, run
 <code>php -l</code> over the result, then run
-<code>php docs/_tools/lint/missing-facade-imports.php &lt;your path&gt;</code> to catch the imports
+<code>php core/bin/lint/missing-facade-imports.php &lt;your path&gt;</code> to catch the imports
 you missed. That last step is not optional — a missing import is the one
 mistake in this list that neither PHP nor your eyes will find.</p>
 <p>For the Hubzero 1.x names that changed at the same time, see
@@ -495,7 +505,7 @@ $other = User::getInstance(1234);  // JFactory::getUser(1234)
 </code></pre>
 <h2 id="the-database">The database</h2>
 <p>An upgrade is not finished when the files are in place. Schema and data
-changes ship as <a href="../../database/index.html#migrations">migrations</a> — small PHP
+changes ship as <a href="../../database/migrations/index.html">migrations</a> — small PHP
 classes under a <code>migrations</code> directory with an <code>up()</code> and a <code>down()</code> —
 and <a href="../../muse/index.html">muse</a> runs the ones a hub has not seen,
 recording each in <code>#__migrations</code> so it never runs twice.</p>
@@ -529,9 +539,9 @@ needed for an ordinary upgrade.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

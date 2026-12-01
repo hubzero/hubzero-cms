@@ -337,6 +337,9 @@
 		display: inline-block;
 		color: #666;
 	}
+	.pane-queries li button.delete {
+		white-space: nowrap;
+	}
 	.pane-queries li a.copy:before,
 	.pane-queries li a.delete:before,
 	.pane-queries li button.delete:before,
@@ -1074,6 +1077,30 @@
 	ol.comments .comment-content {
 		margin-bottom: 0;
 		word-wrap: break-word;
+	}
+	ol.comments .comment-head {
+		margin-bottom: 0.3rem;
+	}
+	ol.comments .comment-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	ol.comments .comment-meta .permalink,
+	ol.comments .comment-meta .copy-link {
+		color: #767676;
+	}
+	ol.comments .comment-meta .copy-link {
+		display: flex;
+	}
+	ol.comments .comment-meta .copy-link .icn {
+		margin-left: 0.3rem;
+		line-height: 0;
+	}
+	ol.comments .comment-meta .permalink:hover,
+	ol.comments .comment-meta .copy-link:hover {
+		border: 0;
+		color: #222;
 	}
 	ol.comments .comment-changelog {
 		margin: 0 0 0 70px;

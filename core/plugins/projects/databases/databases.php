@@ -663,7 +663,7 @@ class plgProjectsDatabases extends \Hubzero\Plugin\Plugin
 			return;
 		}
 
-		if (file_exists($targetReal) && ($handle = fopen($targetReal, "r")) !== false)
+		if (is_file($targetReal) && ($handle = fopen($targetReal, "r")) !== false)
 		{
 			$table = array();
 			$dd = array();
@@ -1001,7 +1001,7 @@ class plgProjectsDatabases extends \Hubzero\Plugin\Plugin
 			return;
 		}
 
-		if (file_exists($targetReal) && ($handle = fopen($targetReal, "r")) !== false)
+		if (is_file($targetReal) && ($handle = fopen($targetReal, "r")) !== false)
 		{
 
 			// Check if expert mode CSV
@@ -1291,7 +1291,7 @@ class plgProjectsDatabases extends \Hubzero\Plugin\Plugin
 		// Require POST to prevent accidental deletion by crawlers
 		if (Request::method() !== 'POST')
 		{
-			App::abort(405, Lang::txt('Method Not Allowed'));
+			App::abort(405, Lang::txt('JERROR_METHOD_NOT_ALLOWED'));
 		}
 
 		Request::checkToken();

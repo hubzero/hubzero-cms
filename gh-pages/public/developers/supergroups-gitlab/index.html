@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -49,7 +49,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/browsersupport/index.html">Browser support</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/devenvironment/index.html">Development environment</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../tutorials/index.html">Video tutorials</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../foundation/index.html">Foundation</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../foundation/structure/index.html">Application structure</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../foundation/constants/index.html">Constants</a></li>
@@ -78,7 +77,12 @@
 <li class="tree__leaf"><a class="tree__link" href="../basics/dates/index.html">Dates</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../basics/redirect/index.html">Redirect</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../database/index.html">Database</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/orm/index.html">ORM</a></li>
+</ul></details></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../extensions/index.html">Extensions</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../extensions/extreqs/index.html">Requirements</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../extensions/parameters/index.html">Parameters</a></li>
@@ -175,9 +179,14 @@
 </ol></li>
 <li class="tree__leaf"><a class="tree__link" href="../testing/index.html">Testing</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../api/index.html">REST API</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../aws/index.html">AWS</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../contributing/index.html">Contributing</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../conventions/index.html">Conventions</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -229,8 +238,8 @@ project-creation half only runs on a hub whose <code>application_env</code> star
 <code>production</code>.</p>
 <p>Everything on the GitLab side — accounts, forks, merge requests, review, the
 web interface — is that application's, not the hub's. This section says
-plainly which parts of the old workflow could be checked against this code
-and which could not.</p>
+plainly which parts of the workflow could be checked against this code and
+which could not.</p>
 <h2 id="the-chapters">The chapters</h2>
 <table>
 <thead>
@@ -254,7 +263,7 @@ and which could not.</p>
 </tr>
 </tbody>
 </table>
-<p><img src="../media/supergroups-gitlab-gitlab.png" alt="The GitLab dashboard as it looked when this workflow was written" /></p>
+<figure class="figure"><a href="../media/supergroups-gitlab-gitlab.png"><img src="../media/supergroups-gitlab-gitlab.png" alt="The GitLab dashboard as it looked when this workflow was written" loading="lazy"></a><figcaption>The GitLab dashboard as it looked when this workflow was written</figcaption></figure>
 <aside class="admonition admonition--note">
 <p><strong>Note:</strong> That screenshot shows GitLab 6, from 2014. No current GitLab looks
 anything like it, and the picture is of GitLab's own project rather than of
@@ -376,8 +385,7 @@ messages you may see are:</p>
 <aside class="admonition admonition--warning">
 <p><strong>Warning:</strong> That first warning appears on <strong>every</strong> super group save on a
 hub that has not configured GitLab, including hubs that never intend to.
-It is noise, not a fault with the group. Recorded in
-It is recorded with the project.</p>
+It is noise, not a fault with the group. This is a known defect.</p>
 </aside>
 <h3 id="what-the-hub-does-when-a-super-group-is-saved">What the hub does when a super group is saved</h3>
 <p>Everything below happens in <code>_handSuperGroupGitlab()</code> in
@@ -456,7 +464,7 @@ expose it elsewhere. Not verified against a live GitLab.</li>
 error page or an HTML 404 from the URL in <strong>Repo URL</strong> produces a fatal
 error rather than a message.</li>
 </ul>
-<p>All of these are recorded with the project.</p>
+<p>All of these are known defects.</p>
 <h2 id="developing">Developing</h2>
 <p>The cycle for a super group managed through GitLab is: work in a clone,
 propose the change as a merge request, and have an administrator pull the
@@ -561,8 +569,7 @@ against the group's own database.</li>
 <aside class="admonition admonition--warning">
 <p><strong>Warning:</strong> The controller means to skip migrations when the update fails,
 but the test it uses never matches, so migrations run either way. Read the
-output of the merge instead of assuming it stopped. Recorded in
-It is recorded with the project.</p>
+output of the merge instead of assuming it stopped. This is a known defect.</p>
 </aside>
 <h3 id="rolling-back">Rolling back</h3>
 <p>The rollback point the merge wrote is reachable from muse:</p>
@@ -587,9 +594,9 @@ working copy looks like without changing anything.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

@@ -11,10 +11,20 @@ organizations. This book explains how to work on the code in a way that
 lands cleanly: the conventions the codebase follows, how commits are
 written, how to run the tests, and how to send a change back.
 
-
 ## Reporting problems
 
-Report bugs and security issues at https://help.hubzero.org/support.
+- **Bugs and feature requests**: a GitHub issue, using the
+  [bug report template](../../.github/ISSUE_TEMPLATE/bug_report.md),
+  which asks for the Hubzero version, the PHP version, the operating system,
+  and steps to reproduce.
+- **Security issues**: report them privately, through
+  [private vulnerability reporting](https://github.com/hubzero/hubzero-cms/security/advisories/new)
+  on the repository's Security tab. Do not open a public issue.
+  See [`SECURITY.md`](../../.github/SECURITY.md).
+
+Some faults come from a Composer package rather than from Hubzero. When that
+happens the maintainers will usually work around it here and point you at the
+package's own tracker.
 
 ## Contributions
 
@@ -49,7 +59,7 @@ A new file gets the current year. A file you modify keeps the earliest year
 already in its header and extends the range:
 `Copyright © 2015-2026 Purdue University. All Rights Reserved.` Do not change
 the `@license` line. The documentation under `docs/` is
-[MIT as well](../LICENSE.md).
+[MIT as well](../../LICENSE).
 
 Most of core still reads
 `Copyright (c) 2005-2020 The Regents of the University of California.`, from an
@@ -62,26 +72,18 @@ root file was the GNU General Public License version 2 and the manifest
 declared `GPL-2.0-or-later`, while every source file said MIT. The project
 settled on MIT and the two outliers were corrected.
 
-Two files outside `core/vendor/` remain third-party and stay under the GNU
-General Public License, because relicensing someone else's work is not the
-project's to do. Both are named at the foot of `LICENSE`, and their notices
-live in the files themselves:
-
-| File | Origin |
-|---|---|
-| `core/components/com_wiki/helpers/sanitizer.php` | The MediaWiki XHTML sanitizer, GPL version 2 or later |
-| `core/plugins/user/domainrestriction/helpers/IPv6Net.php` | Copyright (c) 2011 Juergen Enge, GPL version 2 |
-
-> **Note:** The sanitizer carries the project's MIT header above the original
-> GPL notice. The two contradict each other inside one file. Do not treat that
-> file as MIT on the strength of its header.
+Nothing outside `core/vendor/` is under the GNU General Public License any
+longer. The last two files that were, the MediaWiki XHTML sanitizer the wiki
+used for its heading anchors and the `IPv6Net` class the domain restriction
+plugin matched networks with, were replaced with code of the project's own.
+Relicensing someone else's work is not the project's to do, so code under
+another license is replaced or kept in its package, not given an MIT header.
 
 Everything under `core/vendor/` is installed by Composer and carries whatever
 license its package declares.
 
-Third-party code the CMS includes or derives from is listed in
-[`ACKNOWLEDGMENTS.md`](../../ACKNOWLEDGMENTS.md), which also lists the
-contributors.
+The project's contributors are listed in
+[`.github/CONTRIBUTORS.md`](../../.github/CONTRIBUTORS.md).
 
 ### Branches
 
@@ -116,10 +118,10 @@ Then:
 ```bash
 (cd core && vendor/bin/parallel-lint --exclude vendor .)
 (cd core && vendor/bin/phpunit -c phpunit.xml.dist)
-php docs/_tools/lint/missing-facade-imports.php
+php core/bin/lint/missing-facade-imports.php
 ```
 
-Read [PHP Coding Style](19-conventions.md#checking-your-work)
+Read [PHP Coding Style](19-conventions/01-php-style.md#checking-your-work)
 for what each of those catches and how to run phpcs usefully against a
 codebase that has no committed ruleset. The suite takes about half a minute;
 [Testing](15-testing.md#running-one-test) covers running one test while you
@@ -128,7 +130,7 @@ work on it.
 If you touched anything under `docs/`, rebuild the site and commit the result:
 
 ```bash
-sh docs/_tools/docs/rebuild.sh
+sh docs/_tools/rebuild.sh
 ```
 
 ### What the build checks
@@ -139,30 +141,29 @@ else.
 
 | Workflow | Runs when | Checks |
 |---|---|---|
-| [`php-lint.yml`](../../.github/workflows/php-lint.yml) | any `*.php` changes | `php -l` on every `*.php` under `core` and `app` outside `vendor`, then `docs/_tools/lint/missing-facade-imports.php`, then `docs/_tools/lint/undefined-language-keys.php` against a ceiling |
+| [`php-lint.yml`](../../.github/workflows/php-lint.yml) | any `*.php` changes | `php -l` on every `*.php` under `core` and `app` outside `vendor`, then `core/bin/lint/missing-facade-imports.php`, then `core/bin/lint/undefined-language-keys.php` against a ceiling |
 | [`tests.yml`](../../.github/workflows/tests.yml) | `core/**.php`, `core/phpunit.xml.dist` or the Composer files change | Installs the Composer dependencies and runs `vendor/bin/phpunit -c phpunit.xml.dist` |
-| [`pages.yml`](../../.github/workflows/pages.yml) | `docs/`, `gh-pages/` or `docs/_tools/docs/` changes | Runs the documentation builder's tests, regenerates `docs/reference` and fails if it differs, builds the site, checks every internal link, and fails if the committed `gh-pages/public` is stale |
+| [`pages.yml`](../../.github/workflows/pages.yml) | `docs/`, `gh-pages/` or `docs/_tools/` changes | Runs the documentation builder's tests, regenerates `docs/reference` and fails if it differs, builds the site, checks every internal link, and fails if the committed `gh-pages/public` is stale |
 
 A fourth, [`dev-push.yml`](../../.github/workflows/dev-push.yml), deploys to a
 Purdue development host and is switched off.
 
-The facade check is worth understanding before it fails on you. The CMS
-registers `Route`, `User`, `Lang` and the rest as root-namespace aliases, so an
-unqualified `Route::url()` inside a namespaced file resolves to
-`Current\Namespace\Route` and fatals when that line runs. The file parses, so
-`php -l` says nothing, and the fault only surfaces on the path that reaches it.
-730 of these were fixed at once; the linter keeps them from coming back. Run it
-with `--fix` to insert the missing `use` statements.
+The facade check requires explicit imports for names such as `Route`,
+`User`, and `Lang` inside namespaced files. A fallback autoloader often
+resolves a missing import, but another class with the same short name can
+take precedence, and aliases differ between clients. `php -l` cannot catch
+that ambiguity. See [Facades](03-foundation/06-facades.md#importing-a-facade).
+Run the linter with `--fix` to insert missing `use` statements.
 
 The language-key check is graded, not absolute. `Lang::txt()` prints the key
-when nothing defines it, and 444 keys in the tree are undefined today, so the
-workflow runs the linter with `--max=444`: the build passes at today's number
-and fails the moment your change adds one. Define the keys your change asks
-for. If you fix some existing ones, lower the ceiling in the workflow in the
-same pull request, so the count cannot creep back.
+when nothing defines it. The workflow sets a `--max` ceiling to allow
+existing findings while preventing the count from growing. Use the value
+in [`php-lint.yml`](../../.github/workflows/php-lint.yml) when checking
+locally. Define the keys your change asks for. If you fix existing ones,
+lower the ceiling in the same pull request.
 
 No workflow runs phpcs. Style is caught in review; see
-[When the linter and the house style disagree](19-conventions.md#when-the-linter-and-the-house-style-disagree).
+[When the linter and the house style disagree](19-conventions/01-php-style.md#when-the-linter-and-the-house-style-disagree).
 
 ### The pull request
 
@@ -186,12 +187,12 @@ testing question is the one reviewers most often have to send a pull request
 back for.
 
 Write the commit messages the way
-[Commit Messages](19-conventions.md#commit-messages) describes: an extension prefix, a
+[Commit Messages](19-conventions/05-commit-messages.md) describes: an extension prefix, a
 sentence, and a body that says why.
 
 ### What makes a change acceptable
 
-Beyond the [conventions](19-conventions.md):
+Beyond the [conventions](19-conventions/index.md):
 
 - **It works, and you say how you know.** A description of what you tested is
   worth more than an assertion that you did.
@@ -216,39 +217,15 @@ Before proposing a feature rather than a fix, consider:
 3. What does it cost to maintain?
 4. Does something similar already exist that could be extended instead?
 
-### Reporting problems
-
-- **Bugs and feature requests**: https://help.hubzero.org/support, or a GitHub
-  issue using the [bug report template](../../.github/ISSUE_TEMPLATE/bug_report.md),
-  which asks for the Hubzero version, the PHP version, the operating system,
-  and steps to reproduce.
-- **Security issues**: email support@hubzero.org. Do not open a public issue.
-  See [`SECURITY.md`](../../.github/SECURITY.md).
-
-Some faults come from a Composer package rather than from Hubzero. When that
-happens the maintainers will usually work around it here and point you at the
-package's own tracker.
-
 ### A development environment
 
-You need a working hub to develop against; the CMS does not run standalone.
-[Development Environment](../developers/01-getting-started/06-devenvironment.md)
-covers getting one. Installing a hub from scratch is being rewritten for
-the new web installer; see [Installing a hub](../managers/00-installing.md). The
-platform targets PHP 8.2.
+The [Docker development setup](01-getting-started/06-devenvironment.md#developing-in-docker)
+creates a working hub from a fresh checkout. Edit the mounted source and
+reload the affected page to try a change. The same guide covers manual
+installation and replacing the code in an existing development hub.
 
-Once the hub runs, replace its CMS directory with your clone, restore the
-`app/` directory from the original, install the Composer dependencies, and run
-the migrations:
-
-```bash
-(cd core && php bin/composer install)
-php core/bin/muse migration -f
-```
-
-`muse migration` runs in dry-run mode by default and lists what it would do;
-`-f` is the full run. Older instructions pair `-f` with `-i`. That flag is
-deprecated: it now behaves as `-a`, which only widens what is listed.
+If you are only editing documentation, you can build and preview it with
+Python as described below; you do not need a running CMS.
 
 [muse](../developers/12-muse.md) is the CMS command line; it does a
 great deal more than migrations.
@@ -269,8 +246,8 @@ Every page has an **Edit this page on GitHub** link in its footer. For
 anything larger than a typo, clone the repository and work locally:
 
 ```bash
-python3 -m pip install -r gh-pages/requirements.txt -r docs/_tools/docs/requirements.txt pytest
-sh docs/_tools/docs/rebuild.sh
+python3 -m pip install -r gh-pages/requirements.txt pytest
+sh docs/_tools/rebuild.sh
 python3 -m http.server -d gh-pages/public 8000
 ```
 
@@ -282,8 +259,8 @@ links, code blocks, callouts, and house style.
 
 ### Reviewing an imported page
 
-Most pages were imported from help.hubzero.org and carry a banner until
-someone checks them against the code. To review one:
+A page carried over from the earlier documentation carries a banner until
+someone checks it against the code. To review one:
 
 1. Read the page against the current code on `2.4-main`: the controllers,
    views, and `config.xml` of the component it describes. Fix or rewrite

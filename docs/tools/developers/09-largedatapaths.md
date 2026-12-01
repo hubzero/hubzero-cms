@@ -3,10 +3,6 @@ status: reviewed
 reviewed-against: 2.4-main @ e097e0236d
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/platform_2_4/tooldevs/largedatapaths
-source-id: 3556
-modified: 2016-01-25
-imported: 2026-09-09
 -->
 # Large data paths
 
@@ -60,7 +56,7 @@ tool reads them as ordinary paths. Nothing is copied into the session and
 nothing counts against the member's home directory quota.
 
 For the other directories a tool session sees, see
-[Tool paths](07-toolpaths/README.md).
+[Tool paths](07-toolpaths/index.md).
 
 ## Launching a tool at a large data path
 

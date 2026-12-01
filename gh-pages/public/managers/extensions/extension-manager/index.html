@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -65,7 +68,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -148,7 +151,11 @@
 </ol></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -224,6 +231,7 @@ git through <strong>Custom Extensions</strong>.</p>
 re-enabled, but never installed or removed from here — they come and go with
 the codebase. A core extension can be overridden by putting a replacement of
 the same name under <code>app/</code>.</p>
+<figure class="figure"><a href="../../media/extension-manager-core.png"><img src="../../media/extension-manager-core.png" alt="The Hubzero Core tab listing the platform's own extensions, with each one's location, status, type, version and folder" loading="lazy"></a><figcaption>The Hubzero Core tab listing the platform's own extensions, with each one's location, status, type, version and folder</figcaption></figure>
 <p>Columns: <strong>Name</strong>, <strong>Location</strong> (Site or Administrator), <strong>Status</strong>, <strong>Type</strong>,
 <strong>Version</strong>, <strong>Date</strong>, <strong>Author</strong>, <strong>Folder</strong> (plugins only) and <strong>ID</strong>. The
 Name, Location, Status, Type, Folder and ID columns sort.</p>
@@ -367,11 +375,11 @@ how a change gets tested before it is tagged.</p>
 </tr>
 <tr>
 <td><strong>Name</strong></td>
-<td>Required. A title for the extension.</td>
+<td>Required. How the extension appears in the list. The form accepts letters, digits and underscores only — no spaces — and not a leading underscore, so <em>Cron_Docs_Demo</em> rather than <em>Cron - Docs Demo</em>.</td>
 </tr>
 <tr>
 <td><strong>Alias</strong></td>
-<td>Required. The directory name to create, including any <code>com_</code> or <code>mod_</code> prefix.</td>
+<td>Required. The directory name to create, including any <code>com_</code> or <code>mod_</code> prefix. The same characters as <strong>Name</strong>.</td>
 </tr>
 <tr>
 <td><strong>Type</strong></td>
@@ -391,11 +399,11 @@ how a change gets tested before it is tagged.</p>
 </tr>
 <tr>
 <td><strong>GIT Branch</strong></td>
-<td>The branch to install, in the form <code>origin/main</code>. Blank uses the repository's default branch.</td>
+<td>The branch to install, in the form <code>origin/main</code>. The form accepts only letters, digits and underscores after <code>origin/</code>, so a branch such as <code>release-2.4</code> cannot be entered. Blank uses the repository's default branch — not <code>origin/master</code>, whatever the form's warning says.</td>
 </tr>
 <tr>
 <td><strong>Location (Legacy)</strong></td>
-<td>Site or Administrator. Only relevant to very old extensions.</td>
+<td>Site or Administrator. Only relevant to very old extensions; left unselected, it is saved as Site.</td>
 </tr>
 </tbody>
 </table>
@@ -409,14 +417,7 @@ how a change gets tested before it is tagged.</p>
 <p>Editing works the same way: tick the row, select <strong>Edit</strong>, change the form,
 <strong>Save &amp; Close</strong>. Enabling and disabling work as they do on the Hubzero Core
 tab.</p>
-<p><img src="../../media/extension-manager-extman1.png" alt="The custom extension form, with each field annotated" /></p>
-<p><img src="../../media/extension-manager-extman3.png" alt="The Type drop-down open, listing the extension types" /></p>
-<p><img src="../../media/extension-manager-extman2.png" alt="The Folder drop-down open, listing the plugin groups" /></p>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> These three images are out of date. The form now also has a
-<strong>GIT Branch</strong> field, and what they label <em>GIT API Key</em> is now
-<strong>GIT Personal Access Token</strong>.</p>
-</aside>
+<figure class="figure"><a href="../../media/extension-manager-custom-form.png"><img src="../../media/extension-manager-custom-form.png" alt="The custom extension form: the git URL, name, alias, type, plugin folder, description, access token, branch and legacy location" loading="lazy"></a><figcaption>The custom extension form: the git URL, name, alias, type, plugin folder, description, access token, branch and legacy location</figcaption></figure>
 <h3 id="installing-and-updating-the-code">Installing and updating the code</h3>
 <p>Saving a record does not fetch anything. The code is pulled by the update
 button.</p>
@@ -426,19 +427,32 @@ button.</p>
 </li>
 <li>
 <p>Select <strong>Update Selected Custom Extensions</strong>.</p>
-<p><img src="../../media/extension-manager-extman4.png" alt="The update button in the Custom Extensions toolbar" /></p>
+<figure class="figure"><a href="../../media/extension-manager-update-button.png"><img src="../../media/extension-manager-update-button.png" alt="The Custom Extensions toolbar; the circular-arrows button is Update Selected Custom Extensions" loading="lazy"></a><figcaption>The Custom Extensions toolbar; the circular-arrows button is Update Selected Custom Extensions</figcaption></figure>
 </li>
 <li>
-<p>Hubzero clones the repository if it has not been cloned, or fetches it if
-it has, and lists the incoming commits. Select <strong>Merge Code</strong> to apply
-them.</p>
-<p><img src="../../media/extension-manager-extman5.png" alt="The list of incoming commits with the Merge Code button" /></p>
+<p>The first time, Hubzero clones the repository into the extension's
+directory under <code>app/</code> and runs the extension's migrations. Nothing more
+is asked.</p>
+<figure class="figure"><a href="../../media/extension-manager-cloned.png"><img src="../../media/extension-manager-cloned.png" alt="The report after the first update: the extension's repository was cloned" loading="lazy"></a><figcaption>The report after the first update: the extension's repository was cloned</figcaption></figure>
 </li>
 <li>
-<p>A confirmation screen reports what was merged.</p>
-<p><img src="../../media/extension-manager-extman6.png" alt="The confirmation that the code was updated" /></p>
+<p>After that, the same button fetches the repository and lists the commits
+that are not yet on the hub, one block per extension, each with a
+<strong>Merge</strong> box that starts ticked. Untick any extension you are not ready
+to update, then select <strong>Merge Code</strong> in the toolbar.</p>
+<figure class="figure"><a href="../../media/extension-manager-fetched.png"><img src="../../media/extension-manager-fetched.png" alt="Two fetched commits waiting to be merged, with the extension's Merge box ticked" loading="lazy"></a><figcaption>Two fetched commits waiting to be merged, with the extension's Merge box ticked</figcaption></figure>
+</li>
+<li>
+<p>A confirmation screen reports which extensions were updated.</p>
+<figure class="figure"><a href="../../media/extension-manager-merged.png"><img src="../../media/extension-manager-merged.png" alt="The confirmation that the extension was updated" loading="lazy"></a><figcaption>The confirmation that the extension was updated</figcaption></figure>
 </li>
 </ol>
+<p>The clone, fetch and merge are <code>muse</code> commands run on the server as the
+account named in the component's <strong>Options</strong> (<code>system_user</code>, <code>hubadmin</code> by
+default, through <code>sudo</code>). If that account does not exist, they run as the
+web server's own account. Either way, git uses that account's own git
+configuration and credentials, which is how a repository needing no access
+token can still fail on one server and work on another.</p>
 <h2 id="warnings">Warnings</h2>
 <p>This tab is the first place to look when uploads fail, images do not appear,
 or a file that is obviously small is rejected as too large. It reports on the
@@ -482,9 +496,9 @@ instead of labels. Treat them as unfinished.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

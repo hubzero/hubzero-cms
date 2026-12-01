@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 42a7a5b5c7
 reviewed: 2026-09-10
 screenshots: ok
-source: https://help.hubzero.org/documentation/240/users/groups/groupcustom
-source-id: 3306
-modified: 2011-11-04
 -->
 # Customization
 
@@ -30,7 +27,7 @@ falls.
 Two entries in the **Group Manager** menu do all of it: **Edit Group
 Settings** and **Manage Group Pages**.
 
-![The Group Manager menu, open](../media/groupcustom-groupmanagersettings.png)
+![The Group Manager menu, open under the group's logo: Invite Members, Edit Group Settings, Manage Group Pages, Cancel Group Membership and Delete Group](../media/groups-manager-menu.png)
 
 Members holding a role can reach them too: **Edit Group Settings** needs the
 role permission of the same name, **Manage Group Pages** needs
@@ -61,7 +58,7 @@ The **Logo** section only exists once the group has been saved at least once.
 3. Choose it from the **Logo** drop-down. A preview appears below.
 4. Select **Save Group**.
 
-![Choosing a logo, with the group file browser beside it](../media/groupcustom-addingalogo.png)
+![The Logo section of the group's settings: the logo chosen from the drop-down and previewed on a sketch of a group page, with the Group Files browser beside it](../media/groups-logo.png)
 
 > **Note:** On a super group the logo set here does *not* change the logo in
 > the group's own template. It is used for branding elsewhere on the hub —
@@ -232,7 +229,7 @@ saying the page is awaiting approval. The page shows **Pending Approval** in
 > the server. See
 > [Super Groups](../../managers/06-users/08-supergroups.md) for what the
 > status gives a group and
-> [Super Groups](../../developers/13-supergroups/README.md) in the developer
+> [Super Groups](../../developers/13-supergroups/index.md) in the developer
 > book for the templating itself.
 
 ## The group calendar

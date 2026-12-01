@@ -3,10 +3,6 @@ status: reviewed
 reviewed-against: 2.4-main @ e097e0236d
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/platform_2_4/tooldevs/toolpaths/toolenvvars
-source-id: 3549
-modified: 2015-02-18
-imported: 2026-09-09
 -->
 # Environment variables
 
@@ -38,6 +34,6 @@ for you.
 
 Rappture writes its results to `RESULTSDIR`. Rappture is deprecated; on most
 hubs a Jupyter notebook is the current path. See
-[Jupyter Notebooks](../10-jupyter-notebooks/README.md), whose
+[Jupyter Notebooks](../10-jupyter-notebooks/index.md), whose
 [environment variables page](../10-jupyter-notebooks/04-environment-variables.md)
 covers the same variables from a notebook.

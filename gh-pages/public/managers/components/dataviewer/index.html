@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -65,7 +68,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -146,7 +149,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -202,7 +209,7 @@ DataViewer reads them with. The read-only user defaults to <code>dataviewer</cod
 <li>Set <strong>Status</strong> to <strong>Enabled</strong> and select <strong>Save &amp; Close</strong>.</li>
 </ol>
 <p>See <a href="../projects/index.html#enabling-a-project-feature">Projects</a> for the rest
-of that plugin, and <a href="../../../users/projects/index.html#databases">Databases</a> in
+of that plugin, and <a href="../../../users/projects/databases/index.html">Databases</a> in
 the users book for what a project team does with the result.</p>
 <aside class="admonition admonition--note">
 <p><strong>Note:</strong> If a project's databases list loads but opening a database's
@@ -355,8 +362,7 @@ check of its own. Anyone who can log in to the administrator interface at
 all can open it, whatever the <strong>Permissions</strong> tab says. The component
 declares the usual seven actions and exposes a permissions fieldset, and
 nothing reads either. On a stock hub there is nothing on the screen to
-misuse; on a hub that has the <code>com_databases</code> component, there is. It is
-Recorded with the project.</p>
+misuse; on a hub that has the <code>com_databases</code> component, there is. It is a known defect.</p>
 </aside>
 <h2 id="options">Options</h2>
 <p>Select <strong>Options</strong> on the DataViewer screen. The full parameter list is in the
@@ -411,9 +417,9 @@ rather than a Hubzero error message.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

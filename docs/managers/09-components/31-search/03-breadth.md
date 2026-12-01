@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/components/search/breadth
-source-id: 3393
-modified: 2019-09-11
 -->
 # Breadth
 
@@ -88,6 +85,7 @@ The `^` values are relative weights: a hit in the URL counts ten times a hit
 in the full text, a hit in the title five times. **Phrase Fields** does the
 same for multi-word phrases, and **Phrase Slop** (default `10`) says how many
 words may sit between the terms of a phrase and still count as a match.
+
 The defaults are sensible and there is no reason to touch them on a new hub.
 Changing them changes the ranking of every result on the hub at once, with no
 preview and no way to compare before and after, so if you do change them,

@@ -2,11 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
-screenshots: stale
-source: https://help.hubzero.org/documentation/240/managers/components/tools
-source-id: 3404
-modified: 2016-08-26
-imported: 2026-09-09
+screenshots: ok
 -->
 # Tools
 
@@ -120,8 +116,19 @@ The number in the **Versions** column links to the tool's version list —
 registration is configured, **DOI**.
 
 A version's edit form has a **Details** tab with **Command**, **Timeout**,
-**Required Host**, **Middleware** and **Parameters**, a DOI panel, and a
-**Zones** tab listing the zones the version may run in.
+**Hard timeout**, **Required Host**, **Middleware** and **Parameters**, a DOI
+panel, and a **Zones** tab listing the zones the version may run in.
+
+**Hard timeout** is the longest a session of the version may run. Give a
+number and choose its unit, **days**, **hours**, **minutes** or **seconds**;
+a fraction works, so 1.5 hours is an hour and a half. Leave it empty for no
+limit. It is kept in seconds and shown again in the largest unit that holds
+it whole, so 90 minutes saved as 1.5 hours comes back as 90 minutes.
+Publishing a new version gives it the hard timeout of the version it
+replaces, or the development version's for a tool's first. Each session the
+version starts takes the version's hard timeout, unless the middleware gave
+the session one of its own; ending sessions that run past it is the
+middleware's work.
 
 The **DOI** column appears only when the **Enable DOI service?** option is on.
 
@@ -263,7 +270,7 @@ access group to it instead — that scales, and this does not.
 The per-user override of the session allowance. This is the screen the old
 version of this page described.
 
-![The User Preferences list](../media/tools-tools-userpreferences.png)
+![The User Preferences list on a hub where nobody has an override yet: the search and Session Class filter above, and the list's columns](../media/tools-user-preferences.png)
 
 The list shows **User ID**, **Username**, **Name**, **Session class**, and
 **Sessions**, all sortable. Above it, a **Search by** drop-down (**Username**

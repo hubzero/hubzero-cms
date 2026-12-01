@@ -3,16 +3,17 @@
 
 The documentation is a set of books. Each book is a directory under docs/
 listed in gh-pages/site.json; inside a book, every subdirectory is a section
-whose landing page is its README.md, and every other *.md file is a chapter.
+whose landing page is its index.md, and every other *.md file is a chapter.
+A README.md is still read as a landing page where there is no index.md.
 Chapters and sections are ordered by an optional numeric filename prefix
 (``01-``), then by title. The prefix is stripped from the published URL.
 
 Every page may start with a metadata comment::
 
     <!--
-    status: imported
-    source: https://help.hubzero.org/documentation/240/managers/components/kb
-    modified: 2016-03-01
+    status: reviewed
+    reviewed-against: 2.4-main @ 0ebd2294a3
+    reviewed: 2026-10-01
     -->
 
 ``status`` drives the banner readers see (imported pages carry a warning,
@@ -31,6 +32,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import unicodedata
 from collections.abc import Callable
@@ -54,9 +56,9 @@ OUTPUT_DIR = SOURCE_DIR / "public"
 ASSET_SOURCE_PREFIX = "gh-pages/assets/"
 DOCS_PREFIX = "docs/"
 HEADER_LOGO = "assets/hubzero-mark.svg"
-SKIP_DOC_DIRS = {"_import", "_tools", "plan"}
+SKIP_DOC_DIRS = {"_tools"}
 COPIED_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".pdf", ".zip", ".gz", ".csv"}
-LANDING_NAMES = ("readme.md", "index.md")
+LANDING_NAMES = ("index.md", "readme.md")
 ORDER_PREFIX_RE = re.compile(r"^(\d+)[-_.]\s*")
 META_COMMENT_RE = re.compile(r"^\s*<!--(.*?)-->", re.S)
 ADMONITION_KINDS = ("note", "tip", "warning", "important", "caution")
@@ -111,6 +113,23 @@ def render_template(path: Path, context: dict[str, str]) -> str:
 
 def relative_href(from_file: Path, to_file: Path) -> str:
     return os.path.relpath(to_file, from_file.parent).replace(os.sep, "/")
+
+
+def ignored_doc_files() -> set[Path]:
+    """Files under docs/ that git ignores, such as scratch screenshots.
+
+    They are not part of the sources, so a build in a clean checkout never
+    has them; copying them from a working copy made the committed site
+    differ from every fresh build.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", str(DOCS_DIR)],
+            cwd=ROOT, capture_output=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return {(ROOT / name).resolve() for name in result.stdout.decode("utf-8", "replace").split("\0") if name}
 
 
 def ensure_clean_dir(path: Path) -> None:
@@ -271,7 +290,7 @@ def make_link_resolver(
     """Rewrite a repository-relative link so it works in the built site.
 
     * a link to a Markdown file that is a page -> that page, relative
-    * a link to a directory whose README.md is a page -> that page
+    * a link to a directory whose index.md is a page -> that page
     * a link to any other file under docs/ (images, downloads) -> the copy of
       that file in the built site, relative
     * a link to a file under gh-pages/assets/ -> assets/, relative
@@ -311,7 +330,7 @@ def make_link_resolver(
 
         candidates = [target]
         if not target.lower().endswith(".md"):
-            candidates += [f"{target.rstrip('/')}/README.md", f"{target.rstrip('/')}/index.md"]
+            candidates += [f"{target.rstrip('/')}/index.md", f"{target.rstrip('/')}/README.md"]
         for candidate in candidates:
             found = candidate if candidate in source_to_output else prefix_insensitive(candidate)
             if found is not None:
@@ -386,6 +405,29 @@ def _apply_admonitions(tokens: list) -> None:
                     break
 
 
+FIGURE_RE = re.compile(r'<p>(<img\b[^>]*>)</p>')
+
+
+def wrap_figures(html: str) -> str:
+    """A screenshot on a line of its own becomes a figure.
+
+    Its alt text, which the pages write as a description of the screen, is
+    shown as the caption; the image links to itself, so a reader can open a
+    screenshot at full size.
+    """
+    def figure(match: re.Match) -> str:
+        img = match.group(1)
+        src = re.search(r'\bsrc="([^"]*)"', img)
+        alt = re.search(r'\balt="([^"]*)"', img)
+        if not src:
+            return match.group(0)
+        if "loading=" not in img:
+            img = img[:-1].rstrip("/").rstrip() + ' loading="lazy">'
+        caption = f"<figcaption>{alt.group(1)}</figcaption>" if alt and alt.group(1) else ""
+        return f'<figure class="figure"><a href="{src.group(1)}">{img}</a>{caption}</figure>'
+    return FIGURE_RE.sub(figure, html)
+
+
 class MarkdownRenderer:
     def __init__(self) -> None:
         self.md = MarkdownIt("commonmark", {"html": True, "typographer": True})
@@ -434,6 +476,7 @@ class MarkdownRenderer:
             del tokens[first_h1_index: first_h1_index + 3]
 
         html = self.md.renderer.render(tokens, self.md.options, {})
+        html = wrap_figures(html)
         return {"title": title, "toc": toc, "html": html, "headings": headings}
 
 
@@ -506,7 +549,7 @@ def read_page_source(path: Path) -> tuple[dict[str, str], str, str]:
 def load_section(
     directory: Path, url_parts: list[str], book: Book, parent: Page | None
 ) -> Page:
-    landing = next((directory / n for n in ("README.md", "index.md") if (directory / n).exists()), None)
+    landing = next((directory / n for n in ("index.md", "README.md") if (directory / n).exists()), None)
     output = str(Path(*url_parts) / "index.html") if url_parts else "index.html"
     if landing is not None:
         meta, body, title = read_page_source(landing)
@@ -594,18 +637,10 @@ def build_breadcrumbs(page: Page, output_path: Path, output_dir: Path, home_href
 def build_status_banner(page: Page, config: dict) -> str:
     status = page.status
     if status in ("imported", "merged"):
-        source = page.meta.get("source", "")
-        modified = page.meta.get("modified", "")
-        origin = f'<a href="{escape(source)}">help.hubzero.org</a>' if source else "help.hubzero.org"
-        when = f" It was last edited there in {escape(modified[:4])}." if modified[:4].isdigit() else ""
-        if page.meta.get("source-state") == "unpublished":
-            when += " It was never published there, so read it as a draft."
-        merged = page.meta.get("merged-from", "")
-        extra = f" It exists only in the {escape(merged)} documentation and was merged in from there." if merged else ""
         return (
             f'<aside class="banner banner--{status}" role="note">'
-            f"<strong>Not yet reviewed.</strong> This page was imported from {origin} and "
-            f"has not been checked against Hubzero {escape(config.get('version', ''))}.{when}{extra}"
+            "<strong>Not yet reviewed.</strong> This page was carried over from the earlier documentation "
+            f"and has not been checked against Hubzero {escape(config.get('version', ''))}."
             "</aside>"
         )
     if status == "draft":
@@ -711,7 +746,7 @@ def build_status_report(books: list[Book], config: dict) -> tuple[str, dict]:
     lines = ["# Documentation status", "",
              f"Review progress for the Hubzero {config.get('version', '')} documentation. "
              "A page is *reviewed* once someone has checked it against the code on "
-             f"`{config.get('blob_ref', 'main')}`; everything else still carries its import banner.", ""]
+             f"`{config.get('blob_ref', 'main')}`; anything else carries a banner saying it is not.", ""]
     data: dict = {"books": [], "totals": {}}
     totals: dict[str, int] = {}
     for book in books:
@@ -727,12 +762,12 @@ def build_status_report(books: list[Book], config: dict) -> tuple[str, dict]:
         lines.append(f"{reviewed} of {len(pages)} pages reviewed. "
                      + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())) + ".")
         lines.append("")
-        lines.append("| Page | Status | Source last edited | Reviewed against |")
-        lines.append("|---|---|---|---|")
+        lines.append("| Page | Status | Reviewed against |")
+        lines.append("|---|---|---|")
         for page in pages:
             rel = "/".join(p.title for p in page.ancestors()[1:] + [page])
             link = f"[{rel}](../{page.href})"
-            lines.append(f"| {link} | {page.status or '—'} | {page.meta.get('modified', '')[:10] or '—'} | {page.meta.get('reviewed-against', '') or '—'} |")
+            lines.append(f"| {link} | {page.status or '—'} | {page.meta.get('reviewed-against', '') or '—'} |")
         lines.append("")
         data["books"].append({"slug": book.slug, "title": book.title, "pages": len(pages), "counts": counts})
     data["totals"] = totals
@@ -760,11 +795,12 @@ def main() -> int:
     css_ver = hashlib.sha1((SOURCE_DIR / "assets" / "site.css").read_bytes()).hexdigest()[:8]
 
     # Copy every non-Markdown file under docs/ (images, downloads) to the same relative path.
+    ignored = ignored_doc_files()
     for path in DOCS_DIR.rglob("*"):
         rel = path.relative_to(DOCS_DIR)
         if path.is_dir() or rel.parts[0] in SKIP_DOC_DIRS or rel.parts[0].startswith("."):
             continue
-        if path.suffix.lower() not in COPIED_SUFFIXES:
+        if path.suffix.lower() not in COPIED_SUFFIXES or path.resolve() in ignored:
             continue
         destination = output_dir / rel
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -838,7 +874,7 @@ def main() -> int:
             "github_href": escape(github_href),
             "docs_href": escape(relative_href(output_path, output_dir / index_page.output) if index_page else home_href),
             "status_href": escape(relative_href(output_path, output_dir / "status" / "index.html")),
-            "license_href": escape(relative_href(output_path, output_dir / "license" / "index.html")),
+            "license_href": escape(f"{blob_base}/LICENSE"),
             "year": year,
             "copyright": escape(config.get("copyright", config["site_name"])),
             "books_nav": "".join(
@@ -938,12 +974,22 @@ def main() -> int:
         for old, new in read_json(redirects_path).items():
             # A target may carry a fragment, so a page that was merged into a
             # section of another can still send its old URL to the right place.
+            # Or it may be an address off the site, for a page that is no
+            # longer published here.
+            if re.match(r"^https?://", new):
+                write_text(output_dir / old.strip("/") / "index.html", render_template(
+                    SOURCE_DIR / "templates" / "redirect.html", {"target": escape(new), "canonical": escape(new)}))
+                redirect_lines.append(f"/{old.strip('/')} {new}")
+                continue
             page_part, _, fragment = new.partition("#")
             if page_part not in outputs_seen:
                 warn(f"redirect target missing: {old} -> {new}")
                 continue
             sep = "#" if fragment else ""
             stub_path = output_dir / old.strip("/") / "index.html"
+            # A page may since have taken the old address; it wins over the stub
+            if str(stub_path.relative_to(output_dir)).replace(os.sep, "/") in outputs_seen:
+                continue
             target = relative_href(stub_path, output_dir / page_part) + sep + fragment
             pretty = f"{site_url}/{page_part.replace('index.html', '')}{sep}{fragment}"
             write_text(stub_path, render_template(SOURCE_DIR / "templates" / "redirect.html", {

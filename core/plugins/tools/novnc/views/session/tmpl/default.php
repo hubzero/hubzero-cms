@@ -14,6 +14,30 @@ if (!$this->app->sess)
 }
 else
 {
+	// Which VNC JS engine to run: the bundled 2014 noVNC with HUBzero extensions
+	// ("legacy"), current noVNC with the HUBzero patches reapplied ("modern"), or
+	// stock upstream noVNC from a CDN ("vanilla"). The plugin's vnc_engine config
+	// sets the default; &vncengine=legacy|modern|vanilla overrides it per-request.
+	$engine = strtolower(Request::getWord('vncengine', ''));
+	if (!$engine)
+	{
+		$engine = strtolower($this->params->get('vnc_engine', 'modern'));
+	}
+	if (!in_array($engine, array('legacy', 'modern', 'vanilla')))
+	{
+		$engine = 'modern';
+	}
+
+	if ($engine == 'modern')
+	{
+		require __DIR__ . DIRECTORY_SEPARATOR . 'modern.php';
+	}
+	else if ($engine == 'vanilla')
+	{
+		require __DIR__ . DIRECTORY_SEPARATOR . 'vanilla.php';
+	}
+	else
+	{
 	$this->js('jquery.editable.min.js', 'system');
 
 	// Invlude NoVNC
@@ -32,6 +56,9 @@ else
 	     ->js('./novnc/rfb.js')
 	     ->js('./novnc/keysym.js')
 	     ->js('./novnc/ui-hubzero.js');
+
+	// Shared recovery overlay: registers assets and emits #novnc-reconnect-config
+	require __DIR__ . DIRECTORY_SEPARATOR . '_reconnect.php';
 
 	$base = rtrim(Request::base(true), '/');
 
@@ -99,12 +126,20 @@ else
 				appfooter = $('#app-footer'),
 				appcontent = $('#app-content'),
 				appcontainer = $('#noVNC_container'),
-				appwrap = appcontent.parent(),
-				footermenu = $('<ul></ul>');
+				appwrap = appcontent.parent();
+
+			// normalStateAchieved fires on EVERY transition to 'normal' (every
+			// reconnect included), so reuse the existing controls menu and guard
+			// each button by id -- appending a fresh menu each time duplicated
+			// the footer buttons across the frame.
+			var footermenu = appfooter.find('ul.app-controls');
+			if (!footermenu.length) {
+				footermenu = $('<ul class="app-controls"></ul>').appendTo(appfooter);
+			}
 
 			$('#noVNC-control-bar').removeClass('hidden');
 
-			if (!app.hasClass('no-refresh')) {
+			if (!app.hasClass('no-refresh') && !$('#app-btn-refresh').length) {
 				var li = $('<li></li>');
 				$('<a class="refresh" id="app-btn-refresh" alt="<?php echo Lang::txt('PLG_TOOLS_NOVNC_REFRESH'); ?>" title="<?php echo Lang::txt('PLG_TOOLS_NOVNC_REFRESH'); ?>"><span><?php echo Lang::txt('PLG_TOOLS_NOVNC_REFRESH'); ?></span></a>')
 					.on('click', function(event) {
@@ -119,7 +154,46 @@ else
 				li.appendTo(footermenu);
 			}
 
-			footermenu.appendTo(appfooter);
+			// Reconnect: drops and re-establishes the VNC connection (also the way
+			// to exercise the recovery sequence). Icon-only; hover for the label.
+			if (!app.hasClass('no-reconnect') && !$('#app-btn-reconnect').length) {
+				var liRe = $('<li></li>');
+				$('<a class="reconnect" id="app-btn-reconnect" href="#" title="<?php echo Lang::txt('PLG_TOOLS_NOVNC_RECONNECT_BTN'); ?>" aria-label="<?php echo Lang::txt('PLG_TOOLS_NOVNC_RECONNECT_BTN'); ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></a>')
+					.on('click', function(event) {
+						event.preventDefault();
+						if (window.SessionTimer) { window.SessionTimer.refresh(); }
+						if (window.NoVNCReconnect) { NoVNCReconnect.pending(); }
+						if (UI.rfb) {
+							try { UI.rfb.disconnect(); } catch (e) {}
+						}
+					})
+					.appendTo(liRe);
+				liRe.appendTo(footermenu);
+			}
+
+			// Privacy: blank the display so a passer-by can't read it. Icon-only;
+			// the eye is open when visible and crossed-out when hidden.
+			if (!app.hasClass('no-hide') && !$('#app-btn-hide').length) {
+				var eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+				var eyeOff  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+				var titleHide = '<?php echo Lang::txt('PLG_TOOLS_NOVNC_HIDE'); ?>';
+				var titleShow = '<?php echo Lang::txt('PLG_TOOLS_NOVNC_SHOW'); ?>';
+				var liHide = $('<li></li>');
+				var aHide = $('<a class="hide-display" id="app-btn-hide" href="#" role="button" aria-pressed="false"></a>')
+					.attr({ title: titleHide, 'aria-label': titleHide })
+					.html(eyeOpen);
+				aHide.on('click', function(event) {
+						event.preventDefault();
+						var content = document.getElementById('app-content');
+						if (!content) { return; }
+						var on = content.classList.toggle('privacy-on');
+						$(this).toggleClass('active', on)
+							.attr({ 'aria-pressed': on ? 'true' : 'false', title: on ? titleShow : titleHide, 'aria-label': on ? titleShow : titleHide })
+							.html(on ? eyeOff : eyeOpen);
+					})
+					.appendTo(liHide);
+				liHide.appendTo(footermenu);
+			}
 
 			if (!app.hasClass('no-resize') && !$('#app-btn-resizehandle').length) {
 				var li = $('<li></li>');
@@ -147,11 +221,8 @@ else
 
 						$('#app-size').html(w.toString() + ' x ' + h.toString());
 
-						if (w < 513) {
-							$('.ui-resizable-handle').css('bottom', '-5em');
-						} else {
-							$('.ui-resizable-handle').css('bottom', '-3em');
-						}
+						// (The grip is pinned to the content's bottom-right corner
+						// via CSS; no negative-offset repositioning needed.)
 
 						// We need to set the width of the wrapping container
 						// Otherwise some elements may overflow, pushing the
@@ -243,6 +314,58 @@ else
 				submit : 'OK',
 				cancel : 'cancel'
 			});
+
+			// Connection recovery: drive the shared overlay from the legacy UI
+			// state machine. Wrapping UI.updateState here (before window.onload
+			// runs UI.load) lets us observe connect/disconnect without touching
+			// ui-hubzero.js. Recovery only engages after a working connection.
+			if (window.NoVNCReconnect) {
+				var everConnected = false;
+				try {
+					var rcfg = JSON.parse(document.getElementById('novnc-reconnect-config').textContent);
+					NoVNCReconnect.init({
+						mount:    document.getElementById('noVNC_screen'),
+						sess:     rcfg.sess,
+						apiBase:  rcfg.apiBase,
+						links:    rcfg.links,
+						strings:  rcfg.strings,
+						reconnect: function() {
+							try {
+								UI.rfb.connect(host, port, password, connectPath);
+							} catch (e) {
+								if (window.console) { console.warn('[novnc-reconnect] legacy reconnect failed', e); }
+							}
+						}
+					});
+
+					var _origUpdateState = UI.updateState;
+					UI.updateState = function(rfb, state, oldstate, msg) {
+						_origUpdateState.call(UI, rfb, state, oldstate, msg);
+						if (state === 'normal') {
+							everConnected = true;
+							NoVNCReconnect.connected();
+						} else if (everConnected &&
+							(state === 'failed' || state === 'fatal' || state === 'disconnected')) {
+							NoVNCReconnect.disconnected(state === 'disconnected');
+						}
+					};
+
+					// A dead connection clears the framebuffer, which fires
+					// onFBResize -> resizeContainers(0,0) and collapses
+					// #app-content / #app-wrap down to the empty canvas. While the
+					// recovery/terminal overlay is up, freeze the frame so the
+					// viewport (and the overlay filling it) keep their size.
+					var _origResizeContainers = UI.resizeContainers;
+					UI.resizeContainers = function(w, h) {
+						if (NoVNCReconnect.isHolding()) {
+							return;
+						}
+						return _origResizeContainers.call(UI, w, h);
+					};
+				} catch (e) {
+					if (window.console) { console.warn('[novnc-reconnect] init failed', e); }
+				}
+			}
 		});
 		/*window.onscriptsload = function () {
 			UI.load();
@@ -251,4 +374,6 @@ else
 		//Final attachment for onload
 		window.onload = UI.load;
 	</script>
-<?php }
+<?php
+	} // end legacy engine
+} // end has-session

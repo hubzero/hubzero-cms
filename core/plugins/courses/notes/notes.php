@@ -213,6 +213,9 @@ class plgCoursesNotes extends \Hubzero\Plugin\Plugin
 	 */
 	public function _save()
 	{
+		// Check for request forgeries
+		Request::checkToken();
+
 		$note_id = Request::getInt('note', 0);
 
 		$model = \Plugins\Courses\Notes\Models\Note::oneOrNew($note_id);
@@ -262,11 +265,17 @@ class plgCoursesNotes extends \Hubzero\Plugin\Plugin
 		{
 			$model->set('timestamp', $timestamp);
 		}
-		if ($content = Request::getString('txt', ''))
+		// Moves and resizes send only position and size, so keep the text and
+		// sharing a request doesn't mention -- but an empty text does clear it
+		if (!is_null($content = Request::getString('txt', null)))
 		{
 			$model->set('content', $content);
 		}
-		$model->set('access', Request::getInt('access', 0));
+		// Sharing a note with the lecture is for course managers
+		if (!is_null($access = Request::getInt('access', null)))
+		{
+			$model->set('access', ($access && $this->view->course->access('manage')) ? 1 : 0);
+		}
 		$model->set('section_id', $this->view->offering->section()->get('id'));
 
 		if (!$model->save())
@@ -296,7 +305,7 @@ class plgCoursesNotes extends \Hubzero\Plugin\Plugin
 		// Require POST
 		if (Request::method() !== 'POST')
 		{
-			App::abort(405, Lang::txt('Method Not Allowed'));
+			App::abort(405, Lang::txt('JERROR_METHOD_NOT_ALLOWED'));
 		}
 
 		Request::checkToken();

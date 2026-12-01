@@ -1,7 +1,7 @@
 <?php
 
 /**
- * HUBzero Bootstrap Installer
+ * Hubzero Bootstrap Installer
  *
  * This minimal installer runs when vendor dependencies are missing.
  * It performs preflight checks and can run composer install.
@@ -23,6 +23,7 @@ if (!defined('PATH_ROOT')) {
 // Load shared classes (used by both bootstrap and main installer)
 require_once __DIR__ . '/StorageCheck.php';
 require_once __DIR__ . '/SecurityGuard.php';
+require_once __DIR__ . '/PhpCli.php';
 require_once dirname(dirname(dirname(__DIR__))) . '/libraries/Hubzero/System/Requirements.php';
 
 use Hubzero\System\Requirements;
@@ -93,7 +94,7 @@ class BootstrapInstaller
      */
     public function run(): void
     {
-        // Check for Windows first - HUBzero does not support Windows
+        // Check for Windows first - Hubzero does not support Windows
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             http_response_code(500);
             include __DIR__ . '/views/windows-error.php';
@@ -254,13 +255,15 @@ class BootstrapInstaller
             $this->allPassed = false;
         }
 
-        // Composer
+        // Composer, and a PHP command line to run it with
         $composerPath = $this->findComposer();
-        $composerFound = !empty($composerPath);
+        $phpCli = PhpCli::find();
+        $composerFound = !empty($composerPath) && $phpCli !== '';
+        $composerState = $phpCli === '' ? 'No PHP command line to run it' : 'Found';
         $this->checks['composer'] = [
             'name'     => 'Composer',
             'required' => 'Required',
-            'current'  => $composerFound ? 'Found' : 'Missing',
+            'current'  => empty($composerPath) ? 'Missing' : $composerState,
             'passed'   => $composerFound,
             'note'     => 'PHP dependency manager',
         ];
@@ -294,7 +297,7 @@ class BootstrapInstaller
         }
 
         // Check system composer via which
-        $composerPath = trim(shell_exec('which composer 2>/dev/null') ?? '');
+        $composerPath = trim(shell_exec('command -v composer 2>/dev/null') ?? '');
         if (!empty($composerPath)) {
             return escapeshellarg($composerPath);
         }
@@ -329,6 +332,12 @@ class BootstrapInstaller
             ob_end_flush();
         }
 
+        // This takes as long as it takes. Under FrankenPHP the time limit is
+        // counted on the clock, and stopping at it killed the process half
+        // way through. Nor should leaving the page stop it.
+        set_time_limit(0);
+        ignore_user_abort(true);
+
         $composer = $this->findComposer();
         if (empty($composer)) {
             $this->sendSSE('error', 'Composer not found');
@@ -336,10 +345,20 @@ class BootstrapInstaller
             return;
         }
 
-        // Build the command
+        $php = PhpCli::find();
+        if ($php === '') {
+            $this->sendSSE('error', 'No PHP command line found to run Composer with');
+            $this->sendSSE('done', json_encode(['success' => false]));
+            return;
+        }
+
+        // Build the command. The only script the package runs after an
+        // install configures a development tool, phpcs, which a hub does not
+        // use, so scripts are skipped.
         $command = sprintf(
-            'cd %s && %s install --no-interaction --no-ansi 2>&1',
+            'cd %s && %s %s install --no-interaction --no-ansi --no-scripts 2>&1',
             escapeshellarg($this->corePath),
+            $php,
             $composer
         );
 
@@ -350,7 +369,7 @@ class BootstrapInstaller
             2 => ['pipe', 'w'],  // stderr
         ];
 
-        $process = proc_open($command, $descriptors, $pipes);
+        $process = proc_open($command, $descriptors, $pipes, null, PhpCli::environment());
 
         if (!is_resource($process)) {
             $this->sendSSE('error', 'Failed to start composer process');
@@ -364,10 +383,10 @@ class BootstrapInstaller
         // Set stdout to non-blocking
         stream_set_blocking($pipes[1], false);
 
-        // Read output in real-time
+        // Read output in real-time, everything that has arrived each time
+        // round; one line per pass fell behind a process that writes more
         while (!feof($pipes[1])) {
-            $line = fgets($pipes[1]);
-            if ($line !== false) {
+            while (($line = fgets($pipes[1])) !== false) {
                 $this->sendSSE('output', rtrim($line));
             }
             // Small delay to prevent CPU spinning
@@ -435,7 +454,7 @@ class BootstrapInstaller
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HUBzero Bootstrap Setup</title>
+    <title>Hubzero Bootstrap Setup</title>
     <style>
 :root {
     --primary-color: #2563eb;
@@ -730,7 +749,7 @@ tr.failed { background: #fef2f2; }
 <body>
     <div class="container">
         <div class="header">
-            <h1>HUBzero Bootstrap Setup</h1>
+            <h1>Hubzero Bootstrap Setup</h1>
             <p>Preparing your environment for installation</p>
         </div>
 
@@ -798,7 +817,7 @@ tr.failed { background: #fef2f2; }
         </div>
 
         <div class="footer">
-            <p>&copy; <?php echo date('Y'); ?> HUBzero. Released under the MIT License.</p>
+            <p>&copy; <?php echo date('Y'); ?> Hubzero. Released under the MIT License.</p>
         </div>
     </div>
 

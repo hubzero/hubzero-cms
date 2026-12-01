@@ -144,6 +144,122 @@ class Sessions extends SiteController
 	}
 
 	/**
+	 * Asynchronous launch interstitial.
+	 *
+	 * Renders immediately -- it makes NO call out to the middleware -- and lets
+	 * the browser (launch.js) drive the launch: start the session over the API,
+	 * poll its state, then either load the viewer (VNC) or redirect to the proxy
+	 * (weber, e.g. Jupyter). The legacy blocking invokeTask/viewTask are left
+	 * untouched, so this path can be switched on and off freely.
+	 *
+	 * @return  void
+	 */
+	public function launchTask()
+	{
+		// Launching a tool requires a logged-in user
+		if (User::isGuest())
+		{
+			$this->loginTask();
+			return;
+		}
+
+		$app     = trim(Request::getString('app', ''));
+		$version = Request::getString('version', 'default');
+
+		if (!$app)
+		{
+			$this->badparamsTask('app');
+			return;
+		}
+
+		// Resolve the tool version to learn its display proxy type (VNC vs
+		// weber) and title. This is a plain CMS DB read -- no middleware call.
+		require_once \Component::path('com_tools') . DS . 'tables' . DS . 'version.php';
+
+		$tv = new \Components\Tools\Tables\Version($this->database);
+
+		switch ($version)
+		{
+			case '1':
+			case 'default':
+				$instance = $tv->getCurrentVersionProperty($app, 'instance');
+			break;
+			case 'test':
+			case 'dev':
+				$instance = $app . '_dev';
+			break;
+			default:
+				$instance = $app . '_r' . $version;
+			break;
+		}
+
+		$mode  = 'vnc';
+		$title = $app;
+
+		if ($instance && $tv->loadFromInstance($instance))
+		{
+			if ($tv->title)
+			{
+				$title = stripslashes($tv->title);
+			}
+
+			// #__tool_version.params carries the publish/display type:
+			//   displayProxyType = "weber=" | "VNC="   (authoritative)
+			//   publishType      = "jupyter" | "weber=" | "standard" | "simtool"
+			$params = json_decode((string) $tv->params, true);
+			if (is_array($params))
+			{
+				$dpt = strtolower(trim(isset($params['displayProxyType']) ? $params['displayProxyType'] : ''));
+				$pub = strtolower(trim(isset($params['publishType']) ? $params['publishType'] : ''));
+
+				if ($dpt !== '')
+				{
+					$mode = (strpos($dpt, 'weber') !== false) ? 'redirect' : 'vnc';
+				}
+				else if ($pub !== '')
+				{
+					$mode = (strpos($pub, 'weber') !== false || strpos($pub, 'jupyter') !== false) ? 'redirect' : 'vnc';
+				}
+			}
+		}
+
+		$this->view->setLayout('launch');
+		$this->_buildTitle();
+		$this->_buildPathway();
+
+		$this->view->title     = $this->_title;
+		$this->view->app       = $app;
+		$this->view->version   = $version;
+		$this->view->toolTitle = $title;
+		$this->view->mode      = $mode;
+		$this->view->display();
+	}
+
+	/**
+	 * Should this launch go through the asynchronous interstitial (task=launch)
+	 * rather than the classic blocking invoke? Driven by the com_tools
+	 * `async_launch` config, with a per-request &launch=async / &launch=legacy
+	 * override for testing and quick rollback.
+	 *
+	 * @return  boolean
+	 */
+	protected function useAsyncLaunch()
+	{
+		$override = strtolower(Request::getWord('launch', ''));
+
+		if ($override == 'async')
+		{
+			return true;
+		}
+		if ($override == 'legacy')
+		{
+			return false;
+		}
+
+		return (bool) $this->config->get('async_launch', 1);
+	}
+
+	/**
 	 * Show an Access Denied error
 	 *
 	 * @return  void
@@ -321,6 +437,14 @@ class Sessions extends SiteController
 		{
 			$this->loginTask();
 			return;
+		}
+
+		// Async launch: hand off to the interstitial when enabled. This is the
+		// single switch point, so it catches the launch button, direct invoke
+		// URLs and old bookmarks alike. &launch=legacy forces the classic path.
+		if ($this->useAsyncLaunch())
+		{
+			return $this->launchTask();
 		}
 
 		$params = Request::getString('params', '');
@@ -686,6 +810,7 @@ class Sessions extends SiteController
 		$ms->load($app->sess);
 		$ms->sessname = $app->caption;
 		$ms->params   = $params;
+		$ms->inheritHardTimeout($tv);
 		if (!$ms->store())
 		{
 			App::abort(500, $ms->getError());
@@ -997,6 +1122,9 @@ class Sessions extends SiteController
 			return;
 		}
 
+		// Validate the anti-CSRF token (state-changing action)
+		Request::checkToken('get');
+
 		// Needed objects
 		$mwdb = \Components\Tools\Helpers\Utils::getMWDBO();
 
@@ -1206,30 +1334,33 @@ class Sessions extends SiteController
 		}
 
 		// If weber_auth is defined, set a cookie for it.
-		if (isset($output->weber_auth))
-		{
-			$domain = rtrim(Request::base(), '/');
-			$domain = preg_replace('/^http:\/\//', '', $domain);
-			$domain = preg_replace('/^https:\/\//', '', $domain);
-			$name = 'weber-auth-' . preg_replace('/\./', '-', $domain);
-			$secure = true;
-			$httponly = true;
-			setcookie($name, $output->weber_auth, time()+86400*30, "/", $domain, $secure, $httponly);
-		}
+		Utils::setWeberAuthCookie($output);
 
-		// If this is something other than VNC, such as Jupyter,
-		// redirect to the proxy URL provided.  And we're done.
+		// If this is something other than VNC, such as Jupyter, we normally
+		// redirect to the proxy URL. PROTOTYPE: with &embed=1 we instead render
+		// the session viewer and embed that URL in an iframe (so timeout popups
+		// etc. can be overlaid). Revert by deleting this embed branch.
 		if (isset($output->redirect_url))
 		{
-			$componentPath = Component::path('com_redirect');
-			if($componentPath){
-				require_once($componentPath . DS . "helpers" . DS . "converter.php");
-				$redirect_url = \Component\Redirect\Helpers\Converter::encode($output->redirect_url);
-				App::Redirect($redirect_url);
-			} else {
-				App::Redirect($output->redirect_url);
+			if (Request::getInt('embed', 0))
+			{
+				$output->embed_url = $output->redirect_url;
+				if (empty($output->width))  { $output->width  = 1280; }
+				if (empty($output->height)) { $output->height = 760; }
+				// fall through -- session.php renders the iframe instead of VNC
 			}
-			return; // Do no more after this.
+			else
+			{
+				$componentPath = Component::path('com_redirect');
+				if($componentPath){
+					require_once($componentPath . DS . "helpers" . DS . "converter.php");
+					$redirect_url = \Component\Redirect\Helpers\Converter::encode($output->redirect_url);
+					App::Redirect($redirect_url);
+				} else {
+					App::Redirect($output->redirect_url);
+				}
+				return; // Do no more after this.
+			}
 		}
 
 		if ($app->params->get('vncEncoding', 0))
@@ -1279,6 +1410,13 @@ class Sessions extends SiteController
 		if (empty($output->wsproxy_host))
 		{
 			$output->wsproxy_host = $_SERVER['SERVER_NAME'];
+		}
+
+		// The noVNC views build ws(s)://host:port/... from this; an IPv6
+		// address must be in brackets there
+		if (filter_var($output->wsproxy_host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6))
+		{
+			$output->wsproxy_host = '[' . $output->wsproxy_host . ']';
 		}
 
 		if (empty($output->wsproxy_port))
@@ -1460,6 +1598,25 @@ class Sessions extends SiteController
 	}
 
 	/**
+	 * Was this request sent by the browser from this site?
+	 *
+	 * Uses the Fetch Metadata `Sec-Fetch-Site` header, which browsers set and a
+	 * page cannot forge. `same-origin` and `same-site` cover the hub and its
+	 * tool host (e.g. proxy.nanohub.org, same registrable domain). A request
+	 * marked `cross-site`, a direct navigation (`none`, e.g. a link in an
+	 * email), or one with no header at all (old browser, non-browser client)
+	 * is not trusted and the caller should require the form token.
+	 *
+	 * @return  bool
+	 */
+	protected function isSameSiteRequest()
+	{
+		$site = strtolower(trim(Request::getString('HTTP_SEC_FETCH_SITE', '', 'server')));
+
+		return in_array($site, array('same-origin', 'same-site'), true);
+	}
+
+	/**
 	 * Stops a session and redirects upon success
 	 *
 	 * @return  void
@@ -1471,6 +1628,18 @@ class Sessions extends SiteController
 		{
 			$this->loginTask();
 			return;
+		}
+
+		// Anti-CSRF (state-changing action). Web-based tools (Jupyter, etc.) end
+		// their own session by sending the browser to /tools/<app>/stop?sess=N
+		// from the tool host (proxy.nanohub.org) and cannot know the user's form
+		// token. The browser marks that navigation same-site via Fetch Metadata,
+		// whereas a forged request from a third-party page is cross-site, so a
+		// same-site request is accepted as-is and anything else must still
+		// present the token.
+		if (!$this->isSameSiteRequest())
+		{
+			Request::checkToken('get');
 		}
 
 		// Incoming
@@ -1791,233 +1960,28 @@ class Sessions extends SiteController
 		}
 	}
 
-	/**
-	 * Check export controls
-	 * Is the user in a country that has access to this tool?
-	 *
-	 * @param   string   $exportcontrol  Control [us, d1, pu]
-	 * @return  boolean  False if user does NOT have access
-	 */
-	private function _getToolExportControl($exportcontrol)
-	{
-		$exportcontrol = strtolower($exportcontrol == null ? '' : $exportcontrol);
-
-		$ip = Request::ip();
-
-		$country = \Hubzero\Geocode\Geocode::ipcountry($ip);
-
-		if (empty($country) && in_array($exportcontrol, array('us', 'd1', 'pu')))
-		{
-			$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_EXPORT_UNKNOWN'));
-			Log::debug("mw::_getToolExportControl($exportcontrol) FAILED location export control check");
-			return false;
-		}
-
-		if (\Hubzero\Geocode\Geocode::is_e1nation($country))
-		{
-			$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_EXPORT_E1'));
-			Log::debug("mw::_getToolExportControl($exportcontrol) FAILED E1 export control check");
-			return false;
-		}
-
-		switch ($exportcontrol)
-		{
-			case 'us':
-				if ($country != 'us' && !\Hubzero\Geocode\Geocode::is_iplocation($ip, 'pu'))
-				{
-					$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_EXPORT_USA_ONLY'));
-					Log::debug("mw::_getToolExportControl($exportcontrol) FAILED US export control check");
-					return false;
-				}
-			break;
-
-			case 'd1':
-				if (\Hubzero\Geocode\Geocode::is_d1nation($country))
-				{
-					$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_EXPORT_LICENSE'));
-					Log::debug("mw::_getToolExportControl($exportcontrol) FAILED D1 export control check");
-					return false;
-				}
-			break;
-
-			case 'pu':
-				if (!\Hubzero\Geocode\Geocode::is_iplocation($ip, $exportcontrol))
-				{
-					$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_EXPORT_PURDUE_ONLY'));
-					Log::debug("mw::_getToolExportControl($exportcontrol) FAILED PURDUE export control check");
-					return false;
-				}
-			break;
-		}
-
-		return true;
-	}
 
 	/**
-	 * Get the access level for this user and tool
+	 * Can the current user run this tool?
 	 *
-	 * @param   string   $tool   Tool name
-	 * @param   string   $login  Username
-	 * @return  boolean  True if the user has access
+	 * The rules (development and access groups, publication state, export
+	 * control) live in Utils::getToolAccess(), which the API uses too, so the
+	 * website and the API cannot disagree about who may launch a tool.
+	 *
+	 * @param   string  $tool   Tool instance name
+	 * @param   string  $login  Username; the current user when empty
+	 * @return  bool
 	 */
 	private function _getToolAccess($tool, $login='')
 	{
-		include_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'tool.php';
-		include_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'group.php';
-		include_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'version.php';
+		$access = Utils::getToolAccess($tool, $login);
 
-		// Ensure we have a tool
-		if (!$tool)
+		if (!$access->valid)
 		{
-			$this->setError(Lang::txt('COM_TOOLS_ERROR_TOOL_NOT_FOUND'));
-			Log::debug("mw::_getToolAccess($tool,$login) FAILED null tool check");
+			$this->setError($access->error->message);
 			return false;
 		}
 
-		// Ensure we have a login
-		if ($login == '')
-		{
-			$login = User::get('username');
-			if ($login == '')
-			{
-				Log::debug("mw::_getToolAccess($tool,$login) FAILED null user check");
-				return false;
-			}
-		}
-
-		$tv = new \Components\Tools\Tables\Version($this->database);
-
-		$tv->loadFromInstance($tool);
-
-		if (empty($tv->id))
-		{
-			Log::debug("mw::_getToolAccess($tool,$login) FAILED null tool version check");
-			return false;
-		}
-
-		$tg = new \Components\Tools\Tables\Group($this->database);
-		$this->database->setQuery("SELECT * FROM " . $tg->getTableName() . " WHERE toolid=" . $tv->toolid);
-		$toolgroups = $this->database->loadObjectList();
-		if (empty($toolgroups))
-		{
-			//Log::debug("mw::_getToolAccess($tool,$login) WARNING: no tool member groups");
-		}
-
-		$xgroups = \Hubzero\User\Helper::getGroups(User::get('id'), 'members');
-		if (empty($xgroups))
-		{
-			//Log::debug("mw::_getToolAccess($tool,$login) WARNING: user not in any groups");
-		}
-
-		// Check if the user is in any groups for this app
-		$ingroup = false;
-		$groups = array();
-		$indevgroup = false;
-		if ($xgroups)
-		{
-			foreach ($xgroups as $xgroup)
-			{
-				$groups[] = $xgroup->cn;
-			}
-			if ($toolgroups)
-			{
-				foreach ($toolgroups as $toolgroup)
-				{
-					if (in_array($toolgroup->cn, $groups))
-					{
-						$ingroup = true;
-						if ($toolgroup->role == 1)
-						{
-							$indevgroup = true;
-						}
-					}
-				}
-			}
-		}
-
-		$admin = false;
-		$ctconfig = Component::params('com_tools');
-		if ($ctconfig->get('admingroup') != '' && in_array($ctconfig->get('admingroup'), $groups))
-		{
-			$admin = true;
-		}
-
-		$tisPublished = ($tv->state == 1);
-		$tisDev = ($tv->state == 3);
-		$tisGroupControlled = ($tv->toolaccess == '@GROUP');
-
-		if ($tisDev)
-		{
-			if ($indevgroup)
-			{
-				//Log::debug("mw::_getToolAccess($tool,$login): DEV TOOL ACCESS GRANTED (USER IN DEVELOPMENT GROUP)");
-				return true;
-			}
-			else if ($admin)
-			{
-				//Log::debug("mw::_getToolAccess($tool,$login): DEV TOOL ACCESS GRANTED (USER IN ADMIN GROUP)");
-				return true;
-			}
-			else
-			{
-				Log::debug("mw::_getToolAccess($tool,$login): DEV TOOL ACCESS DENIED (USER NOT IN DEVELOPMENT OR ADMIN GROUPS)");
-				$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_DEV_GROUP'));
-				return false;
-			}
-		}
-		else if ($tisPublished)
-		{
-			$exportAllowed = $this->_getToolExportControl($tv->exportControl);
-			if ($tisGroupControlled)
-			{
-				if ($ingroup)
-				{
-					//Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS GRANTED (USER IN ACCESS GROUP)");
-					return true;
-				}
-				else if ($admin)
-				{
-					//Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS GRANTED (USER IN ADMIN GROUP)");
-					return true;
-				}
-				else
-				{
-					Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS DENIED (USER NOT IN ACCESS OR ADMIN GROUPS)");
-					$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_ACCESS_GROUP'));
-					return false;
-				}
-			}
-			else
-			{
-				if (!$exportAllowed)
-				{
-					Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS DENIED (EXPORT DENIED)");
-					return false;
-				}
-				else if ($admin)
-				{
-					//Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS GRANTED (USER IN ADMIN GROUP)");
-					return true;
-				}
-				else if ($indevgroup)
-				{
-					//Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS GRANTED (USER IN DEVELOPMENT GROUP)");
-					return true;
-				}
-				else
-				{
-					//Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS GRANTED");
-					return true;
-				}
-			}
-		}
-		else
-		{
-			Log::debug("mw::_getToolAccess($tool,$login): UNPUBLISHED TOOL ACCESS DENIED (TOOL NOT PUBLISHED)");
-			$this->setError(Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_VERSION_UNPUBLISHED'));
-			return false;
-		}
-
-		return false;
+		return true;
 	}
 }

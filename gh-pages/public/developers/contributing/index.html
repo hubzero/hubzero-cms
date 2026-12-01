@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -49,7 +49,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/browsersupport/index.html">Browser support</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/devenvironment/index.html">Development environment</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../tutorials/index.html">Video tutorials</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../foundation/index.html">Foundation</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../foundation/structure/index.html">Application structure</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../foundation/constants/index.html">Constants</a></li>
@@ -78,7 +77,12 @@
 <li class="tree__leaf"><a class="tree__link" href="../basics/dates/index.html">Dates</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../basics/redirect/index.html">Redirect</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../database/index.html">Database</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/orm/index.html">ORM</a></li>
+</ul></details></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../extensions/index.html">Extensions</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../extensions/extreqs/index.html">Requirements</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../extensions/parameters/index.html">Parameters</a></li>
@@ -148,7 +152,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../testing/index.html">Testing</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../api/index.html">REST API</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../aws/index.html">AWS</a></li>
 <li class="tree__leaf"><a class="tree__link is-active" href="index.html" aria-current="page">Contributing</a><ol class="toc">
 <li class="toc__item toc__item--l2"><a href="#reporting-problems">Reporting problems</a></li>
 <li class="toc__item toc__item--l2"><a href="#contributions">Contributions</a></li>
@@ -158,14 +161,19 @@
 <li class="toc__item toc__item--l3"><a href="#what-the-build-checks">What the build checks</a></li>
 <li class="toc__item toc__item--l3"><a href="#the-pull-request">The pull request</a></li>
 <li class="toc__item toc__item--l3"><a href="#what-makes-a-change-acceptable">What makes a change acceptable</a></li>
-<li class="toc__item toc__item--l3"><a href="#reporting-problems-2">Reporting problems</a></li>
 <li class="toc__item toc__item--l3"><a href="#a-development-environment">A development environment</a></li>
 <li class="toc__item toc__item--l2"><a href="#working-on-the-documentation">Working on the documentation</a></li>
 <li class="toc__item toc__item--l3"><a href="#editing-a-page">Editing a page</a></li>
 <li class="toc__item toc__item--l3"><a href="#reviewing-an-imported-page">Reviewing an imported page</a></li>
 <li class="toc__item toc__item--l3"><a href="#committing">Committing</a></li>
 </ol></li>
-<li class="tree__leaf"><a class="tree__link" href="../conventions/index.html">Conventions</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -186,7 +194,19 @@ organizations. This book explains how to work on the code in a way that
 lands cleanly: the conventions the codebase follows, how commits are
 written, how to run the tests, and how to send a change back.</p>
 <h2 id="reporting-problems">Reporting problems</h2>
-<p>Report bugs and security issues at https://help.hubzero.org/support.</p>
+<ul>
+<li><strong>Bugs and feature requests</strong>: a GitHub issue, using the
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/ISSUE_TEMPLATE/bug_report.md">bug report template</a>,
+which asks for the Hubzero version, the PHP version, the operating system,
+and steps to reproduce.</li>
+<li><strong>Security issues</strong>: report them privately, through
+<a href="https://github.com/hubzero/hubzero-cms/security/advisories/new">private vulnerability reporting</a>
+on the repository's Security tab. Do not open a public issue.
+See <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/SECURITY.md"><code>SECURITY.md</code></a>.</li>
+</ul>
+<p>Some faults come from a Composer package rather than from Hubzero. When that
+happens the maintainers will usually work around it here and point you at the
+package's own tracker.</p>
 <h2 id="contributions">Contributions</h2>
 <p>How a change gets from your working copy into Hubzero. The short version: fork
 <a href="https://github.com/hubzero/hubzero-cms">hubzero/hubzero-cms</a>, branch from the
@@ -225,7 +245,7 @@ Nothing you write under <code>app/</code> reaches the repository.</p>
 already in its header and extends the range:
 <code>Copyright © 2015-2026 Purdue University. All Rights Reserved.</code> Do not change
 the <code>@license</code> line. The documentation under <code>docs/</code> is
-<a href="../../license/index.html">MIT as well</a>.</p>
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT as well</a>.</p>
 <p>Most of core still reads
 <code>Copyright (c) 2005-2020 The Regents of the University of California.</code>, from an
 earlier stewardship of the project. Leave those lines as they are; the change of
@@ -235,38 +255,16 @@ MIT, and they agree with the header above. They did not until recently: the
 root file was the GNU General Public License version 2 and the manifest
 declared <code>GPL-2.0-or-later</code>, while every source file said MIT. The project
 settled on MIT and the two outliers were corrected.</p>
-<p>Two files outside <code>core/vendor/</code> remain third-party and stay under the GNU
-General Public License, because relicensing someone else's work is not the
-project's to do. Both are named at the foot of <code>LICENSE</code>, and their notices
-live in the files themselves:</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>Origin</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>core/components/com_wiki/helpers/sanitizer.php</code></td>
-<td>The MediaWiki XHTML sanitizer, GPL version 2 or later</td>
-</tr>
-<tr>
-<td><code>core/plugins/user/domainrestriction/helpers/IPv6Net.php</code></td>
-<td>Copyright (c) 2011 Juergen Enge, GPL version 2</td>
-</tr>
-</tbody>
-</table>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> The sanitizer carries the project's MIT header above the original
-GPL notice. The two contradict each other inside one file. Do not treat that
-file as MIT on the strength of its header.</p>
-</aside>
+<p>Nothing outside <code>core/vendor/</code> is under the GNU General Public License any
+longer. The last two files that were, the MediaWiki XHTML sanitizer the wiki
+used for its heading anchors and the <code>IPv6Net</code> class the domain restriction
+plugin matched networks with, were replaced with code of the project's own.
+Relicensing someone else's work is not the project's to do, so code under
+another license is replaced or kept in its package, not given an MIT header.</p>
 <p>Everything under <code>core/vendor/</code> is installed by Composer and carries whatever
 license its package declares.</p>
-<p>Third-party code the CMS includes or derives from is listed in
-<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/ACKNOWLEDGMENTS.md"><code>ACKNOWLEDGMENTS.md</code></a>, which also lists the
-contributors.</p>
+<p>The project's contributors are listed in
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/CONTRIBUTORS.md"><code>.github/CONTRIBUTORS.md</code></a>.</p>
 <h3 id="branches">Branches</h3>
 <p>Each release line has a <code>X.Y-main</code> branch. The repository carries them back to
 <code>1.0-main</code>; the recent ones are <code>2.2-main</code>, <code>2.3-main</code> and <code>2.4-main</code>.
@@ -291,15 +289,15 @@ this repository and has not been for several release lines. Use <code>2.4-main</
 <p>Then:</p>
 <pre><code class="language-bash">(cd core &amp;&amp; vendor/bin/parallel-lint --exclude vendor .)
 (cd core &amp;&amp; vendor/bin/phpunit -c phpunit.xml.dist)
-php docs/_tools/lint/missing-facade-imports.php
+php core/bin/lint/missing-facade-imports.php
 </code></pre>
-<p>Read <a href="../conventions/index.html#checking-your-work">PHP Coding Style</a>
+<p>Read <a href="../conventions/php-style/index.html#checking-your-work">PHP Coding Style</a>
 for what each of those catches and how to run phpcs usefully against a
 codebase that has no committed ruleset. The suite takes about half a minute;
 <a href="../testing/index.html#running-one-test">Testing</a> covers running one test while you
 work on it.</p>
 <p>If you touched anything under <code>docs/</code>, rebuild the site and commit the result:</p>
-<pre><code class="language-bash">sh docs/_tools/docs/rebuild.sh
+<pre><code class="language-bash">sh docs/_tools/rebuild.sh
 </code></pre>
 <h3 id="what-the-build-checks">What the build checks</h3>
 <p>Three workflows run on a pull request, each on the paths it cares about. A
@@ -317,7 +315,7 @@ else.</p>
 <tr>
 <td><a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/workflows/php-lint.yml"><code>php-lint.yml</code></a></td>
 <td>any <code>*.php</code> changes</td>
-<td><code>php -l</code> on every <code>*.php</code> under <code>core</code> and <code>app</code> outside <code>vendor</code>, then <code>docs/_tools/lint/missing-facade-imports.php</code>, then <code>docs/_tools/lint/undefined-language-keys.php</code> against a ceiling</td>
+<td><code>php -l</code> on every <code>*.php</code> under <code>core</code> and <code>app</code> outside <code>vendor</code>, then <code>core/bin/lint/missing-facade-imports.php</code>, then <code>core/bin/lint/undefined-language-keys.php</code> against a ceiling</td>
 </tr>
 <tr>
 <td><a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/workflows/tests.yml"><code>tests.yml</code></a></td>
@@ -326,28 +324,27 @@ else.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/workflows/pages.yml"><code>pages.yml</code></a></td>
-<td><code>docs/</code>, <code>gh-pages/</code> or <code>docs/_tools/docs/</code> changes</td>
+<td><code>docs/</code>, <code>gh-pages/</code> or <code>docs/_tools/</code> changes</td>
 <td>Runs the documentation builder's tests, regenerates <code>docs/reference</code> and fails if it differs, builds the site, checks every internal link, and fails if the committed <code>gh-pages/public</code> is stale</td>
 </tr>
 </tbody>
 </table>
 <p>A fourth, <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/workflows/dev-push.yml"><code>dev-push.yml</code></a>, deploys to a
 Purdue development host and is switched off.</p>
-<p>The facade check is worth understanding before it fails on you. The CMS
-registers <code>Route</code>, <code>User</code>, <code>Lang</code> and the rest as root-namespace aliases, so an
-unqualified <code>Route::url()</code> inside a namespaced file resolves to
-<code>Current\Namespace\Route</code> and fatals when that line runs. The file parses, so
-<code>php -l</code> says nothing, and the fault only surfaces on the path that reaches it.
-730 of these were fixed at once; the linter keeps them from coming back. Run it
-with <code>--fix</code> to insert the missing <code>use</code> statements.</p>
+<p>The facade check requires explicit imports for names such as <code>Route</code>,
+<code>User</code>, and <code>Lang</code> inside namespaced files. A fallback autoloader often
+resolves a missing import, but another class with the same short name can
+take precedence, and aliases differ between clients. <code>php -l</code> cannot catch
+that ambiguity. See <a href="../foundation/facades/index.html#importing-a-facade">Facades</a>.
+Run the linter with <code>--fix</code> to insert missing <code>use</code> statements.</p>
 <p>The language-key check is graded, not absolute. <code>Lang::txt()</code> prints the key
-when nothing defines it, and 444 keys in the tree are undefined today, so the
-workflow runs the linter with <code>--max=444</code>: the build passes at today's number
-and fails the moment your change adds one. Define the keys your change asks
-for. If you fix some existing ones, lower the ceiling in the workflow in the
-same pull request, so the count cannot creep back.</p>
+when nothing defines it. The workflow sets a <code>--max</code> ceiling to allow
+existing findings while preventing the count from growing. Use the value
+in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/workflows/php-lint.yml"><code>php-lint.yml</code></a> when checking
+locally. Define the keys your change asks for. If you fix existing ones,
+lower the ceiling in the same pull request.</p>
 <p>No workflow runs phpcs. Style is caught in review; see
-<a href="../conventions/index.html#when-the-linter-and-the-house-style-disagree">When the linter and the house style disagree</a>.</p>
+<a href="../conventions/php-style/index.html#when-the-linter-and-the-house-style-disagree">When the linter and the house style disagree</a>.</p>
 <h3 id="the-pull-request">The pull request</h3>
 <p>The <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/pull_request_template.md">pull request template</a> asks for:</p>
 <ul>
@@ -368,7 +365,7 @@ not a file you can read here. Write for the review either way: the template's
 testing question is the one reviewers most often have to send a pull request
 back for.</p>
 <p>Write the commit messages the way
-<a href="../conventions/index.html#commit-messages">Commit Messages</a> describes: an extension prefix, a
+<a href="../conventions/commit-messages/index.html">Commit Messages</a> describes: an extension prefix, a
 sentence, and a body that says why.</p>
 <h3 id="what-makes-a-change-acceptable">What makes a change acceptable</h3>
 <p>Beyond the <a href="../conventions/index.html">conventions</a>:</p>
@@ -396,33 +393,13 @@ administrator, and is the interface right for them?</li>
 <li>What does it cost to maintain?</li>
 <li>Does something similar already exist that could be extended instead?</li>
 </ol>
-<h3 id="reporting-problems-2">Reporting problems</h3>
-<ul>
-<li><strong>Bugs and feature requests</strong>: https://help.hubzero.org/support, or a GitHub
-issue using the <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/ISSUE_TEMPLATE/bug_report.md">bug report template</a>,
-which asks for the Hubzero version, the PHP version, the operating system,
-and steps to reproduce.</li>
-<li><strong>Security issues</strong>: email support@hubzero.org. Do not open a public issue.
-See <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/.github/SECURITY.md"><code>SECURITY.md</code></a>.</li>
-</ul>
-<p>Some faults come from a Composer package rather than from Hubzero. When that
-happens the maintainers will usually work around it here and point you at the
-package's own tracker.</p>
 <h3 id="a-development-environment">A development environment</h3>
-<p>You need a working hub to develop against; the CMS does not run standalone.
-<a href="../getting-started/devenvironment/index.html">Development Environment</a>
-covers getting one. Installing a hub from scratch is being rewritten for
-the new web installer; see <a href="../../managers/installing/index.html">Installing a hub</a>. The
-platform targets PHP 8.2.</p>
-<p>Once the hub runs, replace its CMS directory with your clone, restore the
-<code>app/</code> directory from the original, install the Composer dependencies, and run
-the migrations:</p>
-<pre><code class="language-bash">(cd core &amp;&amp; php bin/composer install)
-php core/bin/muse migration -f
-</code></pre>
-<p><code>muse migration</code> runs in dry-run mode by default and lists what it would do;
-<code>-f</code> is the full run. Older instructions pair <code>-f</code> with <code>-i</code>. That flag is
-deprecated: it now behaves as <code>-a</code>, which only widens what is listed.</p>
+<p>The <a href="../getting-started/devenvironment/index.html#developing-in-docker">Docker development setup</a>
+creates a working hub from a fresh checkout. Edit the mounted source and
+reload the affected page to try a change. The same guide covers manual
+installation and replacing the code in an existing development hub.</p>
+<p>If you are only editing documentation, you can build and preview it with
+Python as described below; you do not need a running CMS.</p>
 <p><a href="../muse/index.html">muse</a> is the CMS command line; it does a
 great deal more than migrations.</p>
 <aside class="admonition admonition--tip">
@@ -437,8 +414,8 @@ site rebuilt and checked before it merges.</p>
 <h3 id="editing-a-page">Editing a page</h3>
 <p>Every page has an <strong>Edit this page on GitHub</strong> link in its footer. For
 anything larger than a typo, clone the repository and work locally:</p>
-<pre><code class="language-bash">python3 -m pip install -r gh-pages/requirements.txt -r docs/_tools/docs/requirements.txt pytest
-sh docs/_tools/docs/rebuild.sh
+<pre><code class="language-bash">python3 -m pip install -r gh-pages/requirements.txt pytest
+sh docs/_tools/rebuild.sh
 python3 -m http.server -d gh-pages/public 8000
 </code></pre>
 <p>Then open http://localhost:8000/. Rebuild after each change; the build
@@ -446,8 +423,8 @@ takes a few seconds.</p>
 <p>The <a href="../../style/index.html">writing guide</a> covers file naming, the metadata header,
 links, code blocks, callouts, and house style.</p>
 <h3 id="reviewing-an-imported-page">Reviewing an imported page</h3>
-<p>Most pages were imported from help.hubzero.org and carry a banner until
-someone checks them against the code. To review one:</p>
+<p>A page carried over from the earlier documentation carries a banner until
+someone checks it against the code. To review one:</p>
 <ol>
 <li>Read the page against the current code on <code>2.4-main</code>: the controllers,
 views, and <code>config.xml</code> of the component it describes. Fix or rewrite
@@ -469,7 +446,7 @@ accident.</p>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 348f0057c2</code> on 2026-09-10.</p>
-        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../aws/index.html" rel="prev"><span>Previous</span>AWS</a><a class="pager__next" href="../conventions/index.html" rel="next"><span>Next</span>Conventions</a></nav>
+        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../api/index.html" rel="prev"><span>Previous</span>REST API</a><a class="pager__next" href="../conventions/index.html" rel="next"><span>Next</span>Conventions</a></nav>
         <footer class="article__footer">
           <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/developers/18-contributing.md">Edit this page on GitHub</a>
           <span>Hubzero 2.4 documentation</span>
@@ -479,9 +456,9 @@ accident.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

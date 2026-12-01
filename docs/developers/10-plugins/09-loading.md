@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/plugins/loading
 -->
 # Loading
 
@@ -118,7 +117,7 @@ group because `com_bookings` says so; the loader looks for rows with
 > `bookings.onReservationCreate` will also reach a `system` plugin that
 > happens to define `onReservationCreate`. Prefix your event names with
 > something specific to the extension that owns them, and check the
-> [events reference](../../reference/events/README.md) — 279 events across 41
+> [events reference](../../reference/events/index.md) — 279 events across 41
 > groups — before you settle on a name.
 
 ## Arguments and responses

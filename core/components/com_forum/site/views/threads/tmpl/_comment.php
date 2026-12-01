@@ -204,12 +204,9 @@ defined('_HZEXEC_') or die();
 							)
 						)
 					) { ?>
-				<p class="comment-options">
+				<div class="comment-options">
 					<?php if ((!$this->comment->get('parent') && $this->config->get('access-delete-thread')) || ($this->comment->get('parent') && $this->config->get('access-delete-post'))) { ?>
-						<form action="<?php echo Route::url($this->comment->link('delete')); ?>" method="post" class="inline-form">
-							<?php echo Html::input('token'); ?>
-							<button type="submit" class="icon-delete delete"><?php echo Lang::txt('JACTION_DELETE'); ?></button>
-						</form>
+						<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->comment->link('delete')); ?>" class="icon-delete delete" data-txt-confirm="<?php echo Lang::txt('COM_FORUM_CONFIRM_DELETE'); ?>" data-id="c<?php echo $this->comment->get('id'); ?>"><?php echo Lang::txt('JACTION_DELETE'); ?></button>
 					<?php } ?>
 					<?php if ((!$this->comment->get('parent') && $this->config->get('access-edit-thread')) || ($this->comment->get('parent') && $this->config->get('access-edit-post'))) { ?>
 						<a class="icon-edit edit" data-id="c<?php echo $this->comment->get('id'); ?>" href="<?php echo Route::url($this->comment->link('edit')); ?>"><!--
@@ -232,7 +229,7 @@ defined('_HZEXEC_') or die();
 							--><?php echo Lang::txt('COM_FORUM_REPORT_ABUSE'); ?><!--
 						--></a>
 					<?php } ?>
-				</p>
+				</div>
 			<?php } ?>
 
 			<?php if (!User::isGuest() && !$this->thread->get('closed') && $this->config->get('threading') == 'tree' && $this->depth < $this->config->get('threading_depth', 3)) { ?>

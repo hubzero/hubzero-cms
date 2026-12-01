@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
 screenshots: ok
-source: https://help.hubzero.org/documentation/240/managers/users/supergroups
-source-id: 3365
-modified: 2016-07-12
 -->
 # Super Groups
 
@@ -53,7 +50,7 @@ What it is not:
 > modules](#approval-of-pages-and-modules).
 
 Writing the template itself is a developer task. See
-[Super Groups](../../developers/13-supergroups/README.md) in the developer
+[Super Groups](../../developers/13-supergroups/index.md) in the developer
 book for the templating system, page templates, macros, PHP pages, databases,
 migrations and components, and
 [Super Groups with GitLab](../../developers/14-supergroups-gitlab.md)

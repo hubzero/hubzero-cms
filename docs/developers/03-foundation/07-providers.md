@@ -2,12 +2,14 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/foundation/providers
 -->
 # Service providers
 
-A service provider registers something into the application container and,
-optionally, does setup once everything is registered. Between them they
+The application container is the object that holds the framework's
+services — the database connection, the session, the router — under short
+keys such as `db` and `router`; [Structure](01-structure.md) introduces it.
+A service provider registers something into that container and, optionally,
+does setup once everything is registered. Between them they
 build the whole runtime: the database connection, the session, the router,
 the document, the template, the plugin dispatcher, the mailer.
 

@@ -35,7 +35,7 @@ $this->css()
 
 <form action="<?php echo Route::url($base); ?>" method="post" id="hubForm" class="full">
 	<fieldset>
-		<legend><?php echo Lang::txt('PLG_GROUPS_BLOG_EDIT_DETAILS'); ?></legend>
+		<legend><?php echo Lang::txt($this->entry->isNew() ? 'PLG_GROUPS_BLOG_NEW_ENTRY' : 'PLG_GROUPS_BLOG_EDIT_DETAILS'); ?></legend>
 
 		<div class="form-group">
 			<label<?php if ($this->task == 'save' && !$this->entry->get('title')) { echo ' class="fieldWithErrors"'; } ?>>
@@ -60,7 +60,7 @@ $this->css()
 		<fieldset>
 			<legend><?php echo Lang::txt('PLG_GROUPS_BLOG_UPLOADED_FILES'); ?></legend>
 			<div class="field-wrap">
-				<iframe width="100%" height="260" name="filer" id="filer" title="<?php echo Lang::txt('PLG_GROUPS_BLOG_UPLOADED_FILES'); ?>" src="<?php echo 'index.php?option=com_blog&controller=media&id=' . $this->group->get('gidNumber') . '&scope=group&tmpl=component'; ?>"></iframe>
+				<iframe width="100%" height="370" name="filer" id="filer" title="<?php echo Lang::txt('PLG_GROUPS_BLOG_UPLOADED_FILES'); ?>" src="<?php echo 'index.php?option=com_blog&controller=media&id=' . $this->group->get('gidNumber') . '&scope=group&tmpl=component'; ?>"></iframe>
 			</div>
 		</fieldset>
 

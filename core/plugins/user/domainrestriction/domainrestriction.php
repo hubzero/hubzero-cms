@@ -8,6 +8,8 @@
 // No direct access
 defined('_HZEXEC_') or die();
 
+use Hubzero\Utility\Network;
+
 /**
  * User plugin for blocking registration by domains or IPs
  */
@@ -23,21 +25,6 @@ class plgUserDomainRestriction extends Hubzero\Plugin\Plugin
 	public $_domain;
 	public $_tld;
 	public $_allowed;
-	public $_gmp;
-
-	/**
-	 * Constructor
-	 *
-	 * @param   object  $subject
-	 * @param   array   $config
-	 * @return  void
-	 */
-	public function __construct(&$subject, $config = array())
-	{
-		$this->_gmp = function_exists('gmp_pow');
-
-		parent::__construct($subject, $config);
-	}
 
 	/**
 	 * Utility method to act on a user before it has been saved.
@@ -217,30 +204,25 @@ class plgUserDomainRestriction extends Hubzero\Plugin\Plugin
 			}
 		}
 
-		if (in_array($ip, $whitelist))
+		// Single addresses compare as addresses, not strings, like the
+		// networks below: 2001:DB8::1 or ::ffff:192.0.2.1 matches its entry
+		if ($this->_inList($ip, $whitelist))
 		{
 			return true;
 		}
 
-		if (in_array($ip, $blacklist))
+		if ($this->_inList($ip, $blacklist))
 		{
 			return $ip;
 		}
 
 		if (count(array_merge($whitelistnet, $blacklistnet)))
 		{
-			$require = $this->_gmp ? 'IPv6Net' : 'SimpleCIDR';
-
-			if (!class_exists($require))
-			{
-				require_once __DIR__ . '/helpers/' . $require . '.php';
-			}
-
 			foreach ($whitelistnet as $net)
 			{
 				$ipnet = $this->_bwnet($net);
 
-				if ($ipnet->contains($ip))
+				if ($ipnet && $ipnet->contains($ip))
 				{
 					return true;
 				}
@@ -250,7 +232,7 @@ class plgUserDomainRestriction extends Hubzero\Plugin\Plugin
 			{
 				$ipnet = $this->_bwnet($net);
 
-				if ($ipnet->contains($ip))
+				if ($ipnet && $ipnet->contains($ip))
 				{
 					return $net;
 				}
@@ -260,14 +242,39 @@ class plgUserDomainRestriction extends Hubzero\Plugin\Plugin
 	}
 
 	/**
-	 * Match email
+	 * Whether an address is one of a list of single addresses
+	 *
+	 * @param   string  $ip
+	 * @param   array   $addresses
+	 * @return  bool
+	 */
+	private function _inList($ip, $addresses)
+	{
+		foreach ($addresses as $address)
+		{
+			$network = $this->_bwnet($address);
+
+			if ($network && $network->contains($ip))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * A network from the white or black list
+	 *
+	 * An entry that is not a network is null, and matches nobody, rather
+	 * than stopping every sign-in.
 	 *
 	 * @param   string  $net
-	 * @return  object
+	 * @return  Network|null
 	 */
 	private function _bwnet($net)
 	{
-		return $this->_gmp ? (new IPv6Net($net)) : SimpleCIDR::getInstance($net);
+		return Network::parse($net);
 	}
 
 	/**

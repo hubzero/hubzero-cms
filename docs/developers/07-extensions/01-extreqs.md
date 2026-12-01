@@ -3,10 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/extensions/extreqs
-source-id: 3467
-imported: 2026-09-09
-source-state: unpublished
 -->
 # Requirements
 
@@ -66,7 +62,7 @@ everywhere: an entry point, an XML manifest named after the extension, a
 directory.
 
 A component is the one with more than one face. Laid out for `com_bookings`,
-the instrument-booking component the [component chapters](../09-components/README.md)
+the instrument-booking component the [component chapters](../09-components/index.md)
 build:
 
 ```
@@ -179,7 +175,7 @@ site's. See [Languages](03-languages.md).
 
 The row in `#__extensions` is what makes an extension exist as far as the
 platform is concerned, and a
-[migration](../06-database.md#migrations) is how an extension creates it —
+[migration](../06-database/03-migrations.md) is how an extension creates it —
 the only way, because this release has no package installer to do it for you.
 The migration also creates the extension's tables and drops them again on the
 way down.
@@ -260,7 +256,7 @@ use Route;
 use Lang;
 ```
 
-`php docs/_tools/lint/missing-facade-imports.php` finds the ones you missed, and
+`php core/bin/lint/missing-facade-imports.php` finds the ones you missed, and
 runs on every push. See [Facades](../03-foundation/06-facades.md).
 
 Which facades exist depends on the client. `Toolbar` and `Submenu` are

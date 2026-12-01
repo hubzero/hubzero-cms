@@ -3,10 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/extensions/parameters
-source-id: 3468
-imported: 2026-09-09
-source-state: unpublished
 -->
 # Parameters
 
@@ -25,7 +21,7 @@ liability with a form field attached.
 This page is about declaring them. [Config](../05-basics/03-config.md) covers
 reading them at runtime — `Component::params()`, `$this->params`, and the
 `Registry` methods. Every parameter the shipped extensions declare is listed
-in the [configuration reference](../../reference/configuration/README.md).
+in the [configuration reference](../../reference/configuration/index.md).
 
 ## Where the declaration goes
 
@@ -162,10 +158,11 @@ These are the types that exist:
 | `sql` | Options from a query given in the field's `query` attribute |
 | `cachehandler`, `sessionhandler`, `databaseconnection` | The configured handlers |
 
-> **Note:** The old version of this page listed `editors`, `languages`,
-> `timezones`, `menu` and `helpsites`. None of those exist. The singular
-> forms — `editor`, `language`, `timezone` — are the real names, there is no
-> menu-picker field, and `helpsites` went with the help system it belonged to.
+> **Note:** Older manifests and instructions sometimes name `editors`,
+> `languages`, `timezones`, `menu` and `helpsites` as field types. None of
+> those exist. The singular forms — `editor`, `language`, `timezone` — are
+> the real names, there is no menu-picker field, and `helpsites` went with
+> the help system it belonged to.
 
 ## Permissions
 

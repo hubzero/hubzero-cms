@@ -3,21 +3,16 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/api
-source-id: 3532
-modified: 2015-10-01
-imported: 2026-09-09
 -->
 # REST API
 
 Every hub serves a REST API under `/api/`. It is a third face on the same
-components that serve the site and the administrator interface: 246
-endpoints across 31 components, each one a method on a controller in that
-component's `api/` directory.
+components that serve the site and the administrator interface. Each
+endpoint is a method on a controller in a component's `api/` directory.
 
-The [API reference](../reference/api/README.md) lists every endpoint, its
-method, its URI and its parameters, generated from the source. This page is
-about how the API works and how to add to it.
+The [API reference](../reference/api/index.md) lists documented endpoints
+with their HTTP methods, URIs, and parameters, generated from the source.
+This page explains how the API works and how to add to it.
 
 ## When to write one
 
@@ -111,7 +106,7 @@ on the base class, with `{component}` and `{controller}` placeholders in
 `@apiUri`, so the explorer lists them for every controller. The generated
 reference reads only files under `core/components/*/api/controllers/`, so it
 does not: an endpoint you inherited appears on a hub's `/developer/api/docs`
-and not in the [API reference](../reference/api/README.md).
+and not in the [API reference](../reference/api/index.md).
 
 `send()` hands an object to
 [`Hubzero\Api\Response`](../../core/libraries/Hubzero/Api/Response.php),
@@ -137,8 +132,8 @@ callback when one is asked for.
 Endpoint documentation is docblock tags on the task method, and they are not
 decoration — two things read them. `Hubzero\Api\Doc\Generator` builds the
 interactive explorer a hub serves at `/developer/api/docs`, and
-`docs/_tools/docs/gen_api_reference.py` builds the
-[API reference](../reference/api/README.md) in these pages.
+`docs/_tools/gen_api_reference.py` builds the
+[API reference](../reference/api/index.md) in these pages.
 
 <!--include: core/components/com_blog/api/controllers/entriesv1_0.php:29-40-->
 
@@ -234,7 +229,7 @@ return array(
 3. Check authorisation explicitly. An API controller has no menu item and no
    component parameters merged into it; nothing is checked for you.
 4. Return data with `$this->send()`. Do not echo.
-5. Regenerate the reference: `python3 docs/_tools/docs/gen_api_reference.py`. The
+5. Regenerate the reference: `python3 docs/_tools/gen_api_reference.py`. The
    documentation workflow regenerates it too and fails if your committed copy
    differs.
 

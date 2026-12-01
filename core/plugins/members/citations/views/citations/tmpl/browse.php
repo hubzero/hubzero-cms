@@ -13,6 +13,10 @@ $this->css('citations.css')
 
 $base = 'index.php?option=com_members&id=' . $this->member->get('id') . '&active=citations';
 
+// Bulk actions: the buttons post here, with the selected ids added by the script
+$bulkPublish = Route::url($base . '&action=publish&bulk=true');
+$bulkDelete  = Route::url($base . '&action=delete&bulk=true');
+
 if (isset($this->messages))
 {
 	foreach ($this->messages as $message)
@@ -65,12 +69,12 @@ if (isset($this->messages))
 							<?php if ($this->isAdmin) : ?>
 								<tr class="hidden">
 									<div class="admin">
-										<a class="btn icon-window-publish bulk" data-link="<?php echo Route::url($base. '&action=publish&bulk=true&' . Session::getFormToken() . '=1'); ?>">
+										<button type="submit" form="hz-post-action" formaction="<?php echo $bulkPublish; ?>" class="btn icon-window-publish bulk" data-link="<?php echo $bulkPublish; ?>">
 											<?php echo Lang::txt('PLG_MEMBERS_CITATIONS_PUBLISH_SELECTED'); ?>
-										</a>
-										<a class="btn icon-delete bulk" data-protected="true" data-link="<?php echo Route::url($base. '&action=delete&bulk=true&' . Session::getFormToken() . '=1'); ?>">
+										</button>
+										<button type="submit" form="hz-post-action" formaction="<?php echo $bulkDelete; ?>" class="btn icon-delete bulk" data-protected="true" data-link="<?php echo $bulkDelete; ?>">
 											<?php echo Lang::txt('PLG_MEMBERS_CITATIONS_DELETE_SELECTED'); ?>
-										</a>
+										</button>
 										</td>
 									</div>
 								</tr>
@@ -157,14 +161,8 @@ if (isset($this->messages))
 										<td class="col-edit"><a class="icon-edit edit individual" href="<?php echo Route::url($base. '&action=edit&cid=' .$cite->id); ?>"></span>
 											<span><?php echo Lang::txt('PLG_MEMBERS_CITATIONS_EDIT'); ?></span>
 										</a></td>
-										<td class="col-delete"><form action="<?php echo Route::url($base. '&action=delete&cid=' . $cite->id); ?>" method="post" class="inline-form">
-											<?php echo Html::input('token'); ?>
-											<button type="submit" class="icon-delete delete individual protected"><span><?php echo Lang::txt('PLG_MEMBERS_CITATIONS_DELETE'); ?></span></button>
-										</form></td>
-										<td class="col-publish"><form action="<?php echo Route::url($base. '&action=publish&cid=' . $cite->id); ?>" method="post" class="inline-form">
-											<?php echo Html::input('token'); ?>
-											<button type="submit" class="icon-window-publish individual publish"><span><?php echo ($cite->published == $cite::STATE_PUBLISHED) ? Lang::txt('PLG_MEMBERS_CITATIONS_UNPUBLISH') : '<strong>' . Lang::txt('PLG_MEMBERS_CITATIONS_PUBLISH') . '</strong>'; ?></span></button>
-										</form></td>
+										<td class="col-delete"><button type="submit" form="hz-post-action" formaction="<?php echo Route::url($base. '&action=delete&cid=' . $cite->id); ?>" class="icon-delete delete individual protected" data-confirm="<?php echo Lang::txt('PLG_MEMBERS_CITATIONS_CONFIRM_DELETE'); ?>"><span><?php echo Lang::txt('PLG_MEMBERS_CITATIONS_DELETE'); ?></span></button></td>
+										<td class="col-publish"><button type="submit" form="hz-post-action" formaction="<?php echo Route::url($base. '&action=publish&cid=' . $cite->id); ?>" class="icon-window-publish individual publish"><span><?php echo ($cite->published == $cite::STATE_PUBLISHED) ? Lang::txt('PLG_MEMBERS_CITATIONS_UNPUBLISH') : '<strong>' . Lang::txt('PLG_MEMBERS_CITATIONS_PUBLISH') . '</strong>'; ?></span></button></td>
 									<?php endif; ?>
 								</tr>
 								<tr>

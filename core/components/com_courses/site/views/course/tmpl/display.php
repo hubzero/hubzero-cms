@@ -68,9 +68,9 @@ $this->css('course.css')
 
 <?php if ($this->course->access('edit', 'course') && $this->course->get('state') != 1) { ?>
 	<div class="manager-options draft">
-		<a class="icon-edit btn btn-secondary btn-success" href="<?php echo Route::url($this->course->link() . '&task=publish' . '&' . Session::getFormToken() . '=1'); ?>">
+		<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->course->link() . '&task=publish'); ?>" class="icon-edit btn btn-secondary btn-success">
 			<?php echo Lang::txt('COM_COURSES_PUBLISH'); ?>
-		</a>
+		</button>
 		<span><strong><?php echo Lang::txt('COM_COURSES_FIELDS_STATE_DRAFT'); ?></strong></span>
 	</div>
 <?php } ?>
@@ -348,12 +348,9 @@ $this->css('course.css')
 						<div class="inner-section" id="<?php echo $plugin->get('name'); ?>-section">
 							<?php if ($this->course->access('edit', 'course') && $plugin->get('isPage')) { ?>
 								<div class="manager-options">
-									<form class="inline-form" method="post" action="<?php echo Route::url($this->course->link() . '&active=' . $plugin->get('name') . '&task=deletepage'); ?>">
-										<?php echo Html::input('token'); ?>
-										<button type="submit" class="icon-error btn btn-secondary btn-danger">
-											<?php echo Lang::txt('COM_COURSES_DELETE'); ?>
-										</button>
-									</form>
+									<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->course->link() . '&active=' . $plugin->get('name') . '&task=deletepage'); ?>" class="icon-error btn btn-secondary btn-danger">
+										<?php echo Lang::txt('COM_COURSES_DELETE'); ?>
+									</button>
 									<a class="icon-edit btn btn-secondary" href="<?php echo Route::url($this->course->link() . '&active=' . $plugin->get('name') . '&action=editpage'); ?>">
 										<?php echo Lang::txt('JACTION_EDIT'); ?>
 									</a>

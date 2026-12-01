@@ -32,9 +32,10 @@ $base = rtrim(Request::base(true), '/');
 
 					$resumeLink = Route::url('index.php?option=com_tools&task=session&sess=' . $session->sessnum . '&app=' . $appname);
 
-					//terminate & disconnect links
-					$terminateLink  = Route::url('index.php?option=com_tools&task=stop&sess=' . $session->sessnum . '&app=' . $appname);
-					$disconnectLink = Route::url('index.php?option=com_tools&task=unshare&sess=' . $session->sessnum . '&app=' . $appname);
+					//terminate & disconnect links (carry the anti-CSRF token: com_tools
+					// stop/unshare tasks require it)
+					$terminateLink  = Route::url('index.php?option=com_tools&task=stop&sess=' . $session->sessnum . '&app=' . $appname . '&' . Session::getFormToken() . '=1');
+					$disconnectLink = Route::url('index.php?option=com_tools&task=unshare&sess=' . $session->sessnum . '&app=' . $appname . '&' . Session::getFormToken() . '=1');
 
 					//get snapshot
 					$snapshot = $base . '/api/tools/screenshot?sessionid=' . $session->sessnum . '&notfound=1';
@@ -142,7 +143,7 @@ $base = rtrim(Request::base(true), '/');
 			{
 				// Calculate the percentage of spaced used
 				bcscale(6);
-				$total   = $diskUsage['softspace'] / 1024000000;
+				$total   = round($diskUsage['softspace'] / 1024000000, 2);
 				$val     = ($diskUsage['softspace'] > 0) ? bcdiv($diskUsage['space'], $diskUsage['softspace']) : 0;
 				$percent = round( $val * 100 );
 				$percent = ($percent > 100) ? 100: $percent;

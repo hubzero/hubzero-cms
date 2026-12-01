@@ -25,7 +25,6 @@ hubconfiguration.php
 .phpunit.result.cache
 .phpunit.cache/
 *.sqlite3
-/docs/_import/
 __pycache__/
 *.pyc
 
@@ -34,4 +33,7 @@ __pycache__/
 /docs/*.html
 /docs/*.txt
 /docs/*.conf
-/docs/plan/review-findings.md
+
+# Editor swap files
+.*.sw[a-p]
+*~

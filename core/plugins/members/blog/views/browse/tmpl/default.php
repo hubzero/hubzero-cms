@@ -169,7 +169,7 @@ $this->css()
 														Components\Blog\Models\Comment::STATE_FLAGGED
 													))
 													->count();
-												echo Lang::txt('PLG_MEMBERS_BLOG_NUM_COMMENTS', $comments); ?>
+												echo Lang::txts('PLG_MEMBERS_BLOG_NUM_COMMENTS', $comments); ?>
 											</a>
 										</dd>
 									<?php } else { ?>
@@ -189,10 +189,9 @@ $this->css()
 											<a class="edit" href="<?php echo Route::url($row->link('edit')); ?>" title="<?php echo Lang::txt('PLG_MEMBERS_BLOG_EDIT'); ?>">
 												<?php echo Lang::txt('PLG_MEMBERS_BLOG_EDIT'); ?>
 											</a>
-											<form action="<?php echo Route::url($row->link('delete')); ?>" method="post" class="inline-form">
-												<?php echo Html::input('token'); ?>
-												<button type="submit" class="icon-delete delete" title="<?php echo Lang::txt('PLG_MEMBERS_BLOG_DELETE'); ?>"><?php echo Lang::txt('PLG_MEMBERS_BLOG_DELETE'); ?></button>
-											</form>
+											<a class="delete" data-confirm="<?php echo Lang::txt('PLG_MEMBERS_BLOG_CONFIRM_DELETE'); ?>" href="<?php echo Route::url($row->link('delete')); ?>" title="<?php echo Lang::txt('PLG_MEMBERS_BLOG_DELETE'); ?>">
+												<?php echo Lang::txt('PLG_MEMBERS_BLOG_DELETE'); ?>
+											</a>
 										<?php } ?>
 									</dd>
 								</dl>

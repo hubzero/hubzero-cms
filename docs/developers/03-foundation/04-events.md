@@ -124,7 +124,7 @@ no row is invisible; a plugin whose access level the visitor does not have is
 not loaded at all, rather than loaded and skipped, so there is nothing for
 the plugin itself to guard against.
 
-That row is written by a [migration](../06-database.md#migrations), which is
+That row is written by a [migration](../06-database/03-migrations.md), which is
 why every extension ships one. See
 [Deploying extensions](../07-extensions/04-deployext.md) and
 [Extensions](05-extensions.md#nothing-scans-the-filesystem).
@@ -164,7 +164,7 @@ Two shapes are worth telling apart before you settle on one:
 ## Finding the events that already exist
 
 Do not read the tree for this. The
-[events reference](../../reference/events/README.md) is generated from every
+[events reference](../../reference/events/index.md) is generated from every
 `Event::trigger()` call in the source and lists, per group, each event, the
 places that fire it, and the plugins that answer it. It also shows which
 events are declared by a plugin but fired by nothing, and which are fired

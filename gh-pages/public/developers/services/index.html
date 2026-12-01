@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Services · Developers · Hubzero Documentation</title>
-  <meta name="description" content="The framework registers a small set of long-lived objects in the application container at boot: a cache store, a filesystem, a session, an event dispatcher.…">
+  <meta name="description" content="Services are framework objects that do shared work: caching data, accessing files, keeping a visitor&#x27;s session, and dispatching events. At startup, the…">
   <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/developers/services/">
   <link rel="icon" href="../../assets/hubzero-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -49,7 +49,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/browsersupport/index.html">Browser support</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/devenvironment/index.html">Development environment</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../tutorials/index.html">Video tutorials</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../foundation/index.html">Foundation</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../foundation/structure/index.html">Application structure</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../foundation/constants/index.html">Constants</a></li>
@@ -82,7 +81,12 @@
 <li class="tree__leaf"><a class="tree__link" href="../basics/dates/index.html">Dates</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../basics/redirect/index.html">Redirect</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../database/index.html">Database</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/orm/index.html">ORM</a></li>
+</ul></details></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../extensions/index.html">Extensions</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../extensions/extreqs/index.html">Requirements</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../extensions/parameters/index.html">Parameters</a></li>
@@ -152,9 +156,14 @@
 <li class="tree__leaf"><a class="tree__link" href="../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../testing/index.html">Testing</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../api/index.html">REST API</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../aws/index.html">AWS</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../contributing/index.html">Contributing</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../conventions/index.html">Conventions</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -170,11 +179,13 @@
         </header>
         
         <div class="prose">
-<p>The framework registers a small set of long-lived objects in the application
-container at boot: a cache store, a filesystem, a session, an event
-dispatcher. Extensions reach them through facades rather than constructing
-them, so that a hub can swap the implementation without touching extension
-code.</p>
+<p>Services are framework objects that do shared work: caching data, accessing
+files, keeping a visitor's session, and dispatching events. At startup, the
+framework registers them in an application <strong>container</strong>, a registry from
+which code requests an object by name. They are shared for the lifetime of
+that request. Extensions usually reach them through
+<a href="../foundation/facades/index.html">facades</a>, so a hub can swap an implementation
+without changing extension code.</p>
 <p>That indirection is the point, and it is also the thing that surprises
 people. A service can be configured into a do-nothing version, and the
 do-nothing version accepts every call and answers plausibly rather than
@@ -254,10 +265,10 @@ Filesystem::exists($path);
 container under the same key and the facade will pick it up.</p>
 <aside class="admonition admonition--note">
 <p><strong>Note:</strong> The facades are aliased in the <strong>root</strong> namespace. Almost every
-file you write is namespaced, and there an unqualified <code>Filesystem</code> means
-<code>Your\Namespace\Filesystem</code>, which does not exist — a fatal error the
-moment the line runs. Import each facade you use (<code>use Filesystem;</code>) or
-write it fully qualified (<code>\Filesystem::exists(...)</code>). See
+file you write is namespaced. There an unqualified <code>Filesystem</code> means
+<code>Your\Namespace\Filesystem</code>. A fallback may resolve it, but a real class
+with that name can take precedence. Import each facade you use
+(<code>use Filesystem;</code>) or write it fully qualified (<code>\Filesystem::exists(...)</code>). See
 <a href="../foundation/facades/index.html">facades</a>.</p>
 </aside>
 <p>Not every client registers every service. <code>Cache</code>, <code>Session</code>, <code>Module</code>,
@@ -284,7 +295,7 @@ listener, and what <code>Event::trigger()</code> gives back.</li>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 348f0057c2</code> on 2026-09-10.</p>
         <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../foundation/providers/index.html" rel="prev"><span>Previous</span>Service providers</a><a class="pager__next" href="cache/index.html" rel="next"><span>Next</span>Cache</a></nav>
         <footer class="article__footer">
-          <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/developers/04-services/README.md">Edit this page on GitHub</a>
+          <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/developers/04-services/index.md">Edit this page on GitHub</a>
           <span>Hubzero 2.4 documentation</span>
         </footer>
       </article>
@@ -292,9 +303,9 @@ listener, and what <code>Event::trigger()</code> gives back.</li>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

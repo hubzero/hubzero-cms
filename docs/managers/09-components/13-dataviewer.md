@@ -53,7 +53,7 @@ plugin, not on this component:
 3. Set **Status** to **Enabled** and select **Save & Close**.
 
 See [Projects](26-projects.md#enabling-a-project-feature) for the rest
-of that plugin, and [Databases](../../users/16-projects.md#databases) in
+of that plugin, and [Databases](../../users/16-projects/02-databases.md) in
 the users book for what a project team does with the result.
 
 > **Note:** If a project's databases list loads but opening a database's
@@ -144,8 +144,7 @@ Databases tab, not by editing files.
 > all can open it, whatever the **Permissions** tab says. The component
 > declares the usual seven actions and exposes a permissions fieldset, and
 > nothing reads either. On a stock hub there is nothing on the screen to
-> misuse; on a hub that has the `com_databases` component, there is. It is
-> Recorded with the project.
+> misuse; on a hub that has the `com_databases` component, there is. It is a known defect.
 
 ## Options
 

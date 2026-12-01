@@ -47,6 +47,23 @@ if ($tmpl != 'component' && $this->sub) { ?>
 					</form>
 				</div>
 			</li>
+			<?php
+			// Group managers get a link to the group wiki settings
+			if ($this->page->get('scope') == 'group')
+			{
+				$grp = \Hubzero\User\Group::getInstance($this->page->get('scope_id'));
+				if ($grp && !User::isGuest() && $grp->isManager(User::get('id')))
+				{
+					?>
+					<li class="page-settings">
+						<a class="icon-settings settings btn" href="<?php echo Route::url($this->page->link('base') . '&action=settings'); ?>">
+							<?php echo Lang::txt('COM_WIKI_SETTINGS'); ?>
+						</a>
+					</li>
+					<?php
+				}
+			}
+			?>
 		</ul>
 	</div><!-- / #content-header-extra -->
 <?php } ?>
@@ -90,10 +107,9 @@ if ($tmpl != 'component' && $this->sub) { ?>
 				if (($this->page->isLocked() && $this->page->access('manage', 'page'))
 					|| ((!$this->page->isLocked() && $this->page->access('delete', 'page')) || $this->page->access('manage'))) { ?>
 				<li class="page-delete<?php if ($this->controller == 'pages' && $this->task == 'delete') { echo ' active'; } ?>">
-					<form action="<?php echo Route::url($this->page->link('delete')); ?>" method="post" class="inline-form">
-						<?php echo Html::input('token'); ?>
-						<button type="submit"><span class="icon-remove-sign"><?php echo Lang::txt('COM_WIKI_DELETE_PAGE'); ?></span></button>
-					</form>
+					<a href="<?php echo Route::url($this->page->link('delete')); ?>">
+						<span class="icon-remove-sign"><?php echo Lang::txt('COM_WIKI_DELETE_PAGE'); ?></span>
+					</a>
 				</li>
 			<?php } ?>
 		<?php } ?>

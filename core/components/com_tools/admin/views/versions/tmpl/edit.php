@@ -52,7 +52,7 @@ $this->js();
 
 						<div class="input-wrap">
 							<label for="field-command"><?php echo Lang::txt('COM_TOOLS_FIELD_COMMAND'); ?>:</label><br />
-							<input type="text" name="fields[vnc_command]" id="field-command" value="<?php echo $this->escape(stripslashes($this->row->vnc_command));?>" size="50" />
+							<input type="text" name="fields[vnc_command]" id="field-command" value="<?php echo $this->escape(stripslashes($this->row->vnc_command ?? ''));?>" size="50" />
 						</div>
 
 						<div class="input-wrap">
@@ -60,19 +60,31 @@ $this->js();
 							<input type="text" name="fields[vnc_timeout]" id="field-timeout" value="<?php echo $this->escape(stripslashes($this->row->vnc_timeout ?: ''));?>" size="50" />
 						</div>
 
+						<?php list($hardTimeout, $hardTimeoutUnit) = \Components\Tools\Helpers\Duration::fromSeconds($this->row->hardTimeout); ?>
+						<div class="input-wrap" data-hint="<?php echo Lang::txt('COM_TOOLS_FIELD_HARD_TIMEOUT_HINT'); ?>">
+							<label for="field-hardtimeout"><?php echo Lang::txt('COM_TOOLS_FIELD_HARD_TIMEOUT'); ?>:</label><br />
+							<input type="number" name="fields[hardTimeout]" id="field-hardtimeout" min="0" step="any" value="<?php echo $this->escape($hardTimeout); ?>" aria-describedby="field-hardtimeout-hint" />
+							<select name="fields[hardTimeoutUnit]" id="field-hardtimeout-unit" aria-label="<?php echo Lang::txt('COM_TOOLS_FIELD_HARD_TIMEOUT_UNIT'); ?>">
+								<?php foreach (array_keys(\Components\Tools\Helpers\Duration::UNITS) as $unit) : ?>
+									<option value="<?php echo $unit; ?>"<?php if ($unit == $hardTimeoutUnit) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_TOOLS_UNIT_' . strtoupper($unit)); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<span class="hint" id="field-hardtimeout-hint"><?php echo Lang::txt('COM_TOOLS_FIELD_HARD_TIMEOUT_HINT'); ?></span>
+						</div>
+
 						<div class="input-wrap">
 							<label for="field-hostreq"><?php echo Lang::txt('COM_TOOLS_FIELD_HOSTREQ'); ?>:</label><br />
-							<input type="text" name="fields[hostreq]" id="field-hostreq" value="<?php echo $this->escape(stripslashes(implode(', ', $this->row->hostreq)));?>" size="50" />
+							<input type="text" name="fields[hostreq]" id="field-hostreq" value="<?php echo $this->escape(stripslashes(implode(', ', (array) $this->row->hostreq)));?>" size="50" />
 						</div>
 
 						<div class="input-wrap">
 							<label for="field-mw"><?php echo Lang::txt('COM_TOOLS_FIELD_MIDDLEWARE'); ?>:</label><br />
-							<input type="text" name="fields[mw]" id="field-mw" value="<?php echo $this->escape(stripslashes($this->row->mw));?>" size="50" />
+							<input type="text" name="fields[mw]" id="field-mw" value="<?php echo $this->escape(stripslashes($this->row->mw ?? ''));?>" size="50" />
 						</div>
 
 						<div class="input-wrap">
 							<label for="field-params"><?php echo Lang::txt('COM_TOOLS_FIELD_PARAMS'); ?>:</label><br />
-							<textarea name="fields[params]" id="field-params" cols="50" rows="10"><?php echo $this->escape(stripslashes($this->row->params));?></textarea>
+							<textarea name="fields[params]" id="field-params" cols="50" rows="10"><?php echo $this->escape(stripslashes($this->row->params ?? ''));?></textarea>
 						</div>
 					</fieldset>
 
@@ -122,11 +134,11 @@ $this->js();
 						<tbody>
 							<tr>
 								<th><?php echo Lang::txt('COM_TOOLS_FIELD_TITLE'); ?>:</th>
-								<td><?php echo $this->escape(stripslashes($this->parent->title));?></td>
+								<td><?php echo $this->escape(stripslashes($this->parent->title ?? ''));?></td>
 							</tr>
 							<tr>
 								<th><?php echo Lang::txt('COM_TOOLS_FIELD_TOOLNAME'); ?>:</th>
-								<td><?php echo $this->escape(stripslashes($this->parent->toolname));?></td>
+								<td><?php echo $this->escape(stripslashes($this->parent->toolname ?? ''));?></td>
 							</tr>
 							<tr>
 								<th><?php echo Lang::txt('COM_TOOLS_FIELD_VERSION'); ?>:</th>

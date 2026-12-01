@@ -41,8 +41,9 @@ class Sessionsv1_0 extends ApiController
 		//instantiate database object
 		$database = \App::get('db');
 
-		//get list of tools
-		$tools = \Components\Tools\Models\Tool::getAllTools();
+		// Administrators get the full inventory; everyone else the published,
+		// non-private tools and their published revisions
+		$tools = \Components\Tools\Models\Tool::getAllTools(User::authorise('core.admin'));
 
 		//get the supported tag
 		$rconfig = Component::params('com_resources');
@@ -619,14 +620,17 @@ class Sessionsv1_0 extends ApiController
 		}
 
 		//get request vars
+		// NOTE: the API Loader reserves the `version` query param for selecting
+		// the API controller version, so the tool version is read from
+		// `appversion` first (falling back to `version` for legacy callers).
 		$tool_name    = Request::getString('app', '');
-		$tool_version = Request::getString('version', 'default');
+		$tool_version = Request::getString('appversion', Request::getString('version', 'default'));
 
 		//build application object
 		$app = new stdClass;
 		$app->name    = trim(str_replace(':', '-', $tool_name));
 		$app->version = $tool_version;
-		$app->ip      = $_SERVER["REMOTE_ADDR"];
+		$app->ip      = Request::ip();
 
 		//check to make sure we have an app to invoke
 		if (!$app->name)
@@ -707,7 +711,9 @@ class Sessionsv1_0 extends ApiController
 		$mwdb = \Components\Tools\Helpers\Utils::getMWDBO();
 
 		// Find out how many sessions the user is running.
-		$ms = new \Components\Tools\Models\Middleware\Session($mwdb, $result->get('username'));
+		// (Use the middleware session table directly -- it provides getCount();
+		// the Middleware\Session model does not.)
+		$ms = new \Components\Tools\Tables\Session($mwdb);
 		$jobs = $ms->getCount($result->get('username'));
 
 		// Find out how many sessions the user is ALLOWED to run.
@@ -748,10 +754,16 @@ class Sessionsv1_0 extends ApiController
 			$output
 		);
 
-		//make sure we got a valid session back from the middleware
-		if (!isset($output->session))
+		// A failed start can still carry a session number; maxwell's
+		// user_message says why (the site launcher shows the same)
+		if (!$status || !isset($output->session))
 		{
-			throw new Exception(Lang::txt('There was a issue while trying to start the tool session. Please try again later.'), 500);
+			throw new Exception(
+				!empty($output->user_message)
+					? $output->user_message
+					: Lang::txt('There was a issue while trying to start the tool session. Please try again later.'),
+				500
+			);
 		}
 
 		//set session output
@@ -773,6 +785,10 @@ class Sessionsv1_0 extends ApiController
 		// Save the changed caption
 		$ms->load($app->sess);
 		$ms->set('sessname', $app->caption);
+		if (!$ms->get('hardTimeout') && !empty($tv->hardTimeout))
+		{
+			$ms->set('hardTimeout', (int) $tv->hardTimeout);
+		}
 		if (!$ms->store())
 		{
 			throw new Exception(Lang::txt('There was a issue while trying to start the tool session. Please try again later.'), 500);
@@ -843,7 +859,7 @@ class Sessionsv1_0 extends ApiController
 		$app          = new stdClass;
 		$app->name    = trim(str_replace(':', '-', $tool_name));
 		$app->version = $tool_version;
-		$app->ip      = $_SERVER["REMOTE_ADDR"];
+		$app->ip      = Request::ip();
 
 		// Check to make sure we have an app to invoke
 		if (!$app->name)
@@ -1181,7 +1197,7 @@ class Sessionsv1_0 extends ApiController
 			User::get('username') . DS . 'data' . DS . 'results'
 		);
 
-		$dir = $results ? \Hubzero\Filesystem\SafePath::directory($results, $session) : false;
+		$dir = $results ? \Hubzero\Filesystem\SafePath::directory($results, (string) $session) : false;
 
 		if (!$dir)
 		{
@@ -1246,17 +1262,16 @@ class Sessionsv1_0 extends ApiController
 		$app->sess = $sessionid;
 		$app->ip   = $ip;
 
-		//load the session
-		// the middleware Session *model* has no loadSession() (a 500 on every
-		// call); the table does, scoped to the caller's own view permissions
+		//load the session. Ownership is checked against the session table
+		//directly -- viewperm (which loadSession()/checkSession() join on) does
+		//not exist until the first view() call, and the Middleware\Session model
+		//has no loadSession() anyway.
 		$ms = new \Components\Tools\Tables\Session($mwdb);
-		$row = $ms->loadSession($app->sess);
-
-		//if we didnt find a session
-		if (!is_object($row) || !$row->appname)
+		if (!$ms->load($app->sess, $result->get('username')) || !$ms->appname)
 		{
 			throw new Exception(Lang::txt('Session Doesn\'t Exist.'), 404);
 		}
+		$row = $ms;
 
 		//get the version
 		if (strstr($row->appname, '_'))
@@ -1297,6 +1312,11 @@ class Sessionsv1_0 extends ApiController
 			);
 		}
 
+		// The launch interstitial redirects the browser to redirect_url using
+		// this response, so set the weber-auth cookie here as the site viewer
+		// does -- without it the weber proxy (Jupyter, etc.) refuses the browser.
+		\Components\Tools\Helpers\Utils::setWeberAuthCookie($output);
+
 		// Trigger any events that need to be called after session start
 		Event::trigger('mw.onAfterSessionStart', array($toolname, $tv->revision));
 
@@ -1306,10 +1326,280 @@ class Sessionsv1_0 extends ApiController
 		//add tool title to result
 		$output->tool = $tv->title;
 		$output->session_title = $app->caption;
-		$output->owner = ($row->viewuser == $row->username) ? 1 : 0;
-		$output->readonly = ($row->readonly == 'Yes') ? 1 : 0;
+		// The session was loaded filtered by the caller's username, so the
+		// caller owns it. (viewperm-based shared viewing is a separate path.)
+		$output->owner = 1;
+		$output->readonly = 0;
 
 		$this->send($output);
+	}
+
+	/**
+	 * Report the launch/connection state of a tool session using ONLY the
+	 * middleware database -- it never calls out to the middleware (maxwell).
+	 *
+	 * This is the poll target for the async launch interstitial: the browser
+	 * waits cheaply on this until a follow-up "read" (view) call will succeed,
+	 * then either loads the viewer (vnc) or redirects to the proxy (redirect).
+	 *
+	 * @apiMethod GET
+	 * @apiUri    /tools/{session}/state
+	 * @apiParameter {
+	 * 		"name":          "session",
+	 * 		"description":   "A valid hub tool session number",
+	 * 		"type":          "integer",
+	 * 		"required":      true,
+	 * 		"default":       0
+	 * }
+	 * @apiParameter {
+	 * 		"name":          "mode",
+	 * 		"description":   "Connection style to evaluate readiness for: 'vnc' or 'redirect'",
+	 * 		"type":          "string",
+	 * 		"required":      false,
+	 * 		"default":       "vnc"
+	 * }
+	 * @return    void
+	 */
+	public function stateTask()
+	{
+		$this->requiresAuthentication();
+
+		// Resolve the caller
+		$profile = User::getInstance(App::get('authn')['user_id']);
+		if (!$profile->get('id'))
+		{
+			throw new Exception(Lang::txt('Unable to find user.'), 404);
+		}
+		$username = $profile->get('username');
+
+		// The router places the numeric path segment in 'sessionid'
+		$sess = Request::getInt('sessionid', Request::getInt('session', 0));
+		if (!$sess)
+		{
+			throw new Exception(Lang::txt('A valid session number is required.'), 400);
+		}
+
+		$mode = strtolower(Request::getWord('mode', 'vnc'));
+		if (!in_array($mode, array('vnc', 'redirect')))
+		{
+			$mode = 'vnc';
+		}
+
+		// Middleware database -- everything below is read-only
+		$mwdb = \Components\Tools\Helpers\Utils::getMWDBO();
+		if (!$mwdb)
+		{
+			throw new Exception(Lang::txt('Middleware is not available.'), 503);
+		}
+
+		require_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'session.php';
+
+		// Ownership is taken from the session row itself, NOT from viewperm --
+		// viewperm does not exist until the first view() call, which is exactly
+		// what the interstitial is waiting to make.
+		$row   = new \Components\Tools\Tables\Session($mwdb);
+		$alive = $row->load($sess, $username);
+
+		$steps = array(
+			'session' => 'wait',
+			'token'   => 'wait',
+			'display' => ($mode == 'vnc' ? 'wait' : 'na')
+		);
+
+		// A live session row exists only while the session is alive; once it
+		// ends the row is removed and a sessionlog row remains. That difference
+		// separates "not started yet" from "already exited". (A session that is
+		// not ours simply looks like it has not started -- we never leak it.)
+		if (!$alive || !$row->sessnum)
+		{
+			$mwdb->setQuery(
+				"SELECT COUNT(*) FROM `sessionlog` WHERE sessnum=" . $mwdb->quote($sess) .
+				" AND username=" . $mwdb->quote($username)
+			);
+			$exited = ((int) $mwdb->loadResult() > 0);
+
+			$this->send(array(
+				'session' => $sess,
+				'state'   => ($exited ? 'exited' : 'starting'),
+				'ready'   => false,
+				'exited'  => $exited,
+				'steps'   => $steps
+			));
+			return;
+		}
+
+		// The session is registered
+		$steps['session'] = 'pass';
+
+		$hasToken       = (trim((string) $row->sesstoken) !== '');
+		$steps['token'] = ($hasToken ? 'pass' : 'wait');
+
+		$dispnum  = (int) $row->dispnum;
+		$exechost = (string) $row->exechost;
+		$state    = ($hasToken ? 'registered' : 'starting');
+
+		$displayReady = false;
+		$hostStatus   = null;
+
+		if ($mode == 'vnc')
+		{
+			// The VNC server for this display must be up and bound to us. This
+			// is the authoritative "the display is ready to connect" signal.
+			$mwdb->setQuery(
+				"SELECT status FROM `display` WHERE hostname=" . $mwdb->quote($exechost) .
+				" AND dispnum=" . (int) $dispnum .
+				" AND sessnum=" . $mwdb->quote($sess) . " LIMIT 1"
+			);
+			$dstatus = $mwdb->loadResult();
+
+			if ($dstatus === 'broken')
+			{
+				$steps['display'] = 'broken';
+				$state = 'display_broken';
+			}
+			else if (in_array($dstatus, array('used', 'ready')))
+			{
+				$steps['display'] = 'pass';
+				$displayReady = true;
+			}
+
+			// Report the exec host's status for context only. The websockify
+			// proxy is the hub's shared front proxy (SERVER_NAME:8080 by
+			// default) and is NOT reliably recorded per exec host -- most exec
+			// rows carry NULL proxy columns even for working sessions -- so it
+			// must not gate readiness.
+			$mwdb->setQuery(
+				"SELECT status FROM `host` WHERE hostname=" . $mwdb->quote($exechost) . " LIMIT 1"
+			);
+			$hostStatus = $mwdb->loadResult();
+		}
+
+		// Overall readiness
+		if ($state == 'display_broken')
+		{
+			$ready = false;
+		}
+		else if ($mode == 'redirect')
+		{
+			// A redirect tool (e.g. Jupyter) is reachable once the middleware
+			// has registered it -- the proxy handles any remaining app spawn.
+			$ready = $hasToken;
+			$state = ($hasToken ? 'ready' : 'starting');
+		}
+		else
+		{
+			// VNC: registered + the display server being up is the reliable gate.
+			$ready = ($hasToken && $displayReady);
+
+			if ($ready)
+			{
+				$state = 'ready';
+			}
+			else if ($hasToken && !$displayReady)
+			{
+				$state = 'display_pending';
+			}
+		}
+
+		$this->send(array(
+			'session'     => $sess,
+			'state'       => $state,
+			'ready'       => $ready,
+			'exited'      => false,
+			'dispnum'     => $dispnum,
+			'host_status' => $hostStatus,
+			'steps'       => $steps
+		));
+	}
+
+	/**
+	 * Report the timeout window for a tool session (DB-only; no middleware call).
+	 *
+	 * Two limits can end a session:
+	 *   - `timeout` (seconds) is the IDLE/disuse timeout, measured from `accesstime`;
+	 *   - `hardTimeout` (seconds, null for none) is a HARD limit on how long the
+	 *     session may run, measured from its `start`. Sessions take it from their
+	 *     tool version when they start.
+	 * `hard` says whether a hard limit applies; when it does, the expiry reported
+	 * is the hard deadline, and `basis` names the timestamp it counts from.
+	 *
+	 * @apiMethod GET
+	 * @apiUri    /tools/{session}/timeout
+	 * @apiParameter {
+	 * 		"name":          "session",
+	 * 		"description":   "A valid hub tool session number",
+	 * 		"type":          "integer",
+	 * 		"required":      true,
+	 * 		"default":       0
+	 * }
+	 * @return    void
+	 */
+	public function timeoutTask()
+	{
+		$this->requiresAuthentication();
+
+		$profile = User::getInstance(App::get('authn')['user_id']);
+		if (!$profile->get('id'))
+		{
+			throw new Exception(Lang::txt('Unable to find user.'), 404);
+		}
+		$username = $profile->get('username');
+
+		$sess = Request::getInt('sessionid', Request::getInt('session', 0));
+		if (!$sess)
+		{
+			throw new Exception(Lang::txt('A valid session number is required.'), 400);
+		}
+
+		$mwdb = \Components\Tools\Helpers\Utils::getMWDBO();
+		if (!$mwdb)
+		{
+			throw new Exception(Lang::txt('Middleware is not available.'), 503);
+		}
+
+		require_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'session.php';
+
+		// Ownership comes from the session row itself (see stateTask)
+		$row = new \Components\Tools\Tables\Session($mwdb);
+		if (!$row->load($sess, $username) || !$row->sessnum)
+		{
+			throw new Exception(Lang::txt('Session Doesn\'t Exist.'), 404);
+		}
+
+		$timeout = (int) $row->timeout;
+
+		// Null until the session table has the column
+		$hardTimeout = (property_exists($row, 'hardTimeout') && (int) $row->hardTimeout > 0) ? (int) $row->hardTimeout : null;
+
+		$hard  = ($hardTimeout !== null);
+		$basis = $hard ? 'start' : 'accesstime';
+		$limit = $hard ? $hardTimeout : $timeout;
+
+		// The session's timestamps are in the middleware database's own clock, so
+		// measure the elapsed time there rather than guess its time zone here
+		$expiry = null;
+		if ($limit)
+		{
+			$mwdb->setQuery("SELECT TIMESTAMPDIFF(SECOND, " . $mwdb->quoteName($basis) . ", NOW()) FROM `session` WHERE sessnum=" . $mwdb->quote($sess));
+			$elapsed = $mwdb->loadResult();
+			if ($elapsed !== null)
+			{
+				$expiry = time() + ($limit - (int) $elapsed);
+			}
+		}
+
+		$this->send(array(
+			'session'           => $sess,
+			'timeout'           => $timeout,
+			'hardTimeout'       => $hardTimeout,
+			'hard'              => $hard,
+			'basis'             => $basis,
+			'start'             => $row->start,
+			'accesstime'        => $row->accesstime,
+			'expires_at'        => ($expiry !== null ? gmdate('Y-m-d H:i:s', $expiry) : null),
+			'expires_epoch'     => $expiry,
+			'seconds_remaining' => ($expiry !== null ? max(0, $expiry - time()) : null)
+		));
 	}
 
 	/**

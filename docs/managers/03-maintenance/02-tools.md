@@ -2,10 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: stale
-source: https://help.hubzero.org/documentation/240/managers/maintenance/tools
-source-id: 3341
-imported: 2026-09-09
+screenshots: ok
 -->
 # Tools
 
@@ -35,7 +32,7 @@ one named side, and the pipeline listing marks which.
 
 ## The pipeline
 
-![The tool pipeline](../media/tools-contribtool-managers-guide-06.png)
+![A tool's status page, with the pipeline's states across the top and the current one marked](../media/tools-status-created.png)
 
 A tool has nine states. The number is the `state` column on `#__tool`:
 
@@ -54,9 +51,8 @@ A tool has nine states. The number is the `state` column on `#__tool`:
 Each state carries tasks for one side or the other. This page calls the
 developer's tasks *user tasks* and the administrator's *admin tasks*.
 
-> **Note:** The old version of this page listed eight states and left out
-> **Abandoned**. Abandoned is not on the administrator's status drop-down —
-> a tool reaches it only when a developer cancels the contribution, which is
+> **Note:** **Abandoned** is not on the administrator's status drop-down.
+> A tool reaches it only when a developer cancels the contribution, which is
 > refused once the tool has been published.
 
 ## Preparation
@@ -83,7 +79,7 @@ To add someone to the group:
 
 ## Registering a tool
 
-![Registering a tool](../media/tools-contribtool-managers-guide-06.png)
+![The Register Tool form: the alias, title, version and one-line summary, with the note that the alias cannot be changed later](../media/tools-register.png)
 
 Registration is a user task. The developer starts the contribution flow on the
 hub and chooses the tool contribution type, which lands on the registration
@@ -145,7 +141,7 @@ For the full option list see the
 
 ## Registered to Created
 
-![The tool pipeline listing](../media/tools-contribtool-managers-guide-10.png)
+![The tool pipeline listing: every tool with its alias, its state and when that changed, and links to its resource, history and project](../media/tools-pipeline-listing.png)
 
 This is an admin task. Go to `/tools/pipeline`. The page lists every tool
 contribution on the hub, with **Filter by** (All tools, My submissions,
@@ -180,7 +176,7 @@ Then set **Flip Status** to **Created** and press **Apply change**.
 
 ## Created to Uploaded
 
-![The tool status page in the Created state](../media/tools-contribtool-managers-guide-14.png)
+![The tool status page in the Created state: the tool's information, the developer tools, the administrator controls, and what the developer should do next](../media/tools-status-created.png)
 
 Uploading the source is a user task. In the **Created** state the **What's
 next?** panel links to the project's Getting Started wiki page and, under
@@ -190,9 +186,9 @@ working, and ready to be installed"*.
 The rest of this section is the platform's tool-packaging convention, quoted
 from the original guide. It describes what the developer does inside a
 workspace on the execution host, and none of it is verifiable from the CMS
-repository.
-
-![Requirements for installing a tool](../media/tools-contribtool-managers-guide-17.png)
+repository. Steps 2 to 6 below were run in a nanoHUB workspace in November
+2026, building the Rappture curve example into a scratch directory, and the
+two corrections that needed are made where they apply.
 
 There are four requirements for installing a tool in the hub environment:
 
@@ -201,27 +197,19 @@ There are four requirements for installing a tool in the hub environment:
 3. Makefile
 4. Invoke script
 
-![Source code](../media/tools-contribtool-managers-guide-18a.png)
-
 Source code includes all files related to running the application, with
 `tool.xml` and possibly a wrapper script as the exceptions. No binaries built
 from the source should be stored in the repository. Binary data files such as
 images are fine; committed build products are not, because they cause
 compatibility problems later even when they claim to be platform independent.
 
-![Graphical user interface](../media/tools-contribtool-managers-guide-18b.png)
-
 All tools need a graphical user interface. Qt, GTK, wxWidgets, and Tcl/Tk all
 work. If the tool has none, [Rappture](http://rappture.org) will build one
 that guides users through running the tool and viewing results, and it has
 hooks into the hub infrastructure.
 
-![Makefile](../media/tools-contribtool-managers-guide-18c.png)
-
 All tools need a Makefile, which holds the instructions for compiling and
 installing binaries. Tools with nothing to compile still need one.
-
-![Invoke script](../media/tools-contribtool-managers-guide-18d.png)
 
 All tools need an invoke script, which says how to launch the tool in the hub
 environment. It is usually a one-line call to the hub's own invoke script.
@@ -247,8 +235,6 @@ All of them can be done from within a workspace.
 
 ### 1. Check out the repository
 
-![Checking out the repository](../media/tools-contribtool-managers-guide-31.png)
-
 ```
 svn checkout https://yourhub.org/tools/toolname/svn/trunk toolname
 ```
@@ -258,8 +244,6 @@ alias. Run inside a workspace, this puts a local copy of the repository in a
 directory named for the tool.
 
 ### 2. Add source code
-
-![Adding source code](../media/tools-contribtool-managers-guide-32.png)
 
 ```
 cd toolname
@@ -271,13 +255,9 @@ Every file has to be added, one by one or by directory.
 
 ### 3. Add a Makefile
 
-![Editing the Makefile](../media/tools-contribtool-managers-guide-33a.png)
-
 ```
 gedit src/Makefile
 ```
-
-![A minimal Makefile](../media/tools-contribtool-managers-guide-33b.png)
 
 ```make
 all: curve.tcl
@@ -302,16 +282,16 @@ Save the file and `svn add src/Makefile`.
 
 ### 4. Add `tool.xml`
 
-![Adding tool.xml](../media/tools-contribtool-managers-guide-34a.png)
-
 ```
 cp /apps/rappture/examples/zoo/curve/tool.xml rappture/tool.xml
 svn add rappture/tool.xml
 ```
 
-### 5. Check the invoke script
+The example's `tool.xml` runs `tclsh @tool/curve.tcl @driver`, and `@tool`
+is the `rappture` directory. With the Makefile above installing the script
+into `bin`, change the command to `tclsh @tool/../bin/curve.tcl @driver`.
 
-![The invoke script](../media/tools-contribtool-managers-guide-35a.png)
+### 5. Check the invoke script
 
 The `middleware` directory must contain a file named `invoke`. If it is
 missing, create it and add it to the repository the same way as the Makefile.
@@ -321,13 +301,17 @@ presses **Launch tool**. The default is:
 ```sh
 #!/bin/sh
 
-/apps/rappture/invoke_app "$@" -t toolname
+/usr/bin/invoke_app "$@" -C rappture -t toolname
 ```
 
-`/apps/rappture/invoke_app` is the hub's own invoke script. On older hubs it
-only launches Rappture applications; on newer ones it is a link to
-`/apps/invoke/current/invoke_app`, which launches Rappture applications and
-most non-Rappture ones. Its common flags:
+`/usr/bin/invoke_app` is the platform's own invoke script; `-C rappture`
+starts the Rappture interface from `rappture/tool.xml`. Older tools call
+`/apps/rappture/invoke_app` or `/apps/invoke/invoke_app` instead. On
+nanoHUB's 64-bit execution environment, checked in November 2026, those
+paths no longer launch anything: they print a message asking for the
+`/usr/bin/invoke_app -C rappture` form and exit.
+
+The common flags of `invoke_app`:
 
 ```
 -r  Rappture version (current, dev)
@@ -348,7 +332,7 @@ chmod 755 middleware/invoke
 
 ### 6. Test in a workspace
 
-![Testing in a workspace](../media/tools-contribtool-managers-guide-36.png)
+![The walkthrough's example tool running in a workspace after these commands: the Rappture curve interface, with one simulated result plotted](../media/tools-workspace-test.png)
 
 ```
 cd src
@@ -366,8 +350,6 @@ it should be fixed before the status moves to **Uploaded**.
 
 ### 7. Clean up
 
-![Cleaning the working copy](../media/tools-contribtool-managers-guide-37.png)
-
 ```
 cd src
 make distclean
@@ -379,8 +361,6 @@ up in the repository.
 
 ### 8. Commit
 
-![Committing](../media/tools-contribtool-managers-guide-38.png)
-
 ```
 svn commit --message "initial upload of code"
 ```
@@ -390,7 +370,7 @@ current directory and below. Enter the hub credentials if prompted.
 
 ### Flip the status
 
-![The tool pipeline listing](../media/tools-contribtool-managers-guide-39.png)
+![The tool pipeline listing, with the tool's new state and when it changed](../media/tools-pipeline-listing.png)
 
 Back on the tool's status page at `/tools/pipeline`, use the **Timeline** link
 under **Developer Tools** to confirm the commit arrived — the project area may
@@ -400,7 +380,7 @@ committed, working, and ready to be installed"*. The status becomes
 
 ## Uploaded to Installed
 
-![The tool status page in the Uploaded state](../media/tools-contribtool-managers-guide-41.png)
+![The tool status page in the Uploaded state: the source is in, and What's next? says the hub's team needs to install it](../media/tools-status-uploaded.png)
 
 This is an admin task. On the tool's status page, press **Install** in
 **Administrator Controls**. The CMS builds a command line and runs it as the
@@ -415,11 +395,7 @@ Both scripts are part of the tool platform, so what they do on disk could not
 be verified here. The CMS shows their output: green for success, red with the
 errors for failure.
 
-![The install output](../media/tools-contribtool-managers-guide-42.png)
-
 The next step is on the execution host. Open a workspace and, in an xterm:
-
-![Building the tool](../media/tools-contribtool-managers-guide-43.png)
 
 ```
 sudo su - apps
@@ -431,17 +407,17 @@ make install
 If `sudo su - apps` fails, the account is not in the `apps` group — see
 **Preparation**.
 
-![The status page after installation](../media/tools-contribtool-managers-guide-46.png)
+![The status page after installation: the state is Installed and What's next? offers the Launch tool button](../media/tools-status-installed.png)
 
 Back on the status page, set **Flip Status** to **Installed** and press
 **Apply change**. The **What's next?** panel then offers a **Launch tool**
 button. Use it and confirm the tool runs.
 
-![Launching the tool](../media/tools-contribtool-managers-guide-45.png)
+![The tool running in a session after Launch tool](../../users/media/tools-session.png)
 
 ## Installed to Updated
 
-![The tool status page in the Installed state](../media/tools-contribtool-managers-guide-47.png)
+![The tool status page in the Installed state, with the developer's links to approve the tool or to report new code](../media/tools-status-installed.png)
 
 Testing the tool is the developer's job. When they find something to fix, they
 commit the change and use the **What's next?** link *"I've committed new code.
@@ -451,37 +427,36 @@ administrator to install again.
 
 ## Installed to Approved
 
-![The tool status page in the Installed state](../media/tools-contribtool-managers-guide-47.png)
+![The tool status page in the Installed state, with the developer's links to approve the tool or to report new code](../media/tools-status-installed.png)
 
 Approval is a user task. Before a tool can be approved it needs a tool
 information page — the resource page listing authors, credits, publications,
 and screenshots. The **What's next?** panel links to it, as **Create this
 page** or **Edit this page** depending on whether one exists.
 
-![Creating the tool information page](../media/tools-contribtool-managers-guide-50.png)
-
 The wizard collects and formats the information and ends on a preview the
 developer confirms.
 
-![Previewing the tool page](../media/tools-contribtool-managers-guide-52.png)
+![The tool page wizard's Finalize step: the Description, Contributors, Attachments and Tags steps across the top, and a preview of the tool page as it will be published](../media/tools-approve-preview.png)
 
 The developer also picks a license, replacing the template text with their
 own. Closed source requires a reason.
 
-![Choosing a license](../media/tools-contribtool-managers-guide-53.png)
+![The License page: the Source Code Access choice, the case for open source, and the reason a closed-source tool must give](../media/tools-approve-license.png)
 
 Finally, **Approve this tool**. The status changes to **Approved**.
 
-![The tool status page in the Approved state](../media/tools-contribtool-managers-guide-54.png)
+![The last step of Approve New Tool Release: the tool's information for this release, and the Approve this tool button](../media/tools-approve-finalize.png)
 
 > **Note:** Moving to **Approved** goes through a version check first. If the
 > version number on the tool is not a valid new version, the pipeline sends
 > the developer to the versions form to confirm or set one before the flip
 > takes effect.
 
+![The Confirm version step, with the version label for this release and the tool's existing versions](../media/tools-approve-version.png)
+
 ## Approved to Published
 
-![The tool status page in the Approved state](../media/tools-contribtool-managers-guide-55.png)
 
 This is an admin task. Press **Publish** in **Administrator Controls**. The
 publish process exposes the tool information page on the hub and its output
@@ -489,14 +464,14 @@ comes back the same way as **Install** — green for success, red for failure.
 Then set **Flip Status** to **Published** and press **Apply change**, which
 also sets the tool's published flag.
 
-![The published tool](../media/tools-contribtool-managers-guide-56.png)
+![A published tool's page: its title, authors and summary, the Launch Tool button with its version, DOI and licence, and its usage figures](../media/tools-published-page.png)
 
 From the tool information page the tool can now be launched with **Launch
 tool**.
 
 ## Published to Updated
 
-![The tool status page in the Published state](../media/tools-contribtool-managers-guide-57.png)
+![The tool status page in the Published state: every state across the top passed, the link to the published tool, and the option to install changed code for approval](../media/tools-status-published.png)
 
 When the developer is ready to test a new release, they commit the changes and
 use the **What's next?** link to move the status from **Published** to
@@ -506,7 +481,7 @@ the install–approve–publish cycle runs again.
 
 ## Published to Retired
 
-![The tool status page in the Published state](../media/tools-contribtool-managers-guide-57.png)
+![The tool status page in the Published state: every state across the top passed, the link to the published tool, and the option to install changed code for approval](../media/tools-status-published.png)
 
 Published tools usually stay published. Retiring one leaves the tool
 information page in place as a record but stops anyone running it.

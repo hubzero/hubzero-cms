@@ -2,7 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
-screenshots: none
+screenshots: ok
 -->
 # Control Panel
 
@@ -12,6 +12,8 @@ draws a stack of collapsible panels, one for each administrator module
 published in the **cpanel** position, and nothing else. What your dashboard
 shows is therefore a question about modules, not about this component.
 
+![A Control Panel with the panels a working hub adds: support tickets opened and closed, resources by state, who is online, and members by confirmation and domain](../media/maintenance-dashboard.png)
+
 That matters more than it sounds. A fresh install publishes exactly two
 modules in the `cpanel` position — *Popular Articles* and *Recently Added
 Articles*, both listing articles — so the first screen a new manager sees is
@@ -19,7 +21,7 @@ two lists about a content type most hubs barely use. It is not broken and it
 is not hiding anything. It is simply the position's shipped contents, and you
 are free to replace them.
 
-[Daily maintenance](../03-maintenance/README.md) describes the panels
+[Daily maintenance](../03-maintenance/index.md) describes the panels
 themselves — what each one counts and where its numbers link to. This chapter
 covers the component and how you change what appears.
 
@@ -37,7 +39,7 @@ The component has one screen and five files. Its layout,
 [`views/cpanel/tmpl/default.php`](../../../core/components/com_cpanel/admin/views/cpanel/tmpl/default.php),
 asks the module loader for everything published in the `cpanel` position,
 renders each one, and wraps it in a slider panel — the loop is quoted in
-[Daily maintenance](../03-maintenance/README.md). The open or closed state of
+[Daily maintenance](../03-maintenance/index.md). The open or closed state of
 each panel is remembered in a cookie, per administrator.
 
 The Control Panel is also the fallback screen for the whole administrator
@@ -109,5 +111,4 @@ setting.
 > `index.php?option=com_cpanel&task=module&module=<name>` renders that one
 > administrator module on its own, ignoring whether it is published, what
 > position it is assigned to, and what access level it carries. Nothing in the
-> interface links to it. It is recorded with the project,
-> which is not published to this site.
+> interface links to it. It is a known defect.

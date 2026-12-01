@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -65,7 +68,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link is-active" href="index.html" aria-current="page">Access Groups</a><ol class="toc">
 <li class="toc__item toc__item--l2"><a href="#does-your-hub-need-this-screen-at-all">Does your hub need this screen at all</a></li>
@@ -145,7 +148,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -283,6 +290,7 @@ expect. Put the batch in an extra group afterwards instead.</p>
 <h2 id="the-list">The list</h2>
 <p>Each row shows the group's <strong>ID</strong>, its <strong>Group Title</strong> indented by depth in
 the tree, and <strong>Users in group</strong>. Search by title with the filter bar.</p>
+<figure class="figure"><a href="../../media/accessgroups-list.png"><img src="../../media/accessgroups-list.png" alt="The Access Groups list: the shipped groups nested under Public, each with a Debug Permissions Report button and the number of accounts in it" loading="lazy"></a><figcaption>The Access Groups list: the shipped groups nested under Public, each with a Debug Permissions Report button and the number of accounts in it</figcaption></figure>
 <p>The toolbar carries <strong>New</strong>, <strong>Edit</strong>, <strong>Delete</strong> and <strong>Options</strong>.</p>
 <aside class="admonition admonition--note">
 <p><strong>Note:</strong> Open a group by selecting its title, not by ticking it and
@@ -394,9 +402,9 @@ built on it, and check its viewing levels first.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

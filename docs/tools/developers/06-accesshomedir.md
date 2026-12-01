@@ -3,11 +3,6 @@ status: reviewed
 reviewed-against: 2.4-main @ e097e0236d
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/platform_2_4/tooldevs/accesshomedir
-source-id: 3544
-modified: 2014-02-28
-imported: 2026-09-09
-merged-from: 2.2
 -->
 # Accessing your home directory
 
@@ -25,7 +20,7 @@ itself offers for managing what is in it.
 
 In a tool session your home directory is `$HOME`, which takes the form
 `/home/<hubname>/<username>`. Session and results directories are created
-underneath it; see [Tool paths](07-toolpaths/README.md).
+underneath it; see [Tool paths](07-toolpaths/index.md).
 
 The web server reaches the same files through a separate mount. Both
 [`com_tools`](../../../core/components/com_tools/site/controllers/storage.php)
@@ -43,7 +38,7 @@ will not.
 | [filexfer](#filexfer) | Moving a file in or out while a tool session is running. |
 
 If you develop with Jupyter, its own upload and download controls reach the same
-home directory. See [Jupyter Notebooks](10-jupyter-notebooks/README.md).
+home directory. See [Jupyter Notebooks](10-jupyter-notebooks/index.md).
 
 ## Managing what is there
 
@@ -59,6 +54,7 @@ option is on.
 
 > **Note:** Your home directory is separate from group and project file areas.
 > Uploading a file here does not put it in a group or a project.
+
 ## sFTP
 
 sFTP transfers files over SSH. It encrypts commands and data, so passwords and
@@ -225,6 +221,7 @@ folders between it and your computer.
 
 > **Tip:** If dragging does not work, right-click the file or folder and choose
 > **Copy**, then right-click the destination and choose **Paste**.
+
 ## filexfer
 
 `filexfer` moves a file between your computer and a running tool session,

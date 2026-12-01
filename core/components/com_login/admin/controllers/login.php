@@ -99,6 +99,7 @@ class Login extends AdminController
 
 		$credentials = $model->getState('credentials');
 		$return      = $model->getState('return');
+		$options     = array();
 
 		// If a specific authenticator is specified try to call the login method for that plugin
 		if ($authenticator = Request::getString('authenticator', false, 'method'))
@@ -118,27 +119,30 @@ class Login extends AdminController
 
 				if (class_exists($className))
 				{
-					if (method_exists($className, 'login'))
+					// Same check as displayTask(): a plugin not enabled for the administrator
+					// gets no say here (the Guard refuses its logins anyway)
+					$params = json_decode($plugin->params);
+
+					if (method_exists($className, 'login') && !empty($params->admin_login))
 					{
 						$myplugin = new $className($this, (array)$plugin);
 
 						$myplugin->login($credentials, $options);
 
-						if (isset($options['return']))
+						if (!empty($options['return']))
 						{
 							$return = $options['return'];
 						}
 					}
-
-					$options['authenticator'] = $authenticator;
 
 					break;
 				}
 			}
 		}
 
-		$options = array(
-			'action'        => 'core.login.admin',
+		// Keep what the plugin's login() put in $options (e.g. the shibboleth
+		// attributes that its onUserAuthenticate() needs); these keys take precedence
+		$options = array_merge($options, array(
 			'authenticator' => $authenticator,
 			// The minimum group
 			'group'         => 'Public Backend',
@@ -146,7 +150,7 @@ class Login extends AdminController
 			'autoregister'  => false,
 			// Set the access control action to check.
 			'action'        => 'core.login.admin'
-		);
+		));
 
 		// Set the application login entry point
 		if (!array_key_exists('entry_url', $options))

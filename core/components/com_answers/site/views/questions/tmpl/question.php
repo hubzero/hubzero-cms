@@ -73,7 +73,7 @@ if ($this->question->isDeleted() or !$this->question->get('id'))
 				</p><!-- / .question-member-photo -->
 				<div class="entry-content">
 					<?php if (!$this->question->isReported()) { ?>
-						<p class="entry-voting voting">
+						<div class="entry-voting voting">
 							<?php
 							$this->view('_vote')
 							     ->set('option', $this->option)
@@ -81,7 +81,7 @@ if ($this->question->isDeleted() or !$this->question->get('id'))
 							     ->set('vote', $this->question->ballot())
 							     ->display();
 							?>
-						</p><!-- / .question-voting -->
+						</div><!-- / .question-voting -->
 					<?php } ?>
 
 					<p class="entry-title">
@@ -136,7 +136,7 @@ if ($this->question->isDeleted() or !$this->question->get('id'))
 					<?php } ?>
 				</div><!-- / .question-content -->
 
-				<p class="entry-status">
+				<div class="entry-status">
 					<?php if (!$this->question->isReported()) { ?>
 							<span>
 								<a class="icon-abuse abuse" href="<?php echo Route::url($this->question->link('report')); ?>" title="<?php echo Lang::txt('COM_ANSWERS_TITLE_REPORT_ABUSE'); ?>">
@@ -145,14 +145,13 @@ if ($this->question->isDeleted() or !$this->question->get('id'))
 							</span>
 						<?php if (($this->question->get('created_by') == User::get('id') && User::authorise('core.delete', $this->option)) || User::authorise('core.manage', $this->option)) { //$this->question->isOpen() ?>
 							<span>
-								<form action="<?php echo Route::url($this->question->link('delete')); ?>" method="post" class="inline-form">
-									<?php echo Html::input('token'); ?>
-									<button type="submit" class="icon-delete delete" title="<?php echo Lang::txt('COM_ANSWERS_DELETE_QUESTION'); ?>"><?php echo Lang::txt('COM_ANSWERS_DELETE'); ?></button>
-								</form>
+								<a class="icon-delete delete" href="<?php echo Route::url($this->question->link('delete')); ?>" title="<?php echo Lang::txt('COM_ANSWERS_DELETE_QUESTION'); ?>">
+									<?php echo Lang::txt('COM_ANSWERS_DELETE'); ?>
+								</a>
 							</span>
 						<?php } ?>
 					<?php } ?>
-				</p><!-- / .question-status -->
+				</div><!-- / .question-status -->
 			</div><!-- / .question -->
 
 			<?php if ($this->question->isOpen() && $this->question->config('banking') && $this->question->get('reward')) { ?>
@@ -439,7 +438,7 @@ if ($this->question->isDeleted() or !$this->question->get('id'))
 						->rows();
 					?>
 					<h3>
-						<span class="comment-count"><?php echo $responses->count(); ?></span> <?php echo Lang::txt('COM_ANSWERS_RESPONSES'); ?>
+						<span class="comment-count"><?php echo $responses->count(); ?></span> <?php echo Lang::txts('COM_ANSWERS_RESPONSES', $responses->count()); ?>
 					</h3>
 					<?php if ($responses->count()) { ?>
 						<?php

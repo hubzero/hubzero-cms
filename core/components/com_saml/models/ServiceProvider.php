@@ -304,13 +304,57 @@ class ServiceProvider extends Relational
 
 		foreach ($allowed as $cn)
 		{
-			if ($this->userIsInGroup($cn, $user->get('id')))
+			if ($this->isInGroup($cn, $user->get('id')))
 			{
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Membership already looked up, by user ID and group cn
+	 *
+	 * @var  array
+	 */
+	protected $membership = array();
+
+	/**
+	 * userIsInGroup(), asked once per group and user
+	 *
+	 * The access check and the 'allowed' release policy ask about the same
+	 * groups during one sign-on, and each map entry naming a group source
+	 * asks again.
+	 *
+	 * @param   string   $cn
+	 * @param   integer  $userId
+	 * @return  boolean
+	 */
+	protected function isInGroup($cn, $userId)
+	{
+		if (!isset($this->membership[$userId][$cn]))
+		{
+			$this->membership[$userId][$cn] = (bool) $this->userIsInGroup($cn, $userId);
+		}
+
+		return $this->membership[$userId][$cn];
+	}
+
+	/**
+	 * The group's own cn, for an allowed_groups entry
+	 *
+	 * Group lookup also resolves a gidNumber or a cn in another case, so an
+	 * entry may not be spelled the way the group is.
+	 *
+	 * @param   string  $cn
+	 * @return  string|null  Null when no such group exists
+	 */
+	protected function groupCn($cn)
+	{
+		$group = \Hubzero\User\Group::getInstance($cn);
+
+		return $group ? $group->get('cn') : null;
 	}
 
 	/**
@@ -333,6 +377,93 @@ class ServiceProvider extends Relational
 		}
 
 		return $group->isMember($userId) || $group->isManager($userId);
+	}
+
+	/**
+	 * Group cn's releasable to this SP for a user
+	 *
+	 * Two policies, named by the attribute-map source that asks for them:
+	 *
+	 * - 'allowed' intersects the user's membership with allowed_groups, so
+	 *   the SP is told only which of its own gates the user came through.
+	 * - 'all' releases every confirmed HUB group membership.
+	 *
+	 * @param   object  $user    \Hubzero\User\User
+	 * @param   string  $policy  'allowed' or 'all'
+	 * @return  array
+	 */
+	public function releasedGroups($user, $policy = 'allowed')
+	{
+		if (!$user || !$user->get('id'))
+		{
+			return array();
+		}
+
+		if ($policy == 'all')
+		{
+			return $this->confirmedGroups($user->get('id'));
+		}
+
+		$allowed = $this->allowedGroups();
+
+		// An unrestricted SP has no gate to report passing. Falling back to
+		// the full list here would quietly turn 'allowed' into 'all' the
+		// moment an admin cleared the restriction.
+		if (!$allowed)
+		{
+			return array();
+		}
+
+		$released = array();
+
+		foreach ($allowed as $cn)
+		{
+			if ($this->isInGroup($cn, $user->get('id')))
+			{
+				// Released by the group's own cn, as the 'all' policy is
+				$released[$this->groupCn($cn) ?: $cn] = true;
+			}
+		}
+
+		return array_keys($released);
+	}
+
+	/**
+	 * cn's of the live, visible HUB groups the user is a confirmed member or
+	 * manager of
+	 *
+	 * Left out: applicants and invitees (membership requested or offered but
+	 * not held); groups awaiting approval or unpublished (not groups the hub
+	 * considers live); hidden groups (whose membership the hub keeps from its
+	 * own members, so it is not an SP's to learn); and project and course
+	 * groups, which are not this SP's business even though either may still
+	 * gate access through allowed_groups.
+	 *
+	 * @param   integer  $userId
+	 * @return  array
+	 */
+	protected function confirmedGroups($userId)
+	{
+		$db = \App::get('db');
+		$userId = (int) $userId;
+
+		$db->setQuery(
+			"SELECT DISTINCT g.cn
+			FROM `#__xgroups` AS g
+			INNER JOIN (
+				SELECT gidNumber FROM `#__xgroups_members` WHERE uidNumber=" . $userId . "
+				UNION
+				SELECT gidNumber FROM `#__xgroups_managers` WHERE uidNumber=" . $userId . "
+			) AS m ON m.gidNumber=g.gidNumber
+			WHERE g.type IN (1, 3)
+			AND g.published=1
+			AND g.approved=1
+			AND g.discoverability=0
+			AND g.cn!=''
+			ORDER BY g.cn"
+		);
+
+		return array_values(array_filter((array) $db->loadColumn()));
 	}
 
 	/**

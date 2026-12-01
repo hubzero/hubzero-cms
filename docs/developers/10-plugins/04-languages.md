@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/plugins/languages
 -->
 # Languages
 
@@ -166,7 +165,7 @@ no argument passed comes out with the `%s` still in it, for the same reason.
 > usually resolves anyway, through a fallback in the alias autoloader, and
 > then fails in a few specific situations. Import it. See
 > [Facades](../03-foundation/06-facades.md#importing-a-facade), and run
-> `php docs/_tools/lint/undefined-language-keys.php app/plugins/bookings/notify` to
+> `php core/bin/lint/undefined-language-keys.php app/plugins/bookings/notify` to
 > find keys with no string behind them.
 
 ## Registering the file

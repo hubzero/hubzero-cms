@@ -2,11 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/extensions/plugins
-source-id: 3408
-modified: 2009-10-01
-imported: 2026-09-09
+screenshots: ok
 -->
 # Plug-in Manager
 
@@ -103,13 +99,15 @@ Thirty-seven folders ship with the platform, holding 332 plugins.
 | `xmessage` | 3 | Delivery channels for internal messages |
 
 For the parameters each plugin exposes, see
-[the generated plugin reference](../../reference/configuration/plugins/README.md).
+[the generated plugin reference](../../reference/configuration/plugins/index.md).
 
 > **Note:** A plugin also has to be enabled as an *extension* before its row
 > matters. The Extension Manager and the Plug-in Manager both write the same
 > `enabled` flag on the same `#__extensions` row, so either screen will do.
 
 ## The list
+
+![The Plug-in Manager listing plugins by type, each with its status, ordering, element, access level and ID](../media/plugins-list.png)
 
 | Column | Meaning |
 |---|---|

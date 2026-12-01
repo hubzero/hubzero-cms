@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Registration · Hub users · Hubzero Documentation</title>
-  <meta name="description" content="Registering creates a member account: a username, a password, an email address the hub can reach you at, and whatever else your hub asks for. Once the account…">
+  <meta name="description" content="Registering creates a member account: a username, a password, an email address the hub can reach you at, and whatever else your hub asks for. Once any required…">
   <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/users/registration/">
   <link rel="icon" href="../../assets/hubzero-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -42,7 +42,10 @@
         <nav aria-label="Hub users contents">
 <ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../collections/index.html">Collections</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../courses/index.html">Courses</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../courses/index.html">Courses</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../courses/students/index.html">Student features</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../courses/course-managers/index.html">Course manager features</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../faq/index.html">Frequently asked questions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../introduction/index.html">Introduction</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../blog/index.html">Blog</a></li>
@@ -60,7 +63,10 @@
 <li class="tree__leaf"><a class="tree__link" href="../knowledgebase/index.html">Knowledge base</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../dashboard/index.html">Member dashboard</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../profile/index.html">Member profile</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../projects/index.html">Projects</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../projects/index.html">Projects</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../projects/files/index.html">Project files</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../projects/databases/index.html">Databases</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../newsletters/index.html">Newsletters</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../publications/index.html">Publications</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../questions/index.html">Questions and answers</a></li>
@@ -97,8 +103,8 @@
         <div class="prose">
 <p>Registering creates a member account: a username, a password, an email
 address the hub can reach you at, and whatever else your hub asks for. Once
-the account is confirmed you can contribute content, join groups, and run
-tools.</p>
+any required confirmation and administrator approval are complete, you can
+use the features the hub makes available to members.</p>
 <p>Read this page if the form asked you something you did not expect, or if you
 registered and the account still will not work. If the form is short and
 obvious on your hub, fill it in and go to
@@ -115,13 +121,7 @@ required, optional, read-only, or hidden. Administrators set that up on the
 <strong>Users &gt; Members &gt; Registration</strong> screen, described in the
 <a href="../../managers/users/registration/index.html">Registration chapter</a> of the Hub managers
 book.</p>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> The images on this page were captured from an older release. The
-first one shows a member dashboard rather than the registration form and is
-misleading; ignore it until the screenshots are recaptured.</p>
-</aside>
 <h2 id="creating-an-account">Creating an account</h2>
-<p><img src="../media/registration-210registration.png" alt="A member area, captured for an older release" /></p>
 <ol>
 <li>
 <p>Go to the hub's front page and select <strong>Register</strong>, or go straight to
@@ -147,6 +147,7 @@ is available. You do not have to submit the form to find out.</p>
 <aside class="admonition admonition--note">
 <p><strong>Note:</strong> Usernames cannot be changed afterwards.</p>
 </aside>
+<figure class="figure"><a href="../media/registration-login.png"><img src="../media/registration-login.png" alt="The Login Information fieldset, reporting that the username typed is already taken, with the password rules listed under the password boxes" loading="lazy"></a><figcaption>The Login Information fieldset, reporting that the username typed is already taken, with the password rules listed under the password boxes</figcaption></figure>
 <p>Choose one you would not mind a co-author seeing. On hubs that offer SSH or
 SFTP access for tool development, the same username is your login there;
 the <strong>Account</strong> tab shows it as your local services username.</p>
@@ -174,7 +175,7 @@ come from.</p>
 confirmation off, the account cannot be used until you follow a link sent
 to it.</p>
 </aside>
-<p><img src="../media/registration-210registration2.png" alt="The Contact Information fieldset of the registration form" /></p>
+<figure class="figure"><a href="../media/registration-contact.png"><img src="../media/registration-contact.png" alt="The Contact Information fieldset: first, middle and last name, the email address twice, and the notice naming the address the confirmation will come from" loading="lazy"></a><figcaption>The Contact Information fieldset: first, middle and last name, the email address twice, and the notice naming the address the confirmation will come from</figcaption></figure>
 <p>If the address already belongs to an account, the form says so and offers
 two buttons instead: one that emails you the existing account's details, and
 one that opens a support ticket asking for that account's resource limits to
@@ -230,8 +231,8 @@ page headed <em>Pending Approval</em>. Where the hub has the approval notice
 switched on, it emails you when the account is approved. Nothing you can do
 speeds it up; the page carries a link to raise a support ticket if you think
 it is wrong.</li>
-<li><strong>If the hub has switched confirmation off</strong>, the account works as soon as
-it is created and you can log in immediately.</li>
+<li><strong>If neither confirmation nor administrator approval is required</strong>, you
+can log in immediately after creating the account.</li>
 </ol>
 <h2 id="activating-the-account">Activating the account</h2>
 <p>Follow the link in the message and log in. That confirms the address and, on a
@@ -277,9 +278,9 @@ is the only way you can get in.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

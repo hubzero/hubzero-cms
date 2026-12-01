@@ -2,11 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/content/articlemanager
-source-id: 3368
-modified: 2014-10-10
-imported: 2026-09-09
+screenshots: ok
 -->
 # Article Manager
 
@@ -37,7 +33,7 @@ Pages members edit themselves are wiki pages. A group's own pages belong to
 the group. Questions and answers, forum threads, blog entries, support
 tickets, knowledge base entries and courses each have their own component,
 their own permissions, and their own chapter in
-[Components](../09-components/README.md). Those components hold far more than
+[Components](../09-components/index.md). Those components hold far more than
 text — authorship, versions, tags, ratings, review — and an article holds
 none of it.
 
@@ -122,6 +118,8 @@ everything in this chapter. The rest of the chapter refers back to it.
 ## The article list
 
 Seven filters sit above the list, and a search box.
+
+![The Article Manager: the search box and filters, and each article with its status, category, ordering, access, author, date and language](../media/content-articles.png)
 
 | Filter | What it does |
 |---|---|
@@ -227,7 +225,7 @@ Opening an article checks it out to you. Leaving with **Save & Close** or
 > writes to. Setting **Featured** to **Yes** therefore has no visible effect.
 > The administrator's own Featured Articles screen is unreachable — its menu
 > entry is commented out, and the code behind it refers to a model class that
-> does not exist. Both are recorded with the project.
+> does not exist. Both are known defects.
 
 ## Featured articles
 

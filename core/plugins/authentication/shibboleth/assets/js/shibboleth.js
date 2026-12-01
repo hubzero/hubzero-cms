@@ -65,7 +65,8 @@ jQuery(function($) {
 			setTimeout(function() {
 				var eid = sel.val();
 				if (eid && eid[0]) {
-					location = location.protocol + '//' + location.host + (location.port ? ':' + location.port : '') + '/login?authenticator=shibboleth&idp=' + encodeURIComponent(eid);
+					// in the administrator the plugin supplies the com_login URL
+					location = (sa.attr('data-login-url') || '/login?authenticator=shibboleth&idp=') + encodeURIComponent(eid[0]);
 				}
 			}, 0);
 		});

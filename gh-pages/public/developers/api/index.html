@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>REST API · Developers · Hubzero Documentation</title>
-  <meta name="description" content="Every hub serves a REST API under . It is a third face on the same components that serve the site and the administrator interface: 246 endpoints across 31…">
+  <meta name="description" content="Every hub serves a REST API under . It is a third face on the same components that serve the site and the administrator interface. Each endpoint is a method on…">
   <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/developers/api/">
   <link rel="icon" href="../../assets/hubzero-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -49,7 +49,6 @@
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/browsersupport/index.html">Browser support</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../getting-started/devenvironment/index.html">Development environment</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../tutorials/index.html">Video tutorials</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../foundation/index.html">Foundation</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../foundation/structure/index.html">Application structure</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../foundation/constants/index.html">Constants</a></li>
@@ -78,7 +77,12 @@
 <li class="tree__leaf"><a class="tree__link" href="../basics/dates/index.html">Dates</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../basics/redirect/index.html">Redirect</a></li>
 </ul></details></li>
-<li class="tree__leaf"><a class="tree__link" href="../database/index.html">Database</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../database/orm/index.html">ORM</a></li>
+</ul></details></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../extensions/index.html">Extensions</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../extensions/extreqs/index.html">Requirements</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../extensions/parameters/index.html">Parameters</a></li>
@@ -159,9 +163,14 @@
 <li class="toc__item toc__item--l2"><a href="#rate-limiting">Rate limiting</a></li>
 <li class="toc__item toc__item--l2"><a href="#adding-an-endpoint">Adding an endpoint</a></li>
 </ol></li>
-<li class="tree__leaf"><a class="tree__link" href="../aws/index.html">AWS</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../contributing/index.html">Contributing</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../conventions/index.html">Conventions</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -178,12 +187,11 @@
         
         <div class="prose">
 <p>Every hub serves a REST API under <code>/api/</code>. It is a third face on the same
-components that serve the site and the administrator interface: 246
-endpoints across 31 components, each one a method on a controller in that
-component's <code>api/</code> directory.</p>
-<p>The <a href="../../reference/api/index.html">API reference</a> lists every endpoint, its
-method, its URI and its parameters, generated from the source. This page is
-about how the API works and how to add to it.</p>
+components that serve the site and the administrator interface. Each
+endpoint is a method on a controller in a component's <code>api/</code> directory.</p>
+<p>The <a href="../../reference/api/index.html">API reference</a> lists documented endpoints
+with their HTTP methods, URIs, and parameters, generated from the source.
+This page explains how the API works and how to add to it.</p>
 <h2 id="when-to-write-one">When to write one</h2>
 <p>A component gets an API controller when something outside the page needs the
 data: a script that loads a term's instrument bookings overnight, a lab's own
@@ -285,20 +293,20 @@ Do not write an endpoint that assumes either has run.</p>
 <p>Endpoint documentation is docblock tags on the task method, and they are not
 decoration — two things read them. <code>Hubzero\Api\Doc\Generator</code> builds the
 interactive explorer a hub serves at <code>/developer/api/docs</code>, and
-<code>docs/_tools/docs/gen_api_reference.py</code> builds the
+<code>docs/_tools/gen_api_reference.py</code> builds the
 <a href="../../reference/api/index.html">API reference</a> in these pages.</p>
 <pre><code class="language-php">	/**
-	 * Display a list of entries
+	 * Decide which blog an entry may be written to, and whose name goes on it.
 	 *
-	 * @apiMethod GET
-	 * @apiUri    /blog/list
-	 * @apiParameter {
-	 * 		&quot;name&quot;:          &quot;scope&quot;,
-	 * 		&quot;description&quot;:   &quot;Scope type (group, member, etc.)&quot;,
-	 * 		&quot;type&quot;:          &quot;string&quot;,
-	 * 		&quot;required&quot;:      false,
-	 * 		&quot;default&quot;:       &quot;site&quot;
-	 * }
+	 * The API accepts an ordinary logged-in browser session, so none of these
+	 * three may come from the request for an ordinary caller: created_by is
+	 * the byline, and scope/scope_id decide whose blog the entry appears in.
+	 * Taken raw, any member could publish under another member's name, onto
+	 * another member's blog, or into a group they do not belong to.
+	 *
+	 * The site never takes them from the request either -- the member and
+	 * group blog plugins set both from the page context.
+	 *
 </code></pre>
 <p>More <code>@apiParameter</code> blocks follow, one per parameter, and then
 <code>public function listTask()</code>.</p>
@@ -398,7 +406,7 @@ extending <code>ApiController</code>.</li>
 <li>Check authorisation explicitly. An API controller has no menu item and no
 component parameters merged into it; nothing is checked for you.</li>
 <li>Return data with <code>$this-&gt;send()</code>. Do not echo.</li>
-<li>Regenerate the reference: <code>python3 docs/_tools/docs/gen_api_reference.py</code>. The
+<li>Regenerate the reference: <code>python3 docs/_tools/gen_api_reference.py</code>. The
 documentation workflow regenerates it too and fails if your committed copy
 differs.</li>
 </ol>
@@ -416,7 +424,7 @@ Nothing upstream of an API controller checks anything for you.</li>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 348f0057c2</code> on 2026-09-10.</p>
-        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../testing/index.html" rel="prev"><span>Previous</span>Testing</a><a class="pager__next" href="../aws/index.html" rel="next"><span>Next</span>AWS</a></nav>
+        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../testing/index.html" rel="prev"><span>Previous</span>Testing</a><a class="pager__next" href="../contributing/index.html" rel="next"><span>Next</span>Contributing</a></nav>
         <footer class="article__footer">
           <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/developers/16-api.md">Edit this page on GitHub</a>
           <span>Hubzero 2.4 documentation</span>
@@ -426,9 +434,9 @@ Nothing upstream of an API controller checks anything for you.</li>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

@@ -1085,6 +1085,14 @@ class Repo extends Obj
 		// Local file not found? Try to download as remote
 		if (!is_file($dataPath))
 		{
+			// http(s) to a host with only public addresses, IPv4 and IPv6, fetched
+			// from those addresses; see \Hubzero\Utility\PublicUrl
+			if (!($source = \Hubzero\Utility\PublicUrl::check($dataPath)))
+			{
+				$this->setError(Lang::txt('PLG_PROJECTS_FILES_ERROR_NO_ACCESS_DATA_PATH'));
+				return false;
+			}
+
 			$ch = curl_init();
 
 			$tempPath = sys_get_temp_dir() . DS . basename($dataPath); // temp
@@ -1097,8 +1105,9 @@ class Repo extends Obj
 			}
 
 			// Download file to a temp directory
-			if (curl_setopt($ch, CURLOPT_URL, $dataPath))
+			if ($ch)
 			{
+				\Hubzero\Utility\PublicUrl::apply($ch, $source);
 				// A remote source is fetched over http(s) only -- never file://,
 				// gopher:// or the like, and not by following a redirect into one.
 				curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
@@ -1106,7 +1115,8 @@ class Repo extends Obj
 				curl_setopt($ch, CURLOPT_FILE, $tempFile);
 				curl_exec ($ch);
 				$success = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-				if ($success !== 200)
+				// Kept only if fetched from an address that was checked
+				if ($success !== 200 || !\Hubzero\Utility\PublicUrl::fetchedFromChecked($ch, $source))
 				{
 					$this->setError(Lang::txt('PLG_PROJECTS_FILES_ERROR_FAILED_DOWNLOAD_DATA'));
 					unlink($tempPath);

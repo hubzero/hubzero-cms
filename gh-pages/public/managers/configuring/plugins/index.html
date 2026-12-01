@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -62,7 +65,6 @@
 <li class="toc__item toc__item--l2"><a href="#opening-a-plugin-s-parameters">Opening a plugin&#x27;s parameters</a></li>
 <li class="toc__item toc__item--l2"><a href="#the-list-screen">The list screen</a></li>
 <li class="toc__item toc__item--l2"><a href="#the-edit-screen">The edit screen</a></li>
-<li class="toc__item toc__item--l2"><a href="#older-screenshots">Older screenshots</a></li>
 </ol></li>
 <li class="tree__leaf"><a class="tree__link" href="../authentication/index.html">Authentication</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../extauth/index.html">External authenticators</a></li>
@@ -71,7 +73,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -142,7 +144,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -206,26 +212,19 @@ missing is flagged under its name with &quot;Plugin file(s) not found!&quot;.</p
 <strong>New</strong> and no <strong>Delete</strong>: plugins arrive and leave through the
 <a href="../../extensions/extension-manager/index.html">Extension Manager</a>, and the Plug-in Manager
 only turns them on and off and configures them.</p>
+<figure class="figure"><a href="../../media/plugins-list.png"><img src="../../media/plugins-list.png" alt="The Plug-in Manager, its plugins sorted by type, each with its status, ordering, element and access" loading="lazy"></a><figcaption>The Plug-in Manager, its plugins sorted by type, each with its status, ordering, element and access</figcaption></figure>
 <h2 id="the-edit-screen">The edit screen</h2>
 <p><strong>Details</strong> holds the three settings you can change: <strong>Status</strong>,
 <strong>Access</strong>, and <strong>Ordering</strong>. Beside it is a read-only table: <strong>Plug-in
 Name</strong>, <strong>ID</strong>, <strong>Plug-in Type</strong> — the group the plugin belongs to, such as
 <code>authentication</code> or <code>members</code> — <strong>Plug-in File</strong>, <strong>Description</strong>, and who
 last modified it. Those describe where the plugin lives on disk and come
-from its manifest.</p>
+from its manifest. The plugin's own parameters, if it has any, are in the
+panels on the right.</p>
+<figure class="figure"><a href="../../media/plugins-edit.png"><img src="../../media/plugins-edit.png" alt="The Akismet antispam plugin open for editing: Status, Access and Ordering under Details, the read-only table below them, and its API Key and server settings under Basic Options" loading="lazy"></a><figcaption>The Akismet antispam plugin open for editing: Status, Access and Ordering under Details, the read-only table below them, and its API Key and server settings under Basic Options</figcaption></figure>
 <p>The toolbar has <strong>Save</strong>, <strong>Save &amp; Close</strong>, <strong>Close</strong>, and <strong>Help</strong>.</p>
 <p>Every plugin's parameters are listed by group in the generated
 <a href="../../../reference/configuration/index.html#plugin-groups">configuration reference</a>.</p>
-<h2 id="older-screenshots">Older screenshots</h2>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> The screenshots below came from the imported version of this
-page. The screens are the same but the administrator template has been
-restyled since.</p>
-</aside>
-<p><img src="../../media/plugins-plugin-manager-01.png" alt="The Plug-in Manager list" /></p>
-<p><img src="../../media/plugins-plugin-manager-02.png" alt="Choosing a plugin from the list" /></p>
-<p><img src="../../media/plugins-plugin-manager-07.png" alt="The parameter panels on the right of the plugin edit screen" /></p>
-<p><img src="../../media/plugins-plugin-manager-08.png" alt="Saving the plugin" /></p>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 35f103b1b3</code> on 2026-09-10.</p>
@@ -239,9 +238,9 @@ restyled since.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

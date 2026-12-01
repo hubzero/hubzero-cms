@@ -1,20 +1,27 @@
 {
  "books": [
   {
+   "slug": "sysadmins",
+   "title": "System administrators",
+   "pages": 16,
+   "counts": {
+    "rewritten": 16
+   }
+  },
+  {
    "slug": "managers",
    "title": "Hub managers",
-   "pages": 90,
+   "pages": 95,
    "counts": {
-    "rewritten": 89,
-    "draft": 1
+    "rewritten": 95
    }
   },
   {
    "slug": "users",
    "title": "Hub users",
-   "pages": 34,
+   "pages": 38,
    "counts": {
-    "rewritten": 34
+    "rewritten": 38
    }
   },
   {
@@ -30,25 +37,25 @@
   {
    "slug": "developers",
    "title": "Developers",
-   "pages": 101,
+   "pages": 108,
    "counts": {
-    "rewritten": 101
+    "rewritten": 108
    }
   },
   {
    "slug": "reference",
    "title": "Reference",
-   "pages": 154,
+   "pages": 155,
    "counts": {
     "rewritten": 1,
-    "generated": 153
+    "generated": 154
    }
   }
  ],
  "totals": {
-  "rewritten": 235,
-  "draft": 2,
+  "rewritten": 268,
+  "draft": 1,
   "reviewed": 23,
-  "generated": 153
+  "generated": 154
  }
 }

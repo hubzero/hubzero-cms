@@ -3,10 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/fqas
-source-id: 3345
-modified: 2014-11-07
-imported: 2026-09-09
 -->
 # Frequently asked questions
 
@@ -82,7 +78,7 @@ See [Article Manager](08-content/articlemanager.md#the-editor).
 Because it writes to a column the site does not read. The site's **Featured
 Articles** page reads a separate table that nothing in the administrator
 interface writes to, and the administrator's own Featured Articles screen is
-unreachable. This is a defect and is recorded with the project.
+unreachable. This is a known defect.
 
 It matters more than it sounds, because the home page a plain install ships
 is a Featured Articles item. A hub left on it has an empty front page and no
@@ -107,7 +103,7 @@ log, so it lifts itself as the window slides forward. Tell the member to wait
 and try again, and to use **Forgot your password** rather than guessing.
 
 If it is happening to many accounts at once, or repeatedly to one, read
-[Security considerations](security.md#cms-controlled-fail2ban-jail), which
+[Security considerations](security/03-hardening-the-cms.md#cms-controlled-fail2ban-jail), which
 explains what is being counted and what the three thresholds do.
 
 ## A member is stuck on a "spam detected" page. How do I release them?
@@ -130,7 +126,7 @@ whole procedure, including the per-session counter that clears itself, is in
 Think about what you are allowing. Every attachment is scanned by the
 command in the `virus_scanner` configuration key before it is accepted, but a
 scanner is not a substitute for keeping executables and archives off the
-list. See [Security considerations](security.md#does-the-cms-scan-uploads-for-viruses).
+list. See [Security considerations](security/01-questions.md#does-the-cms-scan-uploads-for-viruses).
 
 ## How does a project connect to Google Drive?
 
@@ -180,14 +176,3 @@ course manager sees the whole outline, published and unpublished, and sees it
 regardless of prerequisites. A student sees only what the prerequisites and
 the availability dates have released to them, so the instructor's view is not
 a preview of the student's.
-
-## What was removed from this page
-
-The imported version of this page had one further answer, a second
-step-by-step for redirecting `/groups/mainclass` to another group, duplicating
-the one above it. Both have been replaced by the single entry under
-[How do I point one URL at another?](#how-do-i-point-one-url-at-another).
-Nothing else was dropped; the remaining answers were corrected rather than
-removed — most visibly the group message answer, which described an email
-icon on the **Members** tab as the only way in, and the wishlist answer, which
-described a drop-down where the interface has radio buttons.

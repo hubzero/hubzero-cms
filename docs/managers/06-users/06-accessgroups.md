@@ -2,10 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/users/accessgroups
-source-id: 3361
-modified: 2016-07-12
+screenshots: ok
 -->
 # Access Groups
 
@@ -114,6 +111,8 @@ expect. Put the batch in an extra group afterwards instead.
 Each row shows the group's **ID**, its **Group Title** indented by depth in
 the tree, and **Users in group**. Search by title with the filter bar.
 
+![The Access Groups list: the shipped groups nested under Public, each with a Debug Permissions Report button and the number of accounts in it](../media/accessgroups-list.png)
+
 The toolbar carries **New**, **Edit**, **Delete** and **Options**.
 
 > **Note:** Open a group by selecting its title, not by ticking it and
@@ -157,7 +156,7 @@ correct after the fact — provided you have not yet attached anything to it.
 
 ### Worked example: an access group for the workshop cohort
 
-Continuing the scenario from the [section introduction](README.md#a-worked-example),
+Continuing the scenario from the [section introduction](index.md#a-worked-example),
 the forty visiting participants need to reach workshop material that ordinary
 members cannot see.
 

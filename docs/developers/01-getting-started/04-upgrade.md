@@ -3,17 +3,15 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/index/upgrade
-source-id: 3426
-modified: 2015-07-06
 -->
 # Upgrade guide
 
-Before 2.0 the platform used an older set of class names, and 2.0 replaced
-most of them. An extension written against `JFactory`, `JText` and
-`JRequest` still needs converting. This page is that
-translation table, plus what to do about the database when you upgrade a
-hub.
+Hubzero 1.x was built on the Joomla content management system, and its
+extensions used Joomla's `J`-prefixed classes: `JFactory`, `JText`,
+`JRequest`. Hubzero 2.0 replaced most of them with the framework's own
+classes, so an extension written against the Joomla names still needs
+converting. This page is that translation table, plus what to do about the
+database when you upgrade a hub.
 
 **This page is for inherited code only.** Read it when you have an old
 extension to bring forward, or when you are reading a file in this tree that
@@ -31,7 +29,7 @@ The conversion is mechanical enough to do in an afternoon for a small
 extension. The order that wastes least time: rename the classes, add the
 `use` lines for every facade the file now names, run
 `php -l` over the result, then run
-`php docs/_tools/lint/missing-facade-imports.php <your path>` to catch the imports
+`php core/bin/lint/missing-facade-imports.php <your path>` to catch the imports
 you missed. That last step is not optional — a missing import is the one
 mistake in this list that neither PHP nor your eyes will find.
 
@@ -279,7 +277,7 @@ $other = User::getInstance(1234);  // JFactory::getUser(1234)
 ## The database
 
 An upgrade is not finished when the files are in place. Schema and data
-changes ship as [migrations](../06-database.md#migrations) — small PHP
+changes ship as [migrations](../06-database/03-migrations.md) — small PHP
 classes under a `migrations` directory with an `up()` and a `down()` —
 and [muse](../12-muse.md) runs the ones a hub has not seen,
 recording each in `#__migrations` so it never runs twice.

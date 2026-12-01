@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/index/releasenotes
-source-id: 3423
-modified: 2014-03-18
 -->
 # Release notes
 
@@ -25,9 +22,9 @@ authoritative record of what changed is the repository itself: the tags
 and commit history on
 [hubzero/hubzero-cms](https://github.com/hubzero/hubzero-cms). Each release
 line has its own `X.Y-main` branch; `2.4-main` is the current one, and a
-release is cut from it. Upgrade steps for a running hub are being
-rewritten alongside the new web installer; see
-[Installing a hub](../../managers/00-installing.md).
+release is cut from it. [Upgrading a hub](../../sysadmins/04-upgrading.md)
+brings a running hub up to the head of its branch;
+the [installation overview](../../sysadmins/01-installing.md) sets up a new one.
 
 The running version is the `HVERSION` constant, defined in
 [`core/bootstrap/app.php`](../../../core/bootstrap/app.php) and shown in
@@ -123,6 +120,6 @@ These are all still current, and each has its own chapter:
 
 ## Older legacy names
 
-An extension written against the pre-Hubzero class names rather than against
-Hubzero 1.x needs a different table. That is the
+An extension written against the Joomla class names — `JFactory`, `JText`
+and the rest — rather than against Hubzero 1.x needs a different table. That is the
 [Upgrade guide](04-upgrade.md).

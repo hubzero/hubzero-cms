@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/templates/structure
-source-id: 3506
-modified: 2015-08-24
 -->
 # Structure
 
@@ -22,7 +19,7 @@ loudly.
 Your templates go in `app/templates/{name}`. The templates that ship with the
 CMS are in `core/templates/{name}` and are replaced on upgrade, so do not edit
 them in place — copy one into `app/templates` instead, as the
-[overview](README.md#where-to-start) describes. Nothing under `app/` is part of
+[overview](index.md#where-to-start) describes. Nothing under `app/` is part of
 the distribution.
 
 [`Hubzero\Template\Loader`](../../../core/libraries/Hubzero/Template/Loader.php)

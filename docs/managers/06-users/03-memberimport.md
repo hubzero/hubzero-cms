@@ -2,10 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/users/memberimport
-source-id: 3358
-modified: 2015-10-27
+screenshots: ok
 -->
 # Member import
 
@@ -50,14 +47,16 @@ live accounts rather than on the file.
    [What the importer actually checks](#what-the-importer-actually-checks).
 
 None of it is undone by anything on this screen. There is no "roll back this
-run" and the [import archive](04-memberimportarchive.md) keeps a record of the
-job, not of the data as it was before. The dry run is the safety net, and it
+run", and the **Imports** list keeps a record of the job, not of the data
+as it was before. The dry run is the safety net, and it
 is a good one — use it every time, including on a job you have run before.
 
 ## What the screen holds
 
 Two links sit under the tab: **Imports**, the list of import jobs, and
 **Hooks**, the scripts that can transform records on the way in.
+
+![The Import tab on a hub with no imports yet: the Imports and Hooks links under the tab, and the list's columns](../media/member-import-list.png)
 
 The imports list shows one row per job.
 
@@ -190,7 +189,7 @@ the `groups` column before you upload it.
 ## An import from start to finish
 
 The rest of this page follows one job through. It is the scenario from the
-[section introduction](README.md#a-worked-example): forty participants from a
+[section introduction](index.md#a-worked-example): forty participants from a
 partner institution need accounts before a workshop opens, and their institution
 has sent a spreadsheet of names and email addresses.
 

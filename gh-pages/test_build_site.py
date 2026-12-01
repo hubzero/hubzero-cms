@@ -32,13 +32,13 @@ from build_site import (  # noqa: E402
 
 BLOB = "https://github.com/hubzero/hubzero-cms/blob/2.4-main"
 SOURCE_TO_OUTPUT = {
-    "docs/managers/README.md": "managers/index.html",
-    "docs/managers/components/README.md": "managers/components/index.html",
+    "docs/managers/index.md": "managers/index.html",
+    "docs/managers/components/index.md": "managers/components/index.html",
     "docs/managers/components/kb.md": "managers/components/kb/index.html",
     "docs/users/wiki.md": "users/wiki/index.html",
     "docs/users/03-collections.md": "users/collections/index.html",
-    "docs/users/10-groups/README.md": "users/groups/index.html",
-    "docs/README.md": "docs/index.html",
+    "docs/users/10-groups/index.md": "users/groups/index.html",
+    "docs/index.md": "docs/index.html",
 }
 
 
@@ -80,12 +80,12 @@ def test_order_key_prefers_meta_then_prefix_then_name():
 
 def test_meta_header_is_split_from_the_body():
     meta, body = parse_meta(
-        "<!--\nstatus: imported\nsource: https://help.hubzero.org/documentation/240/x\nmodified: 2016-03-01\n-->\n# Title\n\nText.\n"
+        "<!--\nstatus: reviewed\nreviewed-against: 2.4-main @ abc1234\nreviewed: 2026-10-01\n-->\n# Title\n\nText.\n"
     )
     assert meta == {
-        "status": "imported",
-        "source": "https://help.hubzero.org/documentation/240/x",
-        "modified": "2016-03-01",
+        "status": "reviewed",
+        "reviewed-against": "2.4-main @ abc1234",
+        "reviewed": "2026-10-01",
     }
     assert body.lstrip().startswith("# Title")
 
@@ -95,6 +95,18 @@ def test_ordinary_leading_comment_is_not_metadata():
     meta, body = parse_meta(text)
     assert meta == {}
     assert body == text
+
+
+def test_a_standalone_image_becomes_a_captioned_figure():
+    """The alt text is the caption, and the image opens at full size."""
+    html = build_site.wrap_figures('<p><img src="../media/kb.png" alt="The Articles list"></p>')
+    assert html == (
+        '<figure class="figure"><a href="../media/kb.png">'
+        '<img src="../media/kb.png" alt="The Articles list" loading="lazy"></a>'
+        '<figcaption>The Articles list</figcaption></figure>'
+    )
+    inline = '<p>See <img src="i.png" alt="an icon"> here.</p>'
+    assert build_site.wrap_figures(inline) == inline
 
 
 def test_no_header_means_no_meta():
@@ -109,10 +121,10 @@ def test_no_header_means_no_meta():
     ("href", "expected"),
     [
         ("../../users/wiki.md", "../../../users/wiki/index.html"),
-        ("README.md#creating", "../index.html#creating"),
-        ("../README.md", "../../index.html"),
+        ("index.md#creating", "../index.html#creating"),
+        ("../index.md", "../../index.html"),
         ("../components/", "../index.html"),
-        ("../../README.md", "../../../docs/index.html"),
+        ("../../index.md", "../../../docs/index.html"),
     ],
 )
 def test_links_to_pages_become_relative_site_links(href, expected):
@@ -121,7 +133,7 @@ def test_links_to_pages_become_relative_site_links(href, expected):
 
 def test_links_may_omit_the_numeric_prefix():
     assert resolver()("../../users/collections.md") == "../../../users/collections/index.html"
-    assert resolver()("../../users/groups/README.md") == "../../../users/groups/index.html"
+    assert resolver()("../../users/groups/index.md") == "../../../users/groups/index.html"
     assert resolver()("../../users/groups/") == "../../../users/groups/index.html"
 
 
@@ -201,10 +213,11 @@ def test_excerpt_strips_tags_and_code():
 def make_book(tmp_path):
     book = tmp_path / "docs" / "guide"
     (book / "advanced").mkdir(parents=True)
-    (book / "README.md").write_text("# The guide\n")
+    (book / "index.md").write_text("# The guide\n")
     (book / "02-second.md").write_text("<!--\nstatus: reviewed\n-->\n# Second\n")
     (book / "01-first.md").write_text("# First\n")
     (book / "zeta.md").write_text("# Zeta\n")
+    # A README.md still works as a section's landing page
     (book / "advanced" / "README.md").write_text("# Advanced\n")
     (book / "advanced" / "topic.md").write_text("# Topic\n")
     (book / "orphan").mkdir()

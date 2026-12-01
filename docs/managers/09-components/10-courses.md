@@ -3,10 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
 screenshots: ok
-source: https://help.hubzero.org/documentation/240/managers/components/courses
-source-id: 3377
-modified: 2016-07-12
-imported: 2026-09-09
 -->
 # Courses
 
@@ -88,7 +84,7 @@ clicking anything else publishes it. The **Cert.** cell goes to the
 certificate screen for that course, and says **Certificate set** or **No
 certificate set**.
 
-![The Cert. column showing a course with no certificate](../media/courses-210course.png)
+![The Courses list, each course with its state, Cert. cell, managers, offerings and pages](../media/courses-list.png)
 
 ## Creating a course
 
@@ -440,11 +436,12 @@ A role's edit form asks for an **Offering**, a **Title** and an **Alias**.
 
 ## Options
 
-![The Options button in the toolbar](../media/courses-210options.png)
-
 Press **Options** in the toolbar of the course list. `core.admin` is
 required. The full list is in the
 [generated parameter reference](../../reference/configuration/components/courses.md).
+
+![The Courses component's options open on the Defaults tab: upload path, template, default asset groups, default enrollment, whether section owners may edit the grading policy, and what progress is calculated from](../media/courses-options.png)
+
 The ones worth knowing:
 
 | Option | Default | Effect |
@@ -460,15 +457,14 @@ The ones worth knowing:
 To show enrolment numbers on the course pages, set **Show Enrollment
 Numbers** to **Yes** on the **Basic** tab and save.
 
-> **Note:** The old version of this page put this setting on a **Defaults**
-> tab. There is no such tab. The Options pop-up has **Basic**, then two
+> **Note:** There is no **Defaults** tab, whatever older instructions say.
+> The Options pop-up has **Basic**, then two
 > fieldsets — the Passport badge keys and the Unity key — whose tab titles
 > render as raw language keys because `config.xml` gives them no label.
 
 ## Presentations
 
-The old version of this page ended with a section on HUB Presenter, the
-slide-and-video presentation format. That belongs to
+HUB Presenter, the slide-and-video presentation format, belongs to
 [Resources](29-resources.md), not to Courses: a presentation is a resource of
 an online-presentation type, whose files are assembled on the hub's file
 system and described by a `presentation.json` manifest. Nothing about it is

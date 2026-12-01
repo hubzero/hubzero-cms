@@ -2,7 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 42a7a5b5c7
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/users/newsletters
+screenshots: ok
 -->
 # Newsletters
 
@@ -18,7 +18,7 @@ interface. Everything on this page is about the receiving end: reading
 past issues, getting new ones by email, and stopping them. If you want
 to publish something yourself, you want a [blog](05-blog.md); if you
 want to reach one group, a group's own announcements do that, where the
-hub has that plugin enabled; see [Groups](11-groups/README.md).
+hub has that plugin enabled; see [Groups](11-groups/index.md).
 
 Past issues are readable on the hub at `/newsletter`, and you can have
 new ones mailed to you by joining a mailing list. You do not need an
@@ -30,6 +30,8 @@ Go to `/newsletter`. The page shows the most recent public issue, with
 **Past Newsletters & Updates** listing the others down the side. Click one to
 read it; its address is `https://<your hub>/newsletter/<alias>`, which you
 can share.
+
+![The newsletter page: the latest issue in full, the Save as PDF and Subscribe To Mailing Lists buttons above it, and Past Newsletters & Updates listing the other issues beside it](media/newsletters-issue.png)
 
 Two buttons sit at the top of the page. **Save as PDF** turns the issue you
 are reading into a PDF and downloads it. **Subscribe To Mailing Lists**

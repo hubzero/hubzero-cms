@@ -689,6 +689,9 @@ class plgCoursesDiscussions extends \Hubzero\Plugin\Plugin
 					{
 						App::abort(403, Lang::txt('PLG_COURSES_DISCUSSIONS_NOT_AUTHORIZED'));
 					}
+					// Check for request forgeries
+					Request::checkToken();
+
 					$post->set('sticky', Request::getInt('sticky', 0));
 					$post->save();
 				break;
@@ -1311,6 +1314,9 @@ class plgCoursesDiscussions extends \Hubzero\Plugin\Plugin
 					{
 						App::abort(403, Lang::txt('PLG_COURSES_DISCUSSIONS_NOT_AUTHORIZED'));
 					}
+					// Check for request forgeries
+					Request::checkToken();
+
 					$post->set('sticky', Request::getInt('sticky', 0));
 					$post->save();
 				break;
@@ -1705,6 +1711,9 @@ class plgCoursesDiscussions extends \Hubzero\Plugin\Plugin
 	 */
 	public function deletesection()
 	{
+		// Check for request forgeries
+		Request::checkToken();
+
 		if (!$this->course->access('manage', 'offering'))
 		{
 			return $this->panel();
@@ -2080,6 +2089,9 @@ class plgCoursesDiscussions extends \Hubzero\Plugin\Plugin
 	 */
 	public function deletecategory()
 	{
+		// Check for request forgeries
+		Request::checkToken();
+
 		if (!$this->course->access('manage', 'offering'))
 		{
 			return $this->panel();
@@ -2595,6 +2607,9 @@ class plgCoursesDiscussions extends \Hubzero\Plugin\Plugin
 			);
 			return;
 		}
+
+		// Check for request forgeries
+		Request::checkToken();
 
 		// Incoming
 		$id = ($id) ? $id : Request::getInt('thread', 0);

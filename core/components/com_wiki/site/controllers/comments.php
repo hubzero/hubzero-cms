@@ -22,11 +22,15 @@ use App;
 use Route;
 use Event;
 
+require_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'pagepathway.php';
+
 /**
  * Wiki controller class for comments
  */
 class Comments extends SiteController
 {
+	use \Components\Wiki\Helpers\PagePathway;
+
 	/**
 	 * Book model
 	 *
@@ -181,25 +185,7 @@ class Comments extends SiteController
 			);
 		}
 
-		$parents = array();
-
-		if ($this->page->get('parent'))
-		{
-			$parents = $this->page->ancestors();
-
-			foreach ($parents as $p)
-			{
-				Pathway::append(
-					$p->get('title'),
-					$p->link()
-				);
-			}
-		}
-
-		Pathway::append(
-			$this->page->title,
-			$this->page->link()
-		);
+		$parents = $this->appendPagePathway();
 		Pathway::append(
 			Lang::txt(strtoupper($this->_option . '_' . $this->_task)),
 			$this->page->link('comments')
@@ -434,7 +420,7 @@ class Comments extends SiteController
 	 */
 	public function removeTask()
 	{
-		// The delete button is a form that posts a token
+		// The delete button posts a token
 		Request::checkToken();
 
 		$msg = null;

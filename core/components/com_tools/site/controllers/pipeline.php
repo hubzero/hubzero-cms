@@ -894,6 +894,11 @@ class Pipeline extends SiteController
 	 */
 	public function saveTask()
 	{
+		// Check for request forgeries. The edit form already sends a token;
+		// this task writes the tool and its developers as resource authors
+		// and had never checked it.
+		Request::checkToken();
+
 		$exportmap  = array(
 			'@OPEN'   => null,
 			'@GROUP'  => null,
@@ -1164,6 +1169,18 @@ class Pipeline extends SiteController
 
 		$hztv->set('owner', $hzg->cn);
 		$hztv->add('owner', 'apps');
+		$oldgroups = array();
+		if ($id)
+		{
+			foreach (\Components\Tools\Models\Tool::getToolGroups($id) as $g)
+			{
+				$oldgroups[] = $g->cn;
+			}
+			sort($oldgroups);
+		}
+		$newgroups = array_values(array_filter($tool['membergroups']));
+		sort($newgroups);
+
 		$hztv->set('member', $tool['membergroups']);
 
 		// Add repo for new tools
@@ -1213,7 +1230,7 @@ class Pipeline extends SiteController
 				require_once __DIR__ . DS . 'authors.php';
 
 				$controller = new Authors();
-				$controller->saveTask(0, $rid, $tool['developers']);
+				$controller->saveAuthors($rid, $tool['developers'], 0);
 
 				//$this->author_save(0, $rid, $tool['developers']);
 			}
@@ -1225,6 +1242,17 @@ class Pipeline extends SiteController
 		$hzg->update();
 		$hzt->update();
 		$hztv->update(); // @FIXME: look
+
+		// Group restrictions are applied to the tool's files by the middleware;
+		// without this they'd only take effect at the nightly resetfacl
+		if ($id && $oldgroups !== $newgroups)
+		{
+			$out = '';
+			if (!\Components\Tools\Helpers\Utils::middleware('resetfacl', $out))
+			{
+				Log::debug(__FUNCTION__ . "() resetfacl failed for " . $tool['toolname'] . ": $out");
+			}
+		}
 
 		$status = $hztv->toArray();
 		$status['toolstate']    = $hzt->state;
@@ -1534,6 +1562,9 @@ class Pipeline extends SiteController
 	 */
 	public function updateTask()
 	{
+		// Check for request forgeries; both status-page forms send a token
+		Request::checkToken();
+
 		// get vars
 		if (!$this->_toolid)
 		{

@@ -314,6 +314,9 @@ class Utils
 		include_once dirname(__DIR__) . DS . 'tables' . DS . 'group.php';
 		include_once dirname(__DIR__) . DS . 'tables' . DS . 'version.php';
 
+		// The API does not load the component's strings; the site does
+		Lang::load('com_tools', dirname(__DIR__) . DS . 'site');
+
 		//instantiate objects
 		$access = new stdClass();
 		$access->error = new stdClass();
@@ -323,7 +326,7 @@ class Utils
 		if (!$tool)
 		{
 			$access->valid = 0;
-			$access->error->message = 'No tool provided.';
+			$access->error->message = Lang::txt('COM_TOOLS_ERROR_TOOL_NOT_FOUND');
 			\Log::debug("mw::_getToolAccess($tool,$login) FAILED null tool check");
 			return $access;
 		}
@@ -344,11 +347,12 @@ class Utils
 		//load tool version
 		$toolVersion = new \Components\Tools\Tables\Version($database);
 		$toolVersion->loadFromInstance($tool);
-		if (empty($toolVersion))
+		// The table object always exists; whether a row loaded is in its id
+		if (!$toolVersion->toolid)
 		{
 			$access->valid = 0;
-			$access->error->message = 'Unable to load the tool';
-			$xlog->debug("mw::_getToolAccess($tool,$login) FAILED null tool version check");
+			$access->error->message = Lang::txt('COM_TOOLS_ERROR_TOOL_NOT_FOUND');
+			\Log::debug("mw::_getToolAccess($tool,$login) FAILED null tool version check");
 			return $access;
 		}
 
@@ -396,7 +400,6 @@ class Utils
 		}
 
 		//get access settings
-		$exportAllowed = self::getToolExportAccess($toolVersion->exportControl);
 		$isToolPublished = ($toolVersion->state == 1);
 		$isToolDev = ($toolVersion->state == 3);
 		$isGroupControlled = ($toolVersion->toolaccess == '@GROUP');
@@ -408,7 +411,7 @@ class Utils
 			if (!$indevgroup && !$admin)
 			{
 				$access->valid = 0;
-				$access->error->message = 'The development version of this tool may only be accessed by members of it\'s development group.';
+				$access->error->message = Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_DEV_GROUP');
 				\Log::debug("mw::_getToolAccess($tool,$login): DEV TOOL ACCESS DENIED (USER NOT IN DEVELOPMENT OR ADMIN GROUPS)");
 			}
 			else
@@ -419,6 +422,10 @@ class Utils
 		//check for published tools
 		else if ($isToolPublished)
 		{
+			// Only a published tool is export controlled, so only it pays
+			// for the geo lookups
+			$exportAllowed = self::getToolExportAccess($toolVersion->exportControl);
+
 			//are we checking for a group controlled tool
 			if ($isGroupControlled)
 			{
@@ -426,7 +433,7 @@ class Utils
 				if (!$ingroup && !$admin)
 				{
 					$access->valid = 0;
-					$access->error->message = 'This tool may only be accessed by members of it\'s access control groups.';
+					$access->error->message = Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_ACCESS_GROUP');
 					\Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS DENIED (USER NOT IN ACCESS OR ADMIN GROUPS)");
 				}
 				else
@@ -434,7 +441,7 @@ class Utils
 					if (!$exportAllowed->valid)
 					{
 						$access->valid = 0;
-						$access->error->message = 'Export Access Denied';
+						$access->error->message = $exportAllowed->error->message;
 						\Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS DENIED (EXPORT DENIED)");
 					}
 					else
@@ -448,7 +455,7 @@ class Utils
 				if (!$exportAllowed->valid)
 				{
 					$access->valid = 0;
-					$access->error->message = 'Export Access Denied';
+					$access->error->message = $exportAllowed->error->message;
 					\Log::debug("mw::_getToolAccess($tool,$login): PUBLISHED TOOL ACCESS DENIED (EXPORT DENIED)");
 				}
 				else
@@ -461,7 +468,7 @@ class Utils
 		else
 		{
 			$access->valid = 0;
-			$access->error->message = 'This tool version is not published.';
+			$access->error->message = Lang::txt('COM_TOOLS_ERROR_ACCESS_DENIED_VERSION_UNPUBLISHED');
 			\Log::debug("mw::_getToolAccess($tool,$login): UNPUBLISHED TOOL ACCESS DENIED (TOOL NOT PUBLISHED)");
 		}
 
@@ -481,6 +488,7 @@ class Utils
 	{
 		//instaniate objects
 		$export_access = new stdClass;
+		$export_access->error = new stdClass;
 
 		$ip = Request::ip();
 
@@ -754,5 +762,33 @@ class Utils
 		}
 
 		return (bool)$retval;
+	}
+
+	/**
+	 * Set the weber-auth cookie from a middleware "view" result
+	 *
+	 * The weber proxy (Jupyter, etc.) only lets the browser through to a
+	 * session's redirect_url when this cookie is present, so every path that
+	 * hands the browser that URL must call this first.
+	 *
+	 * @param   object  $output  Output of a middleware "view" command
+	 * @return  void
+	 */
+	public static function setWeberAuthCookie($output)
+	{
+		if (!is_object($output) || !isset($output->weber_auth))
+		{
+			return;
+		}
+
+		// Request::root() rather than base(): it drops a trailing /api, so the
+		// domain is the same whether this runs from the site or the API.
+		$domain = rtrim(Request::root(), '/');
+		$domain = preg_replace('/^http:\/\//', '', $domain);
+		$domain = preg_replace('/^https:\/\//', '', $domain);
+		$name = 'weber-auth-' . preg_replace('/\./', '-', $domain);
+		$secure = true;
+		$httponly = true;
+		setcookie($name, $output->weber_auth, time()+86400*30, "/", $domain, $secure, $httponly);
 	}
 }

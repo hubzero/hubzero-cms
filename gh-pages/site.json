@@ -10,11 +10,18 @@
  "copyright": "Purdue University",
  "books": [
   {
+   "slug": "sysadmins",
+   "title": "System administrators",
+   "dir": "docs/sysadmins",
+   "audience": "Run a hub",
+   "summary": "Putting a hub on a server and keeping it current: installing it on Debian, Ubuntu or Enterprise Linux with PHP 8.2 and MariaDB behind Apache, nginx or FrankenPHP, and upgrading it."
+  },
+  {
    "slug": "managers",
    "title": "Hub managers",
    "dir": "docs/managers",
    "audience": "Run a hub",
-   "summary": "Installing a hub, then running it: configuration, members and access, content, extensions, and maintenance."
+   "summary": "Running a hub from its administrator interface: configuration, members and access, content, extensions, and maintenance."
   },
   {
    "slug": "users",
@@ -48,7 +55,7 @@
  "pages": [
   {
    "slug": "docs",
-   "source": "docs/README.md",
+   "source": "docs/index.md",
    "title": "About Hubzero",
    "index": true
   },
@@ -56,11 +63,6 @@
    "slug": "style",
    "source": "docs/STYLE.md",
    "title": "Writing guide"
-  },
-  {
-   "slug": "license",
-   "source": "docs/LICENSE.md",
-   "title": "License"
   }
  ]
 }

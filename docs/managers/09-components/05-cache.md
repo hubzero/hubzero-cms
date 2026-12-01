@@ -2,7 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
-screenshots: none
+screenshots: ok
 -->
 # Cache
 
@@ -71,6 +71,8 @@ is `site` for the front end and `admin` for the administrator interface.
 ## Clear Cache
 
 Open **Site → Maintenance → Clear Cache**.
+
+![Clear Cache: the cache groups for the site, each with its number of files and size](../media/cache-clear.png)
 
 The table lists one row per cache group for the selected location:
 
@@ -193,5 +195,5 @@ Both screens also have REST equivalents — `GET /api/cache/list`,
   is a database table refreshed from
   [Language Manager](20-languages.md).
 - The Solr index, which has its own rebuild in
-  [Search](31-search/README.md).
+  [Search](31-search/index.md).
 - Anything the web server or a CDN is caching in front of the hub.

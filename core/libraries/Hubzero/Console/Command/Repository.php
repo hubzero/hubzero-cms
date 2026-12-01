@@ -236,6 +236,14 @@ class Repository extends Base implements CommandInterface
 	public function update()
 	{
 		$mode = $this->output->getMode();
+
+		if (!$this->mechanism->hasUpstream())
+		{
+			$this->output->error(
+				'This checkout is not on a branch that follows another, so there is nothing to update it from. '
+				. 'Check out the release branch first (for example: git checkout 2.4-main), or name one with --source.'
+			);
+		}
 		if ($this->arguments->getOpt('f'))
 		{
 			if ($mode != 'minimal')
@@ -679,6 +687,16 @@ class Repository extends Base implements CommandInterface
 		// undefined -- a PHP 8 warning printed ahead of the JSON payload that
 		// the caller then fails to decode.
 		$response = '';
+
+		// No branch could be determined (no git_branch given and the remote
+		// could not be queried, e.g. no network or no credentials). Without
+		// this guard the stash below ran and then "git checkout ''" failed,
+		// leaving the extension's local changes stranded in the stash.
+		if ($git_branch === '')
+		{
+			$this->output->addLine('Could not determine the branch to check out (no git_branch given and the remote default branch could not be read); leaving ' . $cur_branch . ' checked out.');
+			return;
+		}
 
 		// If the current branch doesn't match the specified branch, the checkout the specified branch
 		if ($cur_branch != $git_branch)

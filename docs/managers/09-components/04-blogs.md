@@ -2,9 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 009ec973b7
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/managers/components/blogs
-source-id: 3373
-modified: 2016-07-12
+screenshots: ok
 -->
 # Blogs
 
@@ -38,7 +36,7 @@ compete with [Answers](02-answers.md) or the [Forum](17-forum.md) at all: a
 post has one author and comments underneath, not a conversation.
 
 **What it is not:** it is not the article manager. Articles in
-[Content](../08-content/README.md) build the hub's static pages — About, Policies,
+[Content](../08-content/index.md) build the hub's static pages — About, Policies,
 Contact. Blog posts are a dated stream with their own listing at `/blog` and
 their own feed. Managers reach for the wrong one about half the time.
 
@@ -58,6 +56,8 @@ columns are **ID**, **Title**, **Author**, **State**, **Created**,
 **Comments**, and **Scope**. Click a column heading to sort by it; click
 again to reverse the order. The list is sorted by title ascending until you
 change it.
+
+![The Blog Manager's entries: each entry with its author, state, date, comment count and scope, which says whether it is on the site blog, a member's or a group's](../media/blog-admin-entries.png)
 
 The **Comments** column is two cells. The first is an on/off switch that
 toggles whether the post accepts comments; clicking it saves immediately.

@@ -43,7 +43,7 @@ $this->css()
 				$html .= '&nbsp;&nbsp;';
 				$html .= '<a class="edit" href="'. Route::url('index.php?option='.$this->option.'&task=edit&id='.$this->row->id) .'" title="'.Lang::txt('JACTION_EDIT').'">'.strtolower(Lang::txt('JACTION_EDIT')).'</a>'."\n";
 				$html .= '&nbsp;&nbsp;'."\n";
-				$html .= '<form action="'. Route::url('index.php?option='.$this->option.'&task=delete&id='.$this->row->id) .'" method="post" class="inline-form">'.Html::input('token').'<button type="submit" class="delete" title="'.Lang::txt('JACTION_DELETE').'">'.strtolower(Lang::txt('JACTION_DELETE')).'</button></form>'."\n";
+				$html .= '<button type="submit" form="hz-post-action" formaction="'. Route::url('index.php?option='.$this->option.'&task=delete&id='.$this->row->id) .'" class="delete" title="'.Lang::txt('JACTION_DELETE').'">'.strtolower(Lang::txt('JACTION_DELETE')).'</button>'."\n";
 			}
 			$html .= '</h3>'."\n";
 
@@ -126,7 +126,21 @@ $this->css()
 				$startDay = Date::of($publish_up)->toTimeZone($event_tz, 'Y-m-d');
 				$endDay   = Date::of($publish_down)->toTimeZone($event_tz, 'Y-m-d');
 
-				if ($startDay == $endDay)
+				// An all-day event is stored as midnight to 23:59 in its zone,
+				// and printing those times says less than saying all day
+				if (!empty($this->row->allday))
+				{
+					$html .= Date::of($publish_up)->toTimeZone($event_tz, 'l d F, Y');
+					if ($startDay == $endDay)
+					{
+						$html .= ', ' . Lang::txt('EVENTS_ALL_DAY');
+					}
+					else
+					{
+						$html .= ' - ' . Date::of($publish_down)->toTimeZone($event_tz, 'l d F, Y');
+					}
+				}
+				elseif ($startDay == $endDay)
 				{
 					$html .= Date::of($publish_up)->toTimeZone($event_tz, 'l d F, Y') . ', ';
 					$html .= Date::of($publish_up)->toTimeZone($event_tz, 'g:i a') . ' - ';

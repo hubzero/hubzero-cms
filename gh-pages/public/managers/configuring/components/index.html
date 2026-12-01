@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -61,7 +64,6 @@
 <li class="toc__item toc__item--l2"><a href="#permissions">Permissions</a></li>
 <li class="toc__item toc__item--l2"><a href="#what-the-options-are">What the options are</a></li>
 <li class="toc__item toc__item--l2"><a href="#known-problem-unnamed-tabs">Known problem: unnamed tabs</a></li>
-<li class="toc__item toc__item--l2"><a href="#older-screenshots">Older screenshots</a></li>
 </ol></li>
 <li class="tree__leaf"><a class="tree__link" href="../modules/index.html">Modules</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../plugins/index.html">Plugins</a></li>
@@ -72,7 +74,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -143,7 +145,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -187,6 +193,8 @@ System are not listed there; they have their own places in the menu.</li>
 <li>Change what you need and select <strong>Save &amp; Close</strong>. <strong>Save</strong> keeps the
 pop-up open. <strong>Cancel</strong> discards the changes.</li>
 </ol>
+<figure class="figure"><a href="../../media/components-menu.png"><img src="../../media/components-menu.png" alt="The Components menu open over the Blog Manager, listing the hub's components alphabetically" loading="lazy"></a><figcaption>The Components menu open over the Blog Manager, listing the hub's components alphabetically</figcaption></figure>
+<figure class="figure"><a href="../../media/components-options.png"><img src="../../media/components-options.png" alt="The Blog component's options pop-up, with its Defaults, Archive, Entries, Feeds and Permissions tabs" loading="lazy"></a><figcaption>The Blog component's options pop-up, with its Defaults, Archive, Entries, Feeds and Permissions tabs</figcaption></figure>
 <p>Changes take effect immediately, for everyone using the hub, with no undo
 and no confirmation. In practice that is fine: almost every option is a
 display choice or a default, and setting it back restores what you had.</p>
@@ -228,25 +236,14 @@ component are set; the geolocation and LDAP screens in the System
 component need their connection details before either screen works.</p>
 </aside>
 <h2 id="known-problem-unnamed-tabs">Known problem: unnamed tabs</h2>
-<p>The pop-up names each tab from a language string built out of the fieldset
-name, <code>COM_CONFIG_&lt;NAME&gt;_FIELDSET_LABEL</code>. Only <code>basic</code> and <code>component</code> are
-defined, so a component whose <code>config.xml</code> uses any other unlabelled
-fieldset name shows the raw key as the tab title. The Members component,
-for instance, shows <code>COM_CONFIG_LOGIN_FIELDSET_LABEL</code>,
-<code>COM_CONFIG_PASSWORD_FIELDSET_LABEL</code>, and
-<code>COM_CONFIG_REGISTRATION_FIELDSET_LABEL</code> where names should be. The fields
-under those tabs work normally.</p>
-<h2 id="older-screenshots">Older screenshots</h2>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> The screenshots below came from the imported version of this
-page. They show the retired <strong>Hub</strong> component and call the toolbar button
-<strong>Parameters</strong>; the button is now called <strong>Options</strong>, and there is no Hub
-component. The pop-up they show is otherwise the same screen.</p>
-</aside>
-<p><img src="../../media/components-edit-registration-01.png" alt="The Components menu with a component selected" /></p>
-<p><img src="../../media/components-edit-registration-05.png" alt="The toolbar button that opens the options pop-up" /></p>
-<p><img src="../../media/components-edit-registration-06.png" alt="The component options pop-up" /></p>
-<p><img src="../../media/components-edit-registration-07.png" alt="The component options pop-up with the Save button" /></p>
+<p>The pop-up names each tab from the fieldset's <code>label</code> in <code>config.xml</code>, or,
+where there is none, from a language string built out of the fieldset name,
+<code>COM_CONFIG_&lt;NAME&gt;_FIELDSET_LABEL</code>. The configuration component defines
+that string only for <code>basic</code> and <code>component</code>, so any other unlabelled
+fieldset needs the component's own language file to define it. The Members
+component does, which is why its <strong>Login Settings</strong>, <strong>Password</strong> and
+<strong>Registration</strong> tabs have names. A component that does not shows the raw
+key as the tab title. The fields under such a tab work normally.</p>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 35f103b1b3</code> on 2026-09-10.</p>
@@ -260,9 +257,9 @@ component. The pop-up they show is otherwise the same screen.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

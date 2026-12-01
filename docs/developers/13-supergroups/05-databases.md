@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/supergroups/databases
-source-id: 3524
-modified: 2014-09-10
 -->
 # Databases
 
@@ -129,7 +126,7 @@ on the request.
 ## Using it
 
 The driver is the same one the rest of the CMS uses, so everything in
-[Database](../06-database.md) applies:
+[Database](../06-database/index.md) applies:
 
 ```php
 $database = \Hubzero\User\Group\Helper::getDbo();

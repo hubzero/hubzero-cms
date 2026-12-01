@@ -755,6 +755,12 @@ class plgProjectsPublications extends \Hubzero\Plugin\Plugin
 			return;
 		}
 
+		// Check for request forgeries (the remove buttons post the token)
+		if ($this->_task == 'deleteitem')
+		{
+			Request::checkToken();
+		}
+
 		// Parse props for curation
 		if ($this->_task == 'saveitem'
 			|| $this->_task == 'deleteitem'
@@ -795,7 +801,7 @@ class plgProjectsPublications extends \Hubzero\Plugin\Plugin
 		// Get curation
 		$pub->setCuration();
 
-		Event::trigger('publications.onBeforeSave', $pub);
+		Event::trigger('publications.onBeforeSave', array($pub));
 
 		// Make sure block exists, else redirect to status
 		if (!$pub->_curationModel->setBlock($block, $blockId))
@@ -815,11 +821,6 @@ class plgProjectsPublications extends \Hubzero\Plugin\Plugin
 				break;
 
 			case 'deleteitem':
-				// Require POST to prevent accidental deletion by crawlers
-				if (Request::method() !== 'POST')
-				{
-					App::abort(405, Lang::txt('PLG_PROJECTS_PUBLICATIONS_ERROR_METHOD_NOT_ALLOWED'));
-				}
 				$pub->_curationModel->deleteItem($this->_uid, $element);
 				break;
 
@@ -865,7 +866,7 @@ class plgProjectsPublications extends \Hubzero\Plugin\Plugin
 			? $pub->_curationModel->get('_message')
 			: Lang::txt(ucfirst($block) . ' information successfully saved');
 
-		Event::trigger('publications.onAfterSave', $pub);
+		Event::trigger('publications.onAfterSave', array($pub));
 
 		// Record action, notify team
 		$this->onAfterSave($pub);

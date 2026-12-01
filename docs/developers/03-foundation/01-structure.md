@@ -3,17 +3,13 @@ status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/foundation/structure
-source-id: 3438
-modified: 2015-07-06
-imported: 2026-09-09
 -->
 # Application structure
 
 A Hubzero installation is two trees and one entry point. `core/` is the
 platform as the release ships it. `app/` is everything that makes one hub
-different from another. `index.php` is the only file a web request ever
-reaches.
+different from another. `index.php` is the entry point for CMS page
+requests; the web server can serve static assets directly.
 
 Read this before you decide where to put anything. The `core`/`app` split
 decides whether your work survives an upgrade, and the lifecycle at the end
@@ -25,11 +21,10 @@ hubzero-cms/
     index.php       the single entry point
     core/           the platform
     app/            this hub
-    docs/           this documentation
+    docs/           this documentation, and its reference generators
     gh-pages/       the documentation site builder
-    tools/          linters and documentation generators
-    docker/         database containers used by the test suite
-    .github/        CI workflows
+    compose.yaml    a development hub in Docker; .docker/ holds its image
+    .github/        CI workflows, and the files about contributing
 ```
 
 Only the first three matter at runtime. The rest is repository furniture.
@@ -50,7 +45,7 @@ write belongs in it unless you are contributing the change back.
 | `templates/` | `kimera` (site), `kameleon` (administrator), plus `system`, `lucent` and `welcome`. |
 | `migrations/` | Platform migrations, the ones not owned by a single extension. |
 | `assets/` | Shared CSS, JavaScript and images, including `assets/js/hubzero.js`. |
-| `bin/` | `muse`, `composer`, `lessc`. |
+| `bin/` | `muse`, `composer`, `lessc`, and the linters under `lint/`. |
 | `vendor/` | Composer dependencies. Not in the repository; `composer install` creates it. |
 
 Refer to paths under here with the `PATH_CORE` constant, never a literal
@@ -73,8 +68,9 @@ inside it is that installation's.
 | `cache/` | Generated content, sub-divided by client: `admin`, `site`, `api`, `cli`. Nothing in it is precious. |
 | `logs/` | The hub's logs. |
 
-Only `config/` is created at install time. The others appear when something
-needs them, so a healthy hub can be missing most of this list.
+The installer creates the directories it needs; other directories appear
+as features use them. A healthy hub may not contain every directory listed
+above.
 
 Refer to paths under here with `PATH_APP`.
 

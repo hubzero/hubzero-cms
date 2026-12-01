@@ -1,6 +1,6 @@
 /**
  * @package    hubzero-cms
- * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @copyright  Copyright (c) 2005-2026 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
@@ -42,7 +42,7 @@
 	.com_kb .container .voting {
 		text-align: right;
 	}
-	.com_kb .container p.voting {
+	.com_kb .container .entry-voting {
 		float: right;
 		min-width: 10em;
 		margin: 0.7em 0 0.7em 0;
@@ -88,4 +88,17 @@
 	}
 	.com_kb .search-results-for a {
 		margin-left: 0.5em;
+	}
+	.com_kb .articles-group-title {
+		margin: 1.25em 0 0.25em 0;
+		font-size: 1.1em;
+	}
+	.com_kb .articles-group-title + .articles {
+		margin-top: 0;
+	}
+	/* A category and its subcategory list stack, whatever the template does with aside items */
+	.com_kb .aside ul.categories > li {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
 	}

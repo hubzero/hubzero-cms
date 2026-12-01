@@ -56,13 +56,31 @@ class Git
 		// Save upstream branch name
 		if (!isset($source))
 		{
-			$this->upstream = $this->call('rev-parse', array('--abbrev-ref', '--symbolic-full-name', '@{u}'));
-			$this->upstream = trim($this->upstream);
+			$this->upstream = trim((string) $this->call('rev-parse', array('--abbrev-ref', '--symbolic-full-name', '@{u}')));
+
+			// A checkout at a tag, or on a branch that follows nothing, has no
+			// upstream, and git says so on the same stream as the answer.
+			// Taken for a branch name, that message made an update compare
+			// HEAD with nothing and report the hub up to date.
+			if ($this->upstream === '' || preg_match('/^(fatal|error):/mi', $this->upstream))
+			{
+				$this->upstream = null;
+			}
 		}
 		else
 		{
 			$this->upstream = trim($source);
 		}
+	}
+
+	/**
+	 * Whether there is a branch to update from
+	 *
+	 * @return  bool
+	 **/
+	public function hasUpstream()
+	{
+		return !empty($this->upstream);
 	}
 
 	/**
@@ -314,6 +332,20 @@ class Git
 		{
 			// Move to the working tree dir (git 1.8.5 has a built in option for this...but we're still generally running 1.7.x)
 			chdir($this->workTree);
+
+			// Fetch first: merging the tracking ref as the last fetch left it
+			// would bring the checkout only as far as the last dry run looked
+			$fetch = trim($this->call('fetch'));
+
+			if (preg_match('/^(fatal|error):/mi', $fetch))
+			{
+				return array(
+					'status'  => 'fatal',
+					'message' => 'fetch failed: ' . preg_replace('/\s+/', ' ', $fetch),
+					'raw'     => $fetch
+				);
+			}
+
 			$arguments = array();
 
 			if (isset($source))
@@ -358,15 +390,12 @@ class Git
 			$response  = trim($response);
 			$return    = array();
 
-			if (substr($response, 0, 5) == 'fatal')
+			// Newer git puts hints before the line that says it refused, so
+			// look for that line anywhere in what it said
+			if (preg_match('/^(?:fatal|error): (.*)$/m', $response, $refusal))
 			{
 				$return['status']  = 'fatal';
-				$return['message'] = trim(substr($response, stripos($response, 'fatal') + 6));
-			}
-			else if (substr($response, 0, 5) == 'error')
-			{
-				$return['status']  = 'fatal';
-				$return['message'] = trim(substr($response, stripos($response, 'error') + 6));
+				$return['message'] = trim($refusal[1]);
 			}
 			else if (stripos($response, 'automatic merge failed') !== false)
 			{
@@ -384,8 +413,16 @@ class Git
 		else
 		{
 			// Be sure to fetch so we known we're up-to-date
-			$this->call('fetch');
+			$fetch = trim($this->call('fetch'));
 			$this->call('remote update');
+
+			// A fetch that could not reach or authenticate to the remote used to
+			// be ignored here, so the log below compared HEAD to a stale tracking
+			// ref and the caller reported "up to date". Surface it instead.
+			if (preg_match('/^(fatal|error):/mi', $fetch))
+			{
+				return array('fetch failed: ' . preg_replace('/\s+/', ' ', $fetch));
+			}
 
 			// Build arguments
 			$arguments = array(

@@ -198,17 +198,14 @@ defined('_HZEXEC_') or die();
 				?>
 			</div><!-- / .comment-attachments -->
 		<?php if ($this->group->published == 1) { ?>
-			<p class="comment-options">
+			<div class="comment-options">
 			<?php if ($this->config->get('access-manage-thread')
 				 || $this->config->get('access-delete-thread')
 				 || $this->config->get('access-edit-thread')
 				 || $this->config->get('access-delete-post')
 				 || $this->config->get('access-edit-post')) { ?>
 				<?php if ($this->comment->get('parent') && ($this->config->get('access-delete-post') || $this->comment->get('created_by') == User::get('id'))) { ?>
-					<form action="<?php echo Route::url($this->comment->link('delete')); ?>" method="post" class="inline-form">
-						<?php echo Html::input('token'); ?>
-						<button type="submit" class="icon-delete delete"><?php echo Lang::txt('PLG_GROUPS_FORUM_DELETE'); ?></button>
-					</form>
+					<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->comment->link('delete')); ?>" class="icon-delete delete" data-id="c<?php echo $this->comment->get('id'); ?>"><?php echo Lang::txt('PLG_GROUPS_FORUM_DELETE'); ?></button>
 				<?php } ?>
 				<?php if (($this->config->get('access-edit-thread') || $this->config->get('access-edit-post')) && $this->comment->get('created_by') == User::get('id')) { ?>
 					<a class="icon-edit edit" data-id="c<?php echo $this->comment->get('id'); ?>" href="<?php echo Route::url($this->comment->link('edit')); ?>"><!--
@@ -233,7 +230,7 @@ defined('_HZEXEC_') or die();
 					--><?php echo Lang::txt('PLG_GROUPS_FORUM_REPORT_ABUSE'); ?><!--
 				--></a>
 			<?php } ?>
-			</p>
+			</div>
 
 			<?php if (!$this->thread->get('closed') && $this->config->get('threading') == 'tree' && $this->depth < $this->config->get('threading_depth', 3)) { ?>
 				<div class="comment-add<?php if (Request::getInt('reply', 0) != $this->comment->get('id')) { echo ' hide'; } ?>" id="comment-form<?php echo $this->comment->get('id'); ?>">

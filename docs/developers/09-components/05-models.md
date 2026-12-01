@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/components/models
 -->
 # Models
 
@@ -136,7 +135,7 @@ Call the method to get the related rows,
 
 Lazily is the word to watch. Reading a relation as a property inside a loop
 over a list runs one query per row, and the page is slow for reasons the code
-does not show. See the [ORM](../06-database.md#orm) chapter for eager loading.
+does not show. See the [ORM](../06-database/04-orm.md) chapter for eager loading.
 
 ## Querying
 
@@ -162,7 +161,7 @@ state — which is why an administrator list controller passes
 straight into `ordered()` sorts by whatever request variable happens to carry
 that name, which is usually none, so the list comes back in the default order
 and nothing complains. Full details are in the
-[ORM](../06-database.md#orm) chapter.
+[ORM](../06-database/04-orm.md) chapter.
 
 ## Events a save fires
 
@@ -205,8 +204,8 @@ whatever you name.
 
 A plugin answering it is one class in
 `app/plugins/bookings/notify/notify.php` with its own migration. See
-[Events](../03-foundation/04-events.md), [Plugins](../10-plugins/README.md) and
-the [events reference](../../reference/events/README.md).
+[Events](../03-foundation/04-events.md), [Plugins](../10-plugins/index.md) and
+the [events reference](../../reference/events/index.md).
 
 The failure here is quiet in the usual way: a plugin whose directory exists
 but whose `#__extensions` row does not is never loaded, so the event fires,

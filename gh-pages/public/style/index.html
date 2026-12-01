@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -49,8 +49,8 @@ directly on GitHub, so everything here works in both places.</p>
 <h2 id="files-and-names">Files and names</h2>
 <ul>
 <li>One book per directory under <code>docs/</code>, listed in <code>gh-pages/site.json</code>.</li>
-<li>A book's landing page is its <code>README.md</code>. A section is a subdirectory with
-its own <code>README.md</code>. Every other <code>*.md</code> file is a chapter.</li>
+<li>A book's landing page is its <code>index.md</code>. A section is a subdirectory with
+its own <code>index.md</code>. Every other <code>*.md</code> file is a chapter.</li>
 <li>Name chapters with lowercase words separated by hyphens: <code>access-levels.md</code>.
 Where order matters, add a two-digit prefix: <code>01-requirements.md</code>. The
 prefix is dropped from the published URL.</li>
@@ -74,8 +74,7 @@ it; GitHub hides it.</p>
 status: reviewed
 reviewed-against: 2.4-main @ 0ebd2294a3
 reviewed: 2026-10-01
-source: https://help.hubzero.org/documentation/240/managers/components/kb
-modified: 2016-03-01
+screenshots: ok
 --&gt;
 </code></pre>
 <table>
@@ -88,7 +87,7 @@ modified: 2016-03-01
 <tbody>
 <tr>
 <td><code>status</code></td>
-<td><code>imported</code> (converted from help.hubzero.org, unreviewed), <code>merged</code> (imported, with material merged from an older version), <code>draft</code>, <code>reviewed</code> (checked against the code), <code>rewritten</code> (replaced wholesale after review), <code>generated</code> (produced by a script from the source tree)</td>
+<td><code>imported</code> (carried over from the earlier documentation, unreviewed), <code>merged</code> (imported, with material merged from an older version), <code>draft</code>, <code>reviewed</code> (checked against the code), <code>rewritten</code> (replaced wholesale after review), <code>generated</code> (produced by a script from the source tree)</td>
 </tr>
 <tr>
 <td><code>reviewed-against</code></td>
@@ -97,18 +96,6 @@ modified: 2016-03-01
 <tr>
 <td><code>reviewed</code></td>
 <td>Date of that review</td>
-</tr>
-<tr>
-<td><code>source</code></td>
-<td>Where an imported page came from</td>
-</tr>
-<tr>
-<td><code>source-id</code>, <code>modified</code>, <code>imported</code></td>
-<td>Bookkeeping from the import</td>
-</tr>
-<tr>
-<td><code>merged-from</code></td>
-<td>The documentation version merged into an imported page</td>
 </tr>
 <tr>
 <td><code>screenshots</code></td>
@@ -135,7 +122,7 @@ drifted; the <code>/status/</code> page counts what is left.</p>
 <ul>
 <li>Link to other pages with relative paths to the Markdown file:
 <code>[access levels](../users/access-levels.md)</code>. Linking to a directory reaches
-its <code>README.md</code>. Anchors work: <code>access-levels.md#viewing-levels</code>.</li>
+its <code>index.md</code>. Anchors work: <code>access-levels.md#viewing-levels</code>.</li>
 <li>Link to code in the repository with a relative path to the file:
 <code>[</code>Relational<code>](../core/libraries/Hubzero/Database/Relational.php)</code>. The
 site turns it into a GitHub link.</li>
@@ -203,8 +190,35 @@ everything else that is a list.</li>
 <li>Screenshots show the current template, cropped to the part that matters,
 with alt text that says what the picture shows.</li>
 </ul>
+<h2 id="write-for-someone-new-to-hubzero">Write for someone new to Hubzero</h2>
+<ul>
+<li>Open with the task, who the page is for, and what they need before
+starting. Link to a setup page instead of assuming they have a running
+hub, server access, or administrator permissions.</li>
+<li>Define project terms and abbreviations on first use, or link to their
+explanation. Distinguish CMS development from tool development and hub
+groups from permission groups.</li>
+<li>Explain whether a path is a URL on the reader's hub or a file on its
+server. For commands, name the working directory and whether they run on
+the host, in a container, or at a database prompt. Mark example values
+the reader must replace.</li>
+<li>Put the recommended reading or setup path first. Present alternative
+installation methods as choices, so readers do not perform all of them.</li>
+<li>After a procedure, describe what success looks like and link to the next
+task. For code fragments, state what surrounding files or registration
+they assume; label illustrative extensions that do not ship in the tree.</li>
+<li>Distinguish CMS features from integrations that require separate software.
+Describe access, visibility, approval, and session limits as configurable
+when they depend on the hub.</li>
+<li>Keep documentation import history out of ordinary task instructions.
+Preserve compatibility notes when they help someone using an older
+command or extension. Use metadata for review provenance.</li>
+<li>Link to the source of changing counts or limits, such as CI thresholds.
+If a recorded test result is useful, date it and make clear that it is a
+snapshot.</li>
+</ul>
 <h2 id="before-you-commit">Before you commit</h2>
-<pre><code class="language-bash">sh docs/_tools/docs/rebuild.sh
+<pre><code class="language-bash">sh docs/_tools/rebuild.sh
 </code></pre>
 <p>That regenerates the references, builds the site, checks every link, and
 runs the tests. Commit the rebuilt <code>gh-pages/public/</code> with the change; the
@@ -219,9 +233,9 @@ Pages workflow refuses a stale copy.</p>
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

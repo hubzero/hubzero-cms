@@ -2,11 +2,7 @@
 status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
-screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/spam
-source-id: 3418
-modified: 2014-11-20
-imported: 2026-09-09
+screenshots: ok
 -->
 # Spam
 
@@ -83,6 +79,8 @@ Signs a member account exists only to post spam:
 - Text stuffed with links in a field that rarely needs one.
 
 ## Turning the filters on
+
+![The Plug-in Manager filtered to the antispam group, with the six detectors that ship, all disabled](../media/spam-antispam-plugins.png)
 
 1. Go to **Extensions** > **Plug-in Manager**.
 2. Enable **Content - Antispam**. Nothing is checked without it, however
@@ -257,7 +255,7 @@ else, and only for a submitter who is not signed in: a ticket from a member
 goes straight through. The same check
 refuses a ticket containing five or more occurrences of `http://` — which
 misses `https://` entirely, so it catches almost nothing on the modern web.
-Recorded with the project.
+This is a known defect.
 
 **The registration CAPTCHA.** A CAPTCHA stops a script creating accounts. It
 does nothing about a human who registers and then posts advertising, and

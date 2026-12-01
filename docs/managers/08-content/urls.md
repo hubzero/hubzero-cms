@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 35f103b1b3
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/managers/content/urls
-source-id: 3369
-imported: 2026-09-09
 -->
 # URLs
 
@@ -43,7 +40,7 @@ Configuration**, on the **Site** tab, under **SEO Settings**.
 | **Unicode Aliases** | No | Lets aliases hold non-ASCII characters instead of transliterating them. |
 
 These are also listed in the
-[global configuration reference](../../reference/configuration/README.md).
+[global configuration reference](../../reference/configuration/index.md).
 
 Leave these alone. The shipped values are the ones a hub wants: friendly URLs
 on, rewriting on, everything else off.

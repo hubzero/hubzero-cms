@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/plugins/structure
 -->
 # Structure
 
@@ -173,7 +172,7 @@ namespaced file usually *works*, because the alias autoloader falls back to
 the last segment of the class name, and then fails later in a handful of
 specific situations. Read [Facades](../03-foundation/06-facades.md#importing-a-facade)
 for which ones, and run
-`php docs/_tools/lint/missing-facade-imports.php app/plugins/bookings/notify` before
+`php core/bin/lint/missing-facade-imports.php app/plugins/bookings/notify` before
 you ship.
 
 ## The entry guard

@@ -22,7 +22,7 @@ if ($group->get('published') == 1 && !User::isGuest())
 	if (in_array(User::get('id'), $members))
 	{
 		$status  = 'member';
-		$options = '<form action="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" method="post" class="inline-form">' . Html::input('token') . '<button type="submit" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '</button></form>';
+		$options = '<button type="submit" form="hz-post-action" formaction="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '</button>';
 
 		$managers = $group->get('managers');
 		if (in_array(User::get('id'), $managers))
@@ -39,12 +39,12 @@ if ($group->get('published') == 1 && !User::isGuest())
 		if (in_array(User::get('id'), $invitees))
 		{
 			$status  = 'invitee';
-			$options = ' <form action="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" method="post" class="inline-form">' . Html::input('token') . '<button type="submit" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_DECLINE') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_DECLINE') . '</button></form>';
+			$options = ' <button type="submit" form="hz-post-action" formaction="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_DECLINE') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_DECLINE') . '</button>';
 		}
 		elseif (in_array(User::get('id'), $applicants))
 		{
 			$status  = 'pending';
-			$options = '<form action="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" method="post" class="inline-form">' . Html::input('token') . '<button type="submit" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '</button></form>';
+			$options = '<button type="submit" form="hz-post-action" formaction="' . Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=cancel') .'" class="cancel tooltips" title="' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '">' . Lang::txt('COM_GROUPS_TOOLBAR_CANCEL') . '</button>';
 		}
 	}
 }
@@ -127,7 +127,7 @@ $published = ($group->get('published')) ? true : false;
 					<?php if ($status == 'pending') : ?>
 						<?php echo Lang::txt('Membership request requires approval.'); ?>
 					<?php elseif ($status == 'invitee') : ?>
-						<a class="btn btn-success accept tooltips" href="<?php echo Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=accept'); ?>" title="<?php echo Lang::txt('COM_GROUPS_TOOLBAR_ACCEPT'); ?>"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_ACCEPT'); ?></a>
+						<button type="submit" form="hz-post-action" formaction="<?php echo Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=accept'); ?>" class="btn btn-success accept tooltips" title="<?php echo Lang::txt('COM_GROUPS_TOOLBAR_ACCEPT'); ?>"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_ACCEPT'); ?></button>
 					<?php else : ?>
 						<div>
 							<div>
@@ -196,7 +196,15 @@ $published = ($group->get('published')) ? true : false;
 								<?php echo Lang::txt('COM_GROUPS_INFO_JOIN_POLICY'); ?>
 							</div>
 							<div class="join-group">
-								<a class="btn btn-success" href="<?php echo Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=join'); ?>" aria-label="<?php echo Lang::txt('COM_GROUPS_TOOLBAR_JOIN') . ': ' . $this->escape(stripslashes($group->get('description'))) . ' (' . $this->escape($group->get('cn')) . ')'; ?>"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_JOIN'); ?></a>
+								<?php
+								$joinUrl   = Route::url('index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=join');
+								$joinLabel = Lang::txt('COM_GROUPS_TOOLBAR_JOIN') . ': ' . $this->escape(stripslashes($group->get('description'))) . ' (' . $this->escape($group->get('cn')) . ')';
+								?>
+								<?php if (!$group->get('join_policy')) : ?>
+									<button type="submit" form="hz-post-action" formaction="<?php echo $joinUrl; ?>" class="btn btn-success" aria-label="<?php echo $joinLabel; ?>"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_JOIN'); ?></button>
+								<?php else : ?>
+									<a class="btn btn-success" href="<?php echo $joinUrl; ?>" aria-label="<?php echo $joinLabel; ?>"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_JOIN'); ?></a>
+								<?php endif; ?>
 							</div>
 						</div>
 					<?php elseif ($group->get('join_policy') == 3) : ?>

@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/foundation/facades
 -->
 # Facades
 
@@ -187,9 +186,9 @@ sweep of both trees before the alias autoloader answers.
 ### The linter
 
 ```bash
-php docs/_tools/lint/missing-facade-imports.php            # scans components, plugins, modules, libraries
-php docs/_tools/lint/missing-facade-imports.php --fix      # inserts the missing use statements
-php docs/_tools/lint/missing-facade-imports.php core/components/com_booking
+php core/bin/lint/missing-facade-imports.php            # scans components, plugins, modules, libraries
+php core/bin/lint/missing-facade-imports.php --fix      # inserts the missing use statements
+php core/bin/lint/missing-facade-imports.php core/components/com_booking
 ```
 
 Paths are relative to the repository root. With no path it scans

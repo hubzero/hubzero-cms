@@ -150,12 +150,17 @@ class Solr extends SiteController
 		}
 		// A bogus/stale type id resolves to false (no such SearchComponent), so
 		// normalize it to null and fall through to an all-types search rather
-		// than reading ->filters on a boolean.
+		// than reading ->filters on a boolean. The id is dropped as well, so
+		// the view and pagination treat it as the all-types search it is.
 		$typeComponent = null;
 		if ($type != null)
 		{
 			$loaded = SearchComponent::one($type);
 			$typeComponent = is_object($loaded) ? $loaded : null;
+			if (!$typeComponent)
+			{
+				$type = null;
+			}
 		}
 		if ($typeComponent)
 		{
@@ -382,11 +387,11 @@ class Solr extends SiteController
 					}
 				}
 
-				// Do some filtering
-				$snippet = str_replace("\n", '', $snippet);
-				$snippet = str_replace("\r", '', $snippet);
-				$snippet = str_replace("<br/>", '', $snippet);
-				$snippet = str_replace("<br>", '', $snippet);
+				// Do some filtering. A line break in the source is the space
+				// between two words, so it becomes one rather than nothing -
+				// "took four\nof us" was coming out as "took fourof us".
+				$snippet = str_replace(array("<br/>", "<br />", "<br>"), ' ', $snippet);
+				$snippet = preg_replace('/\s+/u', ' ', $snippet);
 				$snippet = \Hubzero\Utility\Str::excerpt($snippet, $terms, $radius = 500, $ellipsis = '…');
 				$snippet = \Hubzero\Utility\Str::highlight($snippet, $terms, $highlightOptions);
 				$result['snippet'] = trim($snippet);

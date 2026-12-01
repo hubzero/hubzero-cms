@@ -3,9 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 91d03d0a23
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/240/webdevs/templates/migrations
-source-id: 3504
-modified: 2019-03-13
 -->
 # Migrations
 
@@ -52,7 +49,7 @@ app/templates/northgate/
 scans every directory under `core/templates` and `app/templates` for a
 `migrations` subdirectory, alongside the component, module and plugin trees.
 
-> **Note:** See the [migrations chapter](../06-database.md#migrations) for
+> **Note:** See the [migrations chapter](../06-database/03-migrations.md) for
 > the file naming rules, the `up()`/`down()` contract and how to run them.
 
 ## The smallest one that works

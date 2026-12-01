@@ -50,6 +50,9 @@ class Attachments extends SiteController
 	 */
 	public function createTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Push through to a different method if
 		// being created via AJAX
 		if (Request::getInt('no_html', 0))
@@ -105,6 +108,9 @@ class Attachments extends SiteController
 			App::abort(403, Lang::txt('COM_RESOURCES_ALERTNOTAUTH'));
 		}
 
+		// Attachments take the parent's access and group rather than being
+		// public until someone edits them a second time
+		$parentRow = Entry::oneOrNew($pid);
 		if ($resource->isNew())
 		{
 			// Create new record
@@ -116,7 +122,8 @@ class Attachments extends SiteController
 				'published'    => 1,
 				'publish_up'   => Date::toSql(),
 				'standalone'   => 0,
-				'access'       => 0,
+				'access'       => (int) $parentRow->get('access', 0),
+				'group_owner'  => $parentRow->get('group_owner', ''),
 				'path'         => 'http://', // make sure no path is specified just yet
 				'type'         =>  11
 			));
@@ -146,6 +153,9 @@ class Attachments extends SiteController
 	 */
 	public function ajaxCreateTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Ensure we have an ID to work with
 		$pid = strtolower(Request::getInt('pid', 0));
 		$resourceTitle = Request::getString('resource-title');
@@ -207,6 +217,9 @@ class Attachments extends SiteController
 			App::abort(403, Lang::txt('COM_RESOURCES_ALERTNOTAUTH'));
 		}
 
+		// Attachments take the parent's access and group rather than being
+		// public until someone edits them a second time
+		$parentRow = Entry::oneOrNew($pid);
 		if ($resource->isNew())
 		{
 			// Create new record
@@ -218,7 +231,8 @@ class Attachments extends SiteController
 				'published'    => 1,
 				'publish_up'   => Date::toSql(),
 				'standalone'   => 0,
-				'access'       => 0,
+				'access'       => (int) $parentRow->get('access', 0),
+				'group_owner'  => $parentRow->get('group_owner', ''),
 				'path'         => Request::getString('url', 'http://'),
 				'type'         => 11
 			));
@@ -287,6 +301,9 @@ class Attachments extends SiteController
 	 */
 	public function ajaxUploadTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Ensure we have an ID to work with
 		$pid = strtolower(Request::getInt('pid', 0));
 		if (!$pid)
@@ -369,6 +386,9 @@ class Attachments extends SiteController
 			$filename .= rand(10, 99);
 		}*/
 
+		// Attachments take the parent's access and group rather than being
+		// public until someone edits them a second time
+		$parentRow = Entry::oneOrNew($pid);
 		// Instantiate a new resource object
 		$resource = Entry::blank()->set(array(
 			'title'        => $filename . '.' . $ext,
@@ -378,7 +398,8 @@ class Attachments extends SiteController
 			'published'    => 1,
 			'publish_up'   => Date::toSql(),
 			'standalone'   => 0,
-			'access'       => 0,
+			'access'       => (int) $parentRow->get('access', 0),
+			'group_owner'  => $parentRow->get('group_owner', ''),
 			'path'         => '', // make sure no path is specified just yet
 			'type'         => $this->_getChildType($filename . '.' . $ext)
 		));
@@ -517,6 +538,9 @@ class Attachments extends SiteController
 	 */
 	public function reorderTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Incoming
 		$id   = Request::getInt('id', 0);
 		$pid  = Request::getInt('pid', 0);
@@ -576,6 +600,9 @@ class Attachments extends SiteController
 	 */
 	public function renameTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Incoming
 		$id   = Request::getInt('id', 0);
 		$name = Request::getString('name', '');
@@ -607,6 +634,9 @@ class Attachments extends SiteController
 	 */
 	public function saveTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		if (Request::getInt('no_html', 0))
 		{
 			return $this->ajaxUploadTask();
@@ -657,6 +687,9 @@ class Attachments extends SiteController
 			$file['name'] .= '.' . $ext;
 		}
 
+		// Attachments take the parent's access and group rather than being
+		// public until someone edits them a second time
+		$parentRow = Entry::oneOrNew($pid);
 		// Instantiate a new resource object
 		$resource = Entry::blank()->set(array(
 			'title'        => $file['name'],
@@ -666,7 +699,8 @@ class Attachments extends SiteController
 			'published'    => 1,
 			'publish_up'   => Date::toSql(),
 			'standalone'   => 0,
-			'access'       => 0,
+			'access'       => (int) $parentRow->get('access', 0),
+			'group_owner'  => $parentRow->get('group_owner', ''),
 			'path'         => '', // make sure no path is specified just yet
 			'type'         => $this->_getChildType($file['name'])
 		));
@@ -800,6 +834,9 @@ class Attachments extends SiteController
 	 */
 	public function deleteTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Incoming parent ID
 		$pid = Request::getInt('pid', 0);
 		if (!$pid)
@@ -893,6 +930,9 @@ class Attachments extends SiteController
 	 */
 	public function accessTask()
 	{
+		// Check for request forgeries
+		Request::checkToken(['get', 'post']);
+
 		// Incoming parent ID
 		$pid = Request::getInt('pid', 0);
 		if (!$pid)

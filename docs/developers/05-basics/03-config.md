@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/basics/config
 -->
 # Config
 
@@ -80,7 +79,7 @@ and `foreach` work on it.
 > rest of this request and nothing else. The administrator's Global
 > Configuration screen is what writes the files back.
 
-The [configuration reference](../../reference/configuration/README.md) lists
+The [configuration reference](../../reference/configuration/index.md) lists
 every option the tree declares.
 
 ## Component configuration

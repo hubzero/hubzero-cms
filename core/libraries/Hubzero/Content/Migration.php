@@ -1,7 +1,7 @@
 <?php
 /**
  * @package    framework
- * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @copyright  Copyright (c) 2005-2026 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
@@ -121,7 +121,8 @@ class Migration
 					}
 
 					// Does the directory conform to extension naming conventions?
-					if (strstr($directory, '.') || strstr($directory, ' '))
+					// Skip soft-deleted/disabled dirs prefixed with '_'.
+					if (strstr($directory, '.') || strstr($directory, ' ') || $directory[0] === '_')
 					{
 						continue;
 					}
@@ -147,7 +148,7 @@ class Migration
 
 				foreach ($directories as $directory)
 				{
-					if (!is_dir($base . DS . $directory))
+					if (!is_dir($base . DS . $directory) || $directory[0] === '_')
 					{
 						continue;
 					}
@@ -157,7 +158,8 @@ class Migration
 					foreach ($subdirectories as $subdirectory)
 					{
 						// Does the directory conform to extension naming conventions?
-						if (strstr($subdirectory, '.') || strstr($subdirectory, ' '))
+						// Skip soft-deleted/disabled dirs prefixed with '_'.
+						if (strstr($subdirectory, '.') || strstr($subdirectory, ' ') || $subdirectory[0] === '_')
 						{
 							continue;
 						}
@@ -919,10 +921,14 @@ class Migration
 	/**
 	 * Derive the expected namespace from a migration file path
 	 *
+	 * This is the namespace a migration must declare for the runner to find
+	 * its class, so the administrator's migration list resolves classes with
+	 * it too.
+	 *
 	 * @param   string  $path  Full path to migration file
 	 * @return  string|null  Expected namespace or null if cannot determine
 	 */
-	private function deriveNamespaceFromPath($path)
+	public static function deriveNamespaceFromPath($path)
 	{
 		// Get the path relative to PATH_ROOT
 		$relativePath = str_replace(PATH_ROOT . DS, '', $path);
@@ -965,7 +971,7 @@ class Migration
 				if (isset($parts[1]))
 				{
 					$name = preg_replace('/^com_/', '', $parts[1]);
-					$namespace[] = $this->studlyCase($name);
+					$namespace[] = self::studlyCase($name);
 				}
 				$namespace[] = 'Migrations';
 				break;
@@ -976,7 +982,7 @@ class Migration
 				if (isset($parts[1]))
 				{
 					$name = preg_replace('/^mod_/', '', $parts[1]);
-					$namespace[] = $this->studlyCase($name);
+					$namespace[] = self::studlyCase($name);
 				}
 				$namespace[] = 'Migrations';
 				break;
@@ -986,11 +992,11 @@ class Migration
 				$namespace[] = 'Plugins';
 				if (isset($parts[1]))
 				{
-					$namespace[] = $this->studlyCase($parts[1]);
+					$namespace[] = self::studlyCase($parts[1]);
 				}
 				if (isset($parts[2]))
 				{
-					$namespace[] = $this->studlyCase($parts[2]);
+					$namespace[] = self::studlyCase($parts[2]);
 				}
 				$namespace[] = 'Migrations';
 				break;
@@ -1000,7 +1006,7 @@ class Migration
 				$namespace[] = 'Templates';
 				if (isset($parts[1]))
 				{
-					$namespace[] = $this->studlyCase($parts[1]);
+					$namespace[] = self::studlyCase($parts[1]);
 				}
 				$namespace[] = 'Migrations';
 				break;
@@ -1018,7 +1024,7 @@ class Migration
 	 * @param   string  $value  The string to convert
 	 * @return  string
 	 */
-	private function studlyCase($value)
+	private static function studlyCase($value)
 	{
 		$value = ucwords(str_replace(['-', '_'], ' ', $value));
 		return str_replace(' ', '', $value);

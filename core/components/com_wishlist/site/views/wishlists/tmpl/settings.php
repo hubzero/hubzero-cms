@@ -132,10 +132,7 @@ if (!$this->wishlist->isPublic() && !$this->wishlist->access('manage')) { ?>
 								<td><?php echo count($members); ?></td>
 								<td>
 									<?php if ($n>1 && !in_array($groups[$i], $native['groups'])) { ?>
-										<form action="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&group='.$groups[$i]); ?>" method="post" class="inline-form">
-											<?php echo Html::input('token'); ?>
-											<button type="submit" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
-										</form>
+										<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&group='.$groups[$i]); ?>" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
 									<?php } ?>
 								</td>
 							</tr>
@@ -202,10 +199,7 @@ if (!$this->wishlist->isPublic() && !$this->wishlist->access('manage')) { ?>
 								<td><?php echo $this->escape($kuser->get('username')); ?></td>
 								<td>
 									<?php if ($n> 1 && !in_array($individuals[$i], $native['individuals'])) { ?>
-										<form action="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&user=' . $individuals[$i]); ?>" method="post" class="inline-form">
-											<?php echo Html::input('token'); ?>
-											<button type="submit" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
-										</form>
+										<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&user=' . $individuals[$i]); ?>" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
 									<?php } ?>
 								</td>
 							</tr>
@@ -273,10 +267,7 @@ if (!$this->wishlist->isPublic() && !$this->wishlist->access('manage')) { ?>
 									<td><?php echo $this->escape($quser->get('name')); ?></td>
 									<td><?php echo $this->escape($quser->get('username')); ?></td>
 									<td>
-										<form action="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&user=' . $advisory[$i]); ?>" method="post" class="inline-form">
-											<?php echo Html::input('token'); ?>
-											<button type="submit" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
-										</form>
+										<button type="submit" form="hz-post-action" formaction="<?php echo Route::url($this->wishlist->link('savesettings') . '&action=delete&user=' . $advisory[$i]); ?>" class="delete"><?php echo Lang::txt('COM_WISHLIST_OPTION_REMOVE'); ?></button>
 									</td>
 								</tr>
 								<?php

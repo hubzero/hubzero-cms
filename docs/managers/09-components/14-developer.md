@@ -194,7 +194,7 @@ A logged-in reader's own active tokens are listed on those pages, so the
 examples can be tried as they are read. See
 [REST API](../../developers/16-api.md) in the developers book for how the
 documentation is produced and how to add to it, and the
-[API reference](../../reference/api/README.md) for the same endpoint list in
+[API reference](../../reference/api/index.md) for the same endpoint list in
 these pages.
 
 ### `/developer/api/applications`
@@ -266,7 +266,7 @@ namespace, so every one of them is *Unknown command*. Use the **Revoke
 Application Tokens** button on the administrator screen instead, which is
 per-application rather than hub-wide, and delete
 `app/cache/api/documentation.json` to force the documentation to regenerate.
-Recorded with the project.
+This is a known defect.
 
 ## What does not work
 

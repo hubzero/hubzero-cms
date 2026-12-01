@@ -3,12 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ e097e0236d
 reviewed: 2026-09-10
 screenshots: none
-source: https://help.hubzero.org/documentation/22/toolsnewdocs/process
-source-id: 2853
-modified: 2025-01-31
-imported: 2026-09-09
-merged-from: 2.2
-source-state: unpublished
 -->
 # The contribution process
 
@@ -55,6 +49,8 @@ Start the contribution flow on the hub and choose the tool contribution type,
 or go straight to `/tools/create`. The form asks for a tool alias of 3 to 15
 alphanumeric characters, which becomes the tool's directory name and cannot be
 changed afterwards. Everything else on the form can be changed later.
+
+![The Register Tool form: the alias, title, version and one-line summary, with the note that the alias cannot be changed later](../../managers/media/tools-register.png)
 
 Two of the choices decide how the rest of your work looks:
 
@@ -120,6 +116,8 @@ status page to say that it is ready to install. The state becomes
 **Uploaded**.
 
 ## Testing and approving
+
+![The status page of an installed tool: the Launch tool button under What's next?, and the links to approve the tool or to report new code](../../managers/media/tools-status-installed.png)
 
 After the administrator installs the tool, the status page offers a **Launch
 tool** button. Use it and run the tool the way a member would. Each time you

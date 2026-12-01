@@ -2,7 +2,6 @@
 status: rewritten
 reviewed-against: 2.4-main @ 348f0057c2
 reviewed: 2026-09-10
-source: https://help.hubzero.org/documentation/240/webdevs/components/controllers
 -->
 # Controllers
 
@@ -90,7 +89,7 @@ The failure is worth picturing, because it is the most common one in this
 tree: the file parses, the page loads, and one branch — the error path, the
 "you already have a reservation" path — dies with
 `Class "Components\Bookings\Site\Controllers\Lang" not found`. Run
-`php docs/_tools/lint/missing-facade-imports.php` rather than waiting to find out.
+`php core/bin/lint/missing-facade-imports.php` rather than waiting to find out.
 
 > **Warning:** Not every facade exists in every client. `Toolbar` and
 > `Submenu` are declared only in

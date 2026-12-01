@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
-  <link rel="stylesheet" href="../../../assets/site.css?v=8a405e6d">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
 </head>
 <body class="site-doc">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -41,8 +41,11 @@
         <a class="rail__book" href="../../index.html">Hub managers</a>
         <nav aria-label="Hub managers contents">
 <ul class="tree">
-<li class="tree__leaf"><a class="tree__link" href="../../installing/index.html">Installing a hub</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../getting-started/index.html">Getting started</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/administrator-interface/index.html">The administrator interface</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/first-week/index.html">The first week with a new hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/how-a-hub-fits-together/index.html">How a hub fits together</a></li>
+</ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../advancedsetup/index.html">Integrations</a></li>
 <li class="tree__section"><details><summary><a class="tree__link" href="../../maintenance/index.html">Daily Maintenance</a></summary><ul class="tree">
 <li class="tree__leaf"><a class="tree__link" href="../../maintenance/approvingcontent/index.html">Approving Content</a></li>
@@ -71,7 +74,6 @@
 <li class="toc__item toc__item--l2"><a href="#what-moved-where">What moved where</a></li>
 <li class="toc__item toc__item--l2"><a href="#ldap">LDAP</a></li>
 <li class="toc__item toc__item--l2"><a href="#where-members-land-after-signing-in">Where members land after signing in</a></li>
-<li class="toc__item toc__item--l2"><a href="#older-screenshots">Older screenshots</a></li>
 </ol></li>
 <li class="tree__leaf"><a class="tree__link" href="../registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../components/index.html">Components</a></li>
@@ -84,7 +86,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../users/members/index.html">Members</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/registration/index.html">Registration</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/memberimport/index.html">Member import</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import (archive)</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../users/memberimportarchive/index.html">Member import: changes from earlier instructions</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/groups/index.html">Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accessgroups/index.html">Access Groups</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../users/accesslevels/index.html">Access Levels</a></li>
@@ -155,7 +157,11 @@
 <li class="tree__leaf"><a class="tree__link" href="../../extensions/extension-manager/index.html">Extension Manager</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../spam/index.html">Spam</a></li>
-<li class="tree__leaf"><a class="tree__link" href="../../security/index.html">Security considerations</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../security/index.html">Security considerations</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../security/questions/index.html">Security questions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/operating-system/index.html">Operating system hardening</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../security/hardening-the-cms/index.html">Hardening the CMS</a></li>
+</ul></details></li>
 </ul>
         </nav>
       </details>
@@ -263,6 +269,7 @@ someone in a group is done from
 <a href="../../users/accessgroups/index.html">Access groups</a>.</p>
 <h2 id="the-screen">The screen</h2>
 <p>Open <strong>Site &gt; Global Configuration</strong> from the administrator menu.</p>
+<figure class="figure"><a href="../../media/config-global.png"><img src="../../media/config-global.png" alt="Global Configuration open on its Site tab: Site Settings down the left, SEO Settings and Cookie Settings down the right, and the Site, System, Server, API, Permissions and Text Filters tabs above them" loading="lazy"></a><figcaption>Global Configuration open on its Site tab: Site Settings down the left, SEO Settings and Cookie Settings down the right, and the Site, System, Server, API, Permissions and Text Filters tabs above them</figcaption></figure>
 <h3 id="toolbar">Toolbar</h3>
 <ul>
 <li><strong>Save</strong> — write the changes and stay on the screen.</li>
@@ -642,7 +649,7 @@ submit.</p>
 library in the tree consults it when content is saved, so <strong>No Filtering</strong>
 and <strong>Default Black List</strong> are indistinguishable in effect. The screen
 looks like the most important one here and it is not a control at all. See
-<a href="../../security/index.html#text-filters">Security</a>.</p>
+<a href="../../security/hardening-the-cms/index.html#text-filters">Security</a>.</p>
 </aside>
 <h2 id="what-moved-where">What moved where</h2>
 <table>
@@ -709,6 +716,7 @@ view:</p>
 <li>Set <strong>Logout Redirect</strong> in the same place if you want a different
 destination after signing out.</li>
 </ol>
+<figure class="figure"><a href="../../media/config-login-menu-item.png"><img src="../../media/config-login-menu-item.png" alt="The login menu item open for editing, with Login Redirect at the top of its Basic Options" loading="lazy"></a><figcaption>The login menu item open for editing, with Login Redirect at the top of its Basic Options</figcaption></figure>
 <p>A path that starts with <code>/</code> is treated as internal and the hub prefixes the
 site root. The same menu item also carries the login and logout
 descriptions and images.</p>
@@ -730,17 +738,6 @@ descriptions and images.</p>
 		}
 		$defaultReturn = base64_encode($defaultReturn);
 </code></pre>
-<h2 id="older-screenshots">Older screenshots</h2>
-<aside class="admonition admonition--note">
-<p><strong>Note:</strong> The four images below came from the imported version of this
-page. They show the retired <strong>Hub</strong> component and its parameters pop-up,
-which no longer exist in Hubzero 2.4. They are kept only until the
-screenshot pass replaces them; do not follow the steps they show.</p>
-</aside>
-<p><img src="../../media/hub-edit-registration-01.png" alt="The Components menu with the retired Hub component selected" /></p>
-<p><img src="../../media/hub-edit-hubconfig-00.png" alt="The Parameters button in the retired Hub component's toolbar" /></p>
-<p><img src="../../media/hub-edit-hubconfig-02.png" alt="The retired Hub parameters pop-up showing a Login Return URL field" /></p>
-<p><img src="../../media/hub-edit-hubconfig-03.png" alt="The retired Hub parameters pop-up with the Save button" /></p>
 
         </div>
         <p class="stamp">Rewritten and checked against <code>2.4-main @ 35f103b1b3</code> on 2026-09-10.</p>
@@ -754,9 +751,9 @@ screenshot pass replaces them; do not follow the steps they show.</p>
   </div>
 
   <footer class="site-footer">
-    <p>© 2026 Purdue University. The documentation is <a href="../../../license/index.html">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
   </footer>
 
-  <script src="../../../assets/search.js?v=8a405e6d" defer></script>
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
 </body>
 </html>

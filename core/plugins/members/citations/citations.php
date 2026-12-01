@@ -679,8 +679,8 @@ class plgMembersCitations extends \Hubzero\Plugin\Plugin
 	 */
 	private function deleteAction()
 	{
-		// Guard against request forgeries (the links below carry the token)
-		Request::checkToken(['get', 'post']);
+		// Check for request forgeries
+		Request::checkToken();
 
 		// Check if they're logged in
 		if (User::isGuest())
@@ -935,8 +935,8 @@ class plgMembersCitations extends \Hubzero\Plugin\Plugin
 	 */
 	private function publishAction()
 	{
-		// Guard against request forgeries (the links below carry the token)
-		Request::checkToken(['get', 'post']);
+		// Check for request forgeries
+		Request::checkToken();
 
 		$id = Request::getInt('cid', 0);
 		$citationIDs = Request::getString('citationIDs', '');
@@ -1069,8 +1069,11 @@ class plgMembersCitations extends \Hubzero\Plugin\Plugin
 	 */
 	private function loginAction()
 	{
+		// A posted action can't be replayed by the GET that follows login
+		$action = (Request::method() == 'POST') ? '' : '&action=' . $this->action;
+
 		App::redirect(
-			Route::url('index.php?option=com_users&view=login&return=' . base64_encode(Route::url($this->member->link() . '&active=' . $this->_name . '&action=' . $this->action, false, true))),
+			Route::url('index.php?option=com_users&view=login&return=' . base64_encode(Route::url($this->member->link() . '&active=' . $this->_name . $action, false, true))),
 			Lang::txt('PLG_MEMBERS_CITATIONS_NOT_LOGGEDIN'),
 			'warning'
 		);

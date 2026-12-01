@@ -3,10 +3,6 @@ status: rewritten
 reviewed-against: 2.4-main @ 42a7a5b5c7
 reviewed: 2026-09-10
 screenshots: ok
-source: https://help.hubzero.org/documentation/240/users/dashboard
-source-id: 3311
-modified: 2013-02-15
-imported: 2026-09-09
 -->
 # Member dashboard
 
@@ -67,7 +63,7 @@ Projects** off the dashboard does not touch your projects.
   and release. The other modules move out of the way.
 - **Resize.** Drag the bottom-right corner of a module.
 
-![Dragging a module to a new position](media/dashboard-rearrange.png)
+![The member dashboard: modules in columns, each with a title bar to drag it by, and settings and remove icons on the ones that have them](media/dashboard-modules.png)
 
 Both are saved as soon as you let go.
 

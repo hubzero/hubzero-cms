@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation overview · System administrators · Hubzero Documentation</title>
+  <meta name="description" content="How installing a hub goes: what it needs, preparing the server on your system&#x27;s page, then installing the hub.">
+  <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/sysadmins/installing/">
+  <link rel="icon" href="../../assets/hubzero-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css?v=bb8696b6">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="brand" href="../../index.html">
+      <img class="brand__mark" src="../../assets/hubzero-mark.svg" alt="" aria-hidden="true">
+      <span class="brand__name">Hubzero</span>
+      <span class="brand__version">2.4</span>
+    </a>
+    <form class="search" role="search" data-index="../../search-index.json" data-base="../../">
+      <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">Search the documentation</label>
+      <input class="search__input" id="search-input" type="search" name="q" placeholder="Search the documentation" autocomplete="off">
+      <ul class="search__results" hidden></ul>
+    </form>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../docs/index.html">About</a>
+      <a href="../../status/index.html">Status</a>
+      <a href="https://github.com/hubzero/hubzero-cms">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc">
+    <aside class="rail">
+      <details class="rail__fold">
+        <summary class="rail__summary">In this book</summary>
+        <a class="rail__book" href="../index.html">System administrators</a>
+        <nav aria-label="System administrators contents">
+<ul class="tree">
+<li class="tree__leaf"><a class="tree__link is-active" href="index.html" aria-current="page">Installation overview</a><ol class="toc">
+<li class="toc__item toc__item--l2"><a href="#choose-an-installation-path">Choose an installation path</a></li>
+<li class="toc__item toc__item--l2"><a href="#before-you-begin">Before you begin</a></li>
+<li class="toc__item toc__item--l2"><a href="#what-every-system-needs">What every system needs</a></li>
+<li class="toc__item toc__item--l2"><a href="#what-installing-does">What installing does</a></li>
+<li class="toc__item toc__item--l2"><a href="#what-was-tested">What was tested</a></li>
+</ol></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../preparing/index.html">Preparing the server</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../preparing/debian-12/index.html">Preparing a Debian 12 server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/debian-13/index.html">Preparing a Debian 13 server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/ubuntu-22-04-lts/index.html">Preparing an Ubuntu 22.04 LTS server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/ubuntu-24-04-lts/index.html">Preparing an Ubuntu 24.04 LTS server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/ubuntu-26-04-lts/index.html">Preparing an Ubuntu 26.04 LTS server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/enterprise-linux-8/index.html">Preparing an Enterprise Linux 8 server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/enterprise-linux-9/index.html">Preparing an Enterprise Linux 9 server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/enterprise-linux-10/index.html">Preparing an Enterprise Linux 10 server</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/docker/index.html">Preparing a server for FrankenPHP in Docker</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../preparing/other-linux/index.html">Preparing any other Linux server</a></li>
+</ul></details></li>
+<li class="tree__leaf"><a class="tree__link" href="../installing-the-hub/index.html">Installing the hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../upgrading/index.html">Upgrading a hub</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../docker-image/index.html">A self-contained hub in Docker</a></li>
+</ul>
+        </nav>
+      </details>
+      <script>if (window.matchMedia("(min-width: 841px)").matches) { document.querySelector(".rail__fold").open = true; }</script>
+    </aside>
+
+    <main id="main-content" class="article-wrap" tabindex="-1">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html">Home</a><span class="crumbs__sep" aria-hidden="true">/</span><a href="../index.html">System administrators</a><span class="crumbs__sep" aria-hidden="true">/</span><span aria-current="page">Installation overview</span></nav>
+      <article class="article">
+        <header class="article__header">
+          <p class="eyebrow">System administrators</p>
+          <h1>Installation overview</h1>
+        </header>
+        
+        <div class="prose">
+<p>A hub runs on a Linux server with PHP 8.2, MariaDB, and a web server in front
+of PHP. This guide installs the Hubzero CMS: the website and its
+administrator interface. Tool execution and other integrations need
+separate services; see <a href="../../docs/index.html#what-the-cms-includes">What the CMS includes</a>.</p>
+<h2 id="choose-an-installation-path">Choose an installation path</h2>
+<table>
+<thead>
+<tr>
+<th>Your goal</th>
+<th>Follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Try the CMS locally or develop its code</td>
+<td><a href="../../developers/getting-started/devenvironment/index.html#developing-in-docker">Developing in Docker</a>, which includes a database and sample content</td>
+</tr>
+<tr>
+<td>Install on a Linux server using its database and web server packages</td>
+<td>The two steps below</td>
+</tr>
+<tr>
+<td>Build the CMS into a container image and run MariaDB in a second container</td>
+<td><a href="../docker-image/index.html">A self-contained hub in Docker</a>, which covers the complete installation</td>
+</tr>
+<tr>
+<td>Configure a hub that already runs</td>
+<td><a href="../../managers/getting-started/first-week/index.html">The first week with a new hub</a></td>
+</tr>
+</tbody>
+</table>
+<p>For an installation using server packages, follow these two steps:</p>
+<ol>
+<li><strong><a href="../preparing/index.html">Preparing the server</a>.</strong> Choose your system
+there and follow its page, which takes a server with nothing on it to one
+ready for the hub: the packages, the code, and the web server. Each
+system's page is complete on its own. The section also helps you choose,
+if you have not already: hosted hubs currently run on Enterprise Linux 8.</li>
+<li><strong><a href="../installing-the-hub/index.html">Installing the hub</a></strong>, which every system's
+page ends at: the database, the installer, and what comes after. It is the
+same on every system.</li>
+</ol>
+<h2 id="before-you-begin">Before you begin</h2>
+<p>The server guides assume you can use a Linux shell, install packages with
+<code>sudo</code> or root access, edit configuration files, and restart services. You
+also need control of the hub's DNS record, or help from someone who can
+point its name at the server.</p>
+<p>Examples use <code>/var/www/hub</code> as the installation directory and
+<code>hub.example.org</code> as its hostname. Replace those consistently if you use
+another path or name. Replace example passwords with your own. Shell
+commands go in a server terminal; blocks marked <code>sql</code> go at MariaDB's
+prompt after you open it with <code>sudo mariadb</code>. Type <code>exit</code> to leave that
+prompt.</p>
+<p>Choose one web server configuration on your system's page: Apache, nginx,
+or the Docker route where offered. They are alternative ways to serve the
+same CMS. Apache and nginx pass PHP requests to <strong>PHP-FPM</strong>, the service
+that executes PHP; the FrankenPHP container includes its own PHP runtime.</p>
+<h2 id="what-every-system-needs">What every system needs</h2>
+<ul>
+<li>A Linux server. Hubzero does not run on Windows; the installer refuses to
+start there.</li>
+<li>A name for the hub, pointing at the server, and a TLS certificate for it.
+A hub is always served over HTTPS: the administrator sign-in form always
+posts to an <code>https://</code> address, so on plain HTTP the administrator can
+never sign in. A self-signed certificate will do to start with, before the
+real one or the name is ready; each system's page shows where to find or
+make one.</li>
+<li>MariaDB, with its default SQL mode, which is strict. See
+<a href="../installing-the-hub/index.html#mariadb-s-sql-mode">MariaDB's SQL mode</a>.</li>
+<li>SELinux turned off, on a system that has it. Hubs run with it off and are
+not tested with it on.</li>
+<li><code>git</code> and <code>unzip</code>. Composer itself ships in the repository as
+<code>core/bin/composer</code>; you do not install it separately.</li>
+<li>PHP 8.2 and the extensions the installer checks for, read here from its
+own requirements check:</li>
+</ul>
+<pre><code class="language-php">    public const MIN_PHP_VERSION = '8.2.0';
+
+    /**
+     * Required PHP extensions with descriptions
+     */
+    public const REQUIRED_EXTENSIONS = [
+        'pdo'       =&gt; 'Database abstraction layer',
+        'pdo_mysql' =&gt; 'MySQL database driver',
+        'json'      =&gt; 'JSON data handling',
+        'mbstring'  =&gt; 'Multibyte string support',
+        'openssl'   =&gt; 'Encryption and SSL support',
+        'curl'      =&gt; 'HTTP client for APIs',
+        'gd'        =&gt; 'Image processing',
+        'fileinfo'  =&gt; 'MIME type detection',
+        'zip'       =&gt; 'Archive handling',
+    ];
+</code></pre>
+<p>The libraries Composer installs need the XML extensions, <code>sockets</code> and
+<code>posix</code> as well. Each system's page installs all of them, and the installer's
+check asks Composer for the libraries' own list, so it finds any that are
+missing.</p>
+<h2 id="what-installing-does">What installing does</h2>
+<p><a href="../installing-the-hub/index.html">Installing the hub</a> runs one of two installers
+that do the same job: <code>muse install</code> on the command line, which can also
+take its answers from a file, or the installer in the browser. Both load the database, write the
+hub's configuration into <code>app/config/</code>, bring the database up to date with
+the migrations, and create the administrator. The hub's code is a git
+checkout of its release branch, <code>2.4-main</code>, which is what
+<a href="../upgrading/index.html">Upgrading a hub</a> brings up to date later.</p>
+<h2 id="what-was-tested">What was tested</h2>
+<ul>
+<li><strong>Full installs, browser and command line:</strong> Ubuntu 24.04 LTS behind
+Apache and nginx, with Ubuntu's own PHP 8.3, and FrankenPHP's PHP 8.2
+Docker image.</li>
+<li><strong>Full installs, command line:</strong> Enterprise Linux 8 and 10 behind Apache,
+and 9 behind nginx, with PHP 8.2 from the packages their pages name, in
+Rocky Linux containers. A container has no SELinux, firewall or systemd, so
+those steps were not run.</li>
+<li><strong>PHP 8.2 packages installed and every extension checked:</strong> Debian 12 and
+13, Ubuntu 22.04 LTS and 24.04 LTS.</li>
+<li><strong>Databases:</strong> MariaDB 10.11 and 11.8.</li>
+</ul>
+
+        </div>
+        <p class="stamp">Rewritten and checked against <code>2.4-main @ d96149df5b</code> on 2026-10-30.</p>
+        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../index.html" rel="prev"><span>Previous</span>System administrators</a><a class="pager__next" href="../preparing/index.html" rel="next"><span>Next</span>Preparing the server</a></nav>
+        <footer class="article__footer">
+          <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/sysadmins/01-installing.md">Edit this page on GitHub</a>
+          <span>Hubzero 2.4 documentation</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+  </footer>
+
+  <script src="../../assets/search.js?v=bb8696b6" defer></script>
+</body>
+</html>

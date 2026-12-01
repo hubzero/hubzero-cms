@@ -256,6 +256,11 @@ class Create extends SiteController
 				App::abort(404, Lang::txt('Unknown step.'));
 			}
 
+			// Check for request forgeries. This is the wizard's only mutating
+			// branch, and every step form sends a token; viewing a step by GET
+			// never reaches here.
+			Request::checkToken();
+
 			// Perform any preprocessing
 			$this->$preprocess();
 		}
@@ -921,7 +926,7 @@ class Create extends SiteController
 
 			include_once __DIR__ . DS . 'authors.php';
 			$authors = new Authors();
-			$authors->saveTask(0);
+			$authors->saveAuthors(0, array(), 0);
 		}
 
 		// Log activity
@@ -985,7 +990,8 @@ class Create extends SiteController
 			return;
 		}
 
-		$prev = $row->get('group_owner');
+		$prev       = $row->get('group_owner');
+		$prevAccess = $row->get('access');
 
 		// Set the group and access level
 		$row->set('group_owner', Request::getString('group_owner', ''));
@@ -1008,6 +1014,17 @@ class Create extends SiteController
 			$this->view->set('step', $this->step);
 			$this->view->setLayout('authors');
 			return $this->step_authors();
+		}
+
+		// Supporting documents follow the resource's access and group
+		if ($prev != $row->get('group_owner') || $prevAccess != $row->get('access'))
+		{
+			foreach ($row->children()->whereEquals('standalone', 0)->rows() as $child)
+			{
+				$child->set('access', $row->get('access'));
+				$child->set('group_owner', $row->get('group_owner'));
+				$child->save();
+			}
 		}
 
 		// If group ownership has changed
@@ -1673,6 +1690,9 @@ class Create extends SiteController
 						->display();
 					return;
 				}
+
+				// Check for request forgeries
+				Request::checkToken();
 
 				// Check if the resource was "published"
 				if ($resource->get('published') == Entry::STATE_PUBLISHED)
