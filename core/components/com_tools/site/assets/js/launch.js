@@ -125,17 +125,25 @@
 		// so we listen for the securitypolicyviolation event to tell them apart
 		// and fall back to redirecting immediately (the pre-probe behavior).
 		// After PROBE_MAX we hand off anyway so a slow tool is never stranded.
+		//
+		// While the tool is still coming up, weber can accept the connection
+		// and then never answer, so the fetch neither resolves nor rejects.
+		// Each attempt is therefore aborted after ATTEMPT_MAX and retried, and
+		// PROBE_MAX is enforced by its own timer rather than only on rejection.
 		function probeThenGo(url) {
 			if (!window.fetch) { setStatus(S.opening); go(url); return; }
 
-			var probeStart = Date.now();
-			var PROBE_MAX  = 120 * 1000;
-			var done       = false;
-			var retryTimer = null;
+			var probeStart  = Date.now();
+			var PROBE_MAX   = 120 * 1000;
+			var ATTEMPT_MAX = 8 * 1000;
+			var done        = false;
+			var retryTimer  = null;
+			var watchdog    = setTimeout(function () { finish('timeout'); }, PROBE_MAX);
 
 			function finish(reason) {
 				if (done) { return; }
 				done = true;
+				clearTimeout(watchdog);
 				if (retryTimer) { clearTimeout(retryTimer); }
 				document.removeEventListener('securitypolicyviolation', onCsp);
 				log('PROBE finish (' + reason + ') -> handing off');
@@ -161,12 +169,23 @@
 			(function probe(attempt) {
 				if (done) { return; }
 				log('PROBE #' + attempt + ' GET', url);
-				window.fetch(url, { method: 'GET', mode: 'no-cors', credentials: 'include', cache: 'no-store' })
+				// Without AbortController a stalled fetch cannot be cancelled; the
+				// watchdog still hands off at PROBE_MAX.
+				var ctrl    = window.AbortController ? new AbortController() : null;
+				var stalled = ctrl ? setTimeout(function () {
+					log('PROBE #' + attempt + ': no answer in ' + (ATTEMPT_MAX / 1000) + 's, retrying');
+					ctrl.abort();
+				}, ATTEMPT_MAX) : null;
+				var opts = { method: 'GET', mode: 'no-cors', credentials: 'include', cache: 'no-store' };
+				if (ctrl) { opts.signal = ctrl.signal; }
+				window.fetch(url, opts)
 					.then(function () {
+						clearTimeout(stalled);
 						log('PROBE #' + attempt + ': weber accepted a connection');
 						finish('connected');
 					})
 					.catch(function (err) {
+						clearTimeout(stalled);
 						if (done) { return; }
 						log('PROBE #' + attempt + ': not ready yet', (err && err.message) || err);
 						if (Date.now() - probeStart > PROBE_MAX) { finish('timeout'); return; }
