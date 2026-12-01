@@ -81,7 +81,7 @@ class Scaffolding extends Base implements CommandInterface
     public function help()
     {
         if ($this->type) {
-            $class = __NAMESPACE__ . '\\Scaffolding\\' . ucfirst($this->type);
+            $class = $this->scaffoldClass();
             if (!is_a($class, self::class, true)) {
                 $this->output->error('Error: Sorry, scaffolding doesn\'t know how to create a ' . $this->type);
             }
@@ -108,7 +108,7 @@ class Scaffolding extends Base implements CommandInterface
      **/
     public function create()
     {
-        $class = __NAMESPACE__ . '\\Scaffolding\\' . ucfirst((string) $this->type);
+        $class = $this->scaffoldClass();
 
         if (is_a($class, self::class, true)) {
             $obj = new $class($this->output, $this->arguments);
@@ -166,7 +166,7 @@ class Scaffolding extends Base implements CommandInterface
      **/
     public function copy()
     {
-        $class = __NAMESPACE__ . '\\Scaffolding\\' . ucfirst((string) $this->type);
+        $class = $this->scaffoldClass();
 
         if (is_a($class, self::class, true)) {
             $obj = new $class($this->output, $this->arguments);
@@ -189,13 +189,61 @@ class Scaffolding extends Base implements CommandInterface
     }
 
     /**
+     * The class that makes the scaffold named on the command line
+     *
+     * The type is matched against the scaffolding classes without regard to
+     * case, so "searchplugin" finds SearchPlugin on a case-sensitive file
+     * system, where the class loader would not.
+     *
+     * @return  string
+     **/
+    protected function scaffoldClass()
+    {
+        $type = strtolower((string) $this->type);
+
+        foreach (glob(__DIR__ . DS . 'Scaffolding' . DS . '*.php') ?: [] as $file) {
+            $name = basename($file, '.php');
+            if (strtolower($name) === $type) {
+                return __NAMESPACE__ . '\\Scaffolding\\' . $name;
+            }
+        }
+
+        return __NAMESPACE__ . '\\Scaffolding\\' . ucfirst($type);
+    }
+
+    /**
      * Get the type of template we're making
      *
      * @return  string
      **/
     protected function getType()
     {
-        return (string) $this->type;
+        // Template files are named in lower case: component.tmpl, searchplugin.tmpl
+        return strtolower((string) $this->type);
+    }
+
+    /**
+     * The directory the scaffold is written under
+     *
+     * PATH_APP with --app, otherwise PATH_CORE. An absolute --install-dir
+     * replaces it; a relative one is taken from it.
+     *
+     * @return  string
+     **/
+    protected function baseDirectory()
+    {
+        $base = $this->arguments->getOpt('app') ? PATH_APP : PATH_CORE;
+        $dir  = trim((string) $this->arguments->getOpt('install-dir'));
+
+        if ($dir === '') {
+            return $base;
+        }
+
+        if (substr($dir, 0, 1) == DS) {
+            return rtrim($dir, DS);
+        }
+
+        return $base . DS . trim($dir, DS);
     }
 
     /**
@@ -243,6 +291,8 @@ class Scaffolding extends Base implements CommandInterface
 
                     // Write file
                     $this->putContents($template['destination'], $contents);
+                } else {
+                    $this->output->error("Error: there is no scaffolding template at {$template['path']}.");
                 }
             }
         }
@@ -406,42 +456,54 @@ class Scaffolding extends Base implements CommandInterface
 
         $info = pathinfo($path);
 
-        $matches = [];
-        // See if we need to do var replacement in actual filename
-        if (
-            preg_match("/%=([[:alpha:]_]*)(\+[[:alpha:]]+)?=%/", $info['filename'], $matches)
-            && isset($this->replacements[$matches[1]])
-        ) {
-            $newfile = str_replace($matches[0], $this->replacements[$matches[1]], $info['filename']);
-
-            if (isset($matches[2])) {
-                $modifier = substr($matches[2], 1);
-                switch ($modifier) {
-                    // Upper case word
-                    case 'uc':
-                        $newfile = strtoupper($newfile);
-                        break;
-                        // Upper case first character
-                    case 'ucf':
-                        $newfile = ucfirst($newfile);
-                        break;
-                        // Upper case first character and plural
-                    case 'ucfp':
-                        $newfile = ucfirst(Inflector::pluralize($newfile));
-                        break;
-                        // Plural form
-                    case 'p':
-                        $newfile = Inflector::pluralize($newfile);
-                        break;
-                }
-            }
-
-            rename($path, ($info['dirname'] ?? '') . DS . $newfile . '.' . ($info['extension'] ?? ''));
-
-            $path = ($info['dirname'] ?? '') . DS . $newfile . '.' . ($info['extension'] ?? '');
+        // Replace the variables in the file's name
+        $newfile = $this->replaceInName($info['filename']);
+        if ($newfile !== $info['filename']) {
+            $newpath = ($info['dirname'] ?? '') . DS . $newfile
+                . (isset($info['extension']) ? '.' . $info['extension'] : '');
+            rename($path, $newpath);
+            $path = $newpath;
         }
 
         $this->output->addLine("Creating {$path}", 'success');
+    }
+
+    /**
+     * Replace every variable in a file or directory name
+     *
+     * A variable is %=name=%, or %=name+modifier=% with the modifiers that
+     * template contents take: uc, ucf, ucfp and p. Variables with no value
+     * are left as they are.
+     *
+     * @param   string  $name  The name
+     * @return  string
+     **/
+    private function replaceInName($name)
+    {
+        return (string) preg_replace_callback(
+            '/%=([[:alpha:]_]+)(?:\+([[:alpha:]]+))?=%/',
+            function ($match) {
+                if (!isset($this->replacements[$match[1]]) || !is_string($this->replacements[$match[1]])) {
+                    return $match[0];
+                }
+
+                $value = $this->replacements[$match[1]];
+
+                switch ($match[2] ?? '') {
+                    case 'uc':
+                        return strtoupper($value);
+                    case 'ucf':
+                        return ucfirst($value);
+                    case 'ucfp':
+                        return ucfirst(Inflector::pluralize($value));
+                    case 'p':
+                        return Inflector::pluralize($value);
+                    default:
+                        return $value;
+                }
+            },
+            $name,
+        );
     }
 
     /**
@@ -454,7 +516,6 @@ class Scaffolding extends Base implements CommandInterface
     {
         $files = array_diff(scandir($path), ['.', '..', '.DS_Store']);
 
-        $matches = null;
         if ($files) {
             foreach ($files as $file) {
                 if (is_file($path . DS . $file)) {
@@ -463,36 +524,9 @@ class Scaffolding extends Base implements CommandInterface
 
                     $this->putContents($path . DS . $file, $contents);
                 } else {
-                    // See if we need to do var replacement in directory name
-                    if (
-                        preg_match("/%=([[:alpha:]_]*)(\+[[:alpha:]]+)?=%/", $path
-                        . DS
-                        . $file, $matches) && isset($this->replacements[$matches[1]])
-                    ) {
-                        $newfile = str_replace($matches[0], $this->replacements[$matches[1]], $file);
-
-                        if (isset($matches[2])) {
-                            $modifier = substr($matches[2], 1);
-                            switch ($modifier) {
-                                // Upper case word
-                                case 'uc':
-                                    $newfile = strtoupper($newfile);
-                                    break;
-                                    // Upper case first character
-                                case 'ucf':
-                                    $newfile = ucfirst($newfile);
-                                    break;
-                                    // Upper case first character and plural
-                                case 'ucfp':
-                                    $newfile = ucfirst(Inflector::pluralize($newfile));
-                                    break;
-                                    // Plural form
-                                case 'p':
-                                    $newfile = Inflector::pluralize($newfile);
-                                    break;
-                            }
-                        }
-
+                    // Replace the variables in the directory's name
+                    $newfile = $this->replaceInName($file);
+                    if ($newfile !== $file) {
                         rename($path . DS . $file, $path . DS . $newfile);
                         $file = $newfile;
                     }
