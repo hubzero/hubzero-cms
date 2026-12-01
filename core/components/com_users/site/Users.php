@@ -26,7 +26,14 @@ class Users extends AbstractComponent
     {
         // Maintain backwards compatibility
         if ($view = Request::getCmd('view')) {
-            if ($view != 'login') {
+            if ($view == 'logout' && Request::getCmd('task')) {
+                // The logout page redirects to the logout task. Where a menu
+                // item sits at the logout page, the router builds that
+                // redirect onto the item, whose view=logout would show the
+                // page again, and again. A task in the address is the logout
+                // itself, so the item's view gives way to it.
+                Request::setVar('view', '');
+            } elseif ($view != 'login') {
                 Request::setVar('task', $view);
             }
         }
