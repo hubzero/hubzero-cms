@@ -70,6 +70,7 @@
 			<option value="0">OFF</option>
 			<option value="1">ON</option>
 		</field>
+		<field name="enable_multiples" type="text" default="" label="Enable Multiple Instances for Groups" description="Comma-separated group aliases allowed to start multiple instances of a tool. Leave empty to allow everyone." />
 		<field name="launch_ipad" type="list" default="0" label="Launch on iPad" description="Launch tool sessions on iPad?">
 			<option value="0">JNo</option>
 			<option value="1">JYes</option>

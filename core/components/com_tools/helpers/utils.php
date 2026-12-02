@@ -24,6 +24,74 @@ use Date;
 class Utils
 {
 	/**
+	 * Determine whether a user may launch multiple instances of a tool.
+	 * An empty group list means there is no group restriction.
+	 *
+	 * @param   integer  $userid  User ID
+	 * @param   object   $config  Component configuration
+	 * @return  boolean
+	 */
+	public static function canLaunchMultipleInstances($userid, $config = null)
+	{
+		$config = $config ?: Component::params('com_tools');
+		$groups = trim((string) $config->get('enable_multiples', ''));
+
+		if ($groups === '')
+		{
+			return true;
+		}
+
+		$allowed = preg_split('/[\\s,]+/', strtolower($groups), -1, PREG_SPLIT_NO_EMPTY);
+		foreach (array('members', 'managers') as $role)
+		{
+			foreach ((array) \Hubzero\User\Helper::getGroups((int) $userid, $role) as $group)
+			{
+				if (!empty($group->cn) && in_array(strtolower($group->cn), $allowed, true))
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Get a user's active sessions for a tool, across all revisions.
+	 *
+	 * @param   object  $mwdb     Middleware database connection
+	 * @param   string  $username Username
+	 * @param   string  $toolname Parent tool alias
+	 * @return  array
+	 */
+	public static function getUserToolSessions($mwdb, $username, $toolname)
+	{
+		if (!$mwdb || !$username || !$toolname)
+		{
+			return array();
+		}
+
+		require_once Component::path('com_tools') . DS . 'tables' . DS . 'session.php';
+		require_once Component::path('com_tools') . DS . 'tables' . DS . 'version.php';
+
+		$sessions = new \Components\Tools\Tables\Session($mwdb);
+		$records = $sessions->getRecords($username, '', false);
+		$versions = new \Components\Tools\Tables\Version(App::get('db'));
+		$matching = array();
+
+		foreach ((array) $records as $record)
+		{
+			if (isset($record->username) && $record->username == $username
+				&& $versions->getToolname($record->appname) == $toolname)
+			{
+				$matching[] = $record;
+			}
+		}
+
+		return $matching;
+	}
+
+	/**
 	 * Return a middleware database object
 	 *
 	 * @return     mixed

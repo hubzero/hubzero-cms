@@ -175,6 +175,7 @@ class Sessions extends SiteController
 		// Resolve the tool version to learn its display proxy type (VNC vs
 		// weber) and title. This is a plain CMS DB read -- no middleware call.
 		require_once \Component::path('com_tools') . DS . 'tables' . DS . 'version.php';
+		require_once \Component::path('com_tools') . DS . 'tables' . DS . 'session.php';
 
 		$tv = new \Components\Tools\Tables\Version($this->database);
 
@@ -221,6 +222,35 @@ class Sessions extends SiteController
 					$mode = (strpos($pub, 'weber') !== false || strpos($pub, 'jupyter') !== false) ? 'redirect' : 'vnc';
 				}
 			}
+		}
+
+		// The async launcher must apply the same multiple-session policy as the
+		// classic launcher before showing the launch interstitial.
+		$mwdb = Utils::getMWDBO();
+		$sessions = Utils::getUserToolSessions($mwdb, User::get('username'), $app);
+		$hasOwnedSession = count($sessions) > 0;
+		$allowMultiple = Utils::canLaunchMultipleInstances(User::get('id'), $this->config);
+		$showSessionList = $hasOwnedSession && (!$allowMultiple || ($this->config->get('warn_multiples', 0) && !Request::getInt('newinstance', 0)));
+
+		if ($showSessionList)
+		{
+			$this->view->setLayout('list');
+			$this->view->app = (object) array(
+				'toolname' => $app,
+				'version'  => $version,
+				'name'     => $instance,
+				'caption'  => $title
+			);
+			$this->view->config   = $this->config;
+			$this->view->sessions = $sessions;
+
+			foreach ($this->getErrors() as $error)
+			{
+				$this->view->setError($error);
+			}
+
+			$this->view->display();
+			return;
 		}
 
 		$this->view->setLayout('launch');
@@ -705,24 +735,23 @@ class Sessions extends SiteController
 			return;
 		}
 
-		if ($this->config->get('warn_multiples', 0) && !Request::getInt('newinstance', 0))
+		$sessions = Utils::getUserToolSessions($mwdb, User::get('username'), $app->toolname);
+		$hasOwnedSession = count($sessions) > 0;
+		$allowMultiple = Utils::canLaunchMultipleInstances(User::get('id'), $this->config);
+		if ($hasOwnedSession && (!$allowMultiple || ($this->config->get('warn_multiples', 0) && !Request::getInt('newinstance', 0))))
 		{
-			$sessions = $ms->getRecords(User::get('username'), $app->name, false);
-			if ($sessions && count($sessions) > 0)
+			$this->view->setLayout('list');
+			$this->view->app = $app;
+			$this->view->config   = $this->config;
+			$this->view->sessions = $sessions;
+
+			foreach ($this->getErrors() as $error)
 			{
-				$this->view->setLayout('list');
-				$this->view->app = $app;
-				$this->view->config   = $this->config;
-				$this->view->sessions = $sessions;
-
-				foreach ($this->getErrors() as $error)
-				{
-					$this->view->setError($error);
-				}
-
-				$this->view->display();
-				return;
+				$this->view->setError($error);
 			}
+
+			$this->view->display();
+			return;
 		}
 
 		// Get their disk space usage
