@@ -291,6 +291,18 @@ class Author extends Table
                 $resId = $res->user_id;
                 $user = \Components\Members\Models\Member::oneOrNew($resId);
 
+                // An author with no member account still needs these, as
+                // getAuthorsForVersions() sets them: the views and plugins
+                // that list contributors read them unguarded
+                $res->p_name = '';
+                $res->username = '';
+                $res->p_organization = '';
+                $res->open = 0;
+                $res->givenName = '';
+                $res->middleName = '';
+                $res->surname = '';
+                $res->p_email = '';
+
                 if (!$user->isNew()) {
                     $res->p_name = $user->get('name');
                     $res->username = $user->get('username');
@@ -313,6 +325,9 @@ class Author extends Table
                     if (empty($res->orgid) && !empty($user->get('orgid'))) {
                         $res->orgid = $user->get('orgid');
                     }
+                } else {
+                    // The default picture, as for any visitor with none
+                    $res->picture = $user->picture(0, false);
                 }
             }
         }
