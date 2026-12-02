@@ -364,6 +364,28 @@ class PdfForm
 			$im = new imagick($this->fname);
 			$num = $im->getNumberImages();
 
+			// HOTFIX (nanoHUB, Dec 2026): ImageMagick 6.9.13.61 with Ghostscript 9.27
+			// loads only the first page of a PDF, so the count above is 1 for any
+			// PDF. Reading a page by index still works and fails past the last
+			// page, so count the pages that way.
+			if ($num == 1)
+			{
+				while ($num < 500)
+				{
+					try
+					{
+						$probe = new imagick();
+						$probe->pingImage($this->fname . '[' . $num . ']');
+						$probe->clear();
+					}
+					catch (ImagickException $ex)
+					{
+						break;
+					}
+					++$num;
+				}
+			}
+
 			// First we need to loop through the images and see what trim is going to do (i.e. figure out the margins)
 			for ($this->pages = 0; $this->pages < $num; ++$this->pages)
 			{
