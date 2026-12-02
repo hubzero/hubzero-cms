@@ -23,8 +23,10 @@ use Hubzero\Content\Migration\Base;
  * varchar(45) also holds the longest text form, with an embedded IPv4 one.
  * Each column keeps its nullability, default, collation and comment.
  *
- * The usage tables in the metrics database are widened by com_usage's own
- * migration, Migration20261104160100ComUsage.
+ * The usage tables in the metrics database are not widened here. com_usage's
+ * migration for them is kept, disabled, as
+ * Migration20261104160100ComUsage.php.disabled; drop the .disabled suffix to
+ * run it.
  **/
 class Migration20261104160000CoreIpv6 extends Base
 {
