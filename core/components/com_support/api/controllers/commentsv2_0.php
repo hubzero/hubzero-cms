@@ -294,15 +294,13 @@ class Commentsv2_0 extends ApiController
 						{
 							$status_model = \Components\Support\Models\Status::oneOrFail(Request::get('status'));
 						}
-						if ($ticket->get('status') == 0)
+						// A ticket with no status (0), or one whose status has since been
+						// deleted, is described by its own open flag
+						$old_status = \Components\Support\Models\Status::oneOrNew((int) $ticket->get('status'));
+						if ($old_status->isNew())
 						{
-							$old_status = \Components\Support\Models\Status::blank();
 							$old_status->set('title', $ticket->get('open') ? 'Open' : 'Closed');
 							$old_status->set('open', $ticket->get('open') ? 1 : 0);
-						}
-						else
-						{
-							$old_status = \Components\Support\Models\Status::oneOrFail($ticket->get('status'));
 						}
 						$temp->before = $old_status->get('title');
 						$temp->after = $status_model->get('title');
