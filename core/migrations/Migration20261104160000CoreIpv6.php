@@ -24,7 +24,9 @@ defined('_HZEXEC_') or die();
  * Each column keeps its nullability, default, collation and comment.
  *
  * The usage tables in the metrics database are widened by com_usage's own
- * migration, Migration20261104160100ComUsage.
+ * migration, Migration20261104160100ComUsage. That one is set aside as
+ * com_usage/migrations/Migration20261104160100ComUsage.php.disabled, which
+ * the runner does not match; drop the .disabled suffix to restore it.
  **/
 class Migration20261104160000CoreIpv6 extends Base
 {

@@ -14,6 +14,10 @@ defined('_HZEXEC_') or die();
 /**
  * Migration script to make the usage tables' IP columns wide enough for IPv6
  *
+ * DISABLED: kept as Migration20261104160100ComUsage.php.disabled so the
+ * migration runner (which matches only Migration<14 digits><Name>.php) does
+ * not see it. Rename back to .php to restore.
+ *
  * The metrics database's usage tables store the client address in
  * varchar(15), which holds only dotted IPv4. They become varchar(45), as the
  * CMS tables did in Migration20261104160000CoreIpv6.
