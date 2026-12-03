@@ -29,7 +29,7 @@ defined('_HZEXEC_') or die();
     <?php
     $linkUrl = Route::url('index.php?option=com_groups&cn=' . $group->cn);
     ?>
-    <a href="<?= $linkUrl ?>"><?= $this->escape(stripslashes($group->description)) ?></a>
+    <a href="<?= $linkUrl ?>"><?= $this->escape(stripslashes((string) $group->description)) ?></a>
     <span><span
         class="<?= $status ?> status"><?= Lang::txt('MOD_MYGROUPS_STATUS_' . strtoupper($status)) ?></span></span>
     <?php if (!$group->approved) : ?>

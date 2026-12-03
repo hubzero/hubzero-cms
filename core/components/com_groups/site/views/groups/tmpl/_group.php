@@ -72,13 +72,16 @@ if ($group->get('published') == 1 && !User::isGuest()) {
 }
 
 $published = ($group->get('published')) ? true : false;
+
+// A group may have no description; stripslashes() no longer takes null
+$description = stripslashes((string) $group->get('description'));
 ?>
 <div class="group <?= (!$published) ? 'notpublished' : ($group->get('published') == 2 ? 'archived' : 'published') ?>"
     id="group<?= $group->get('gidNumber') ?>" role="group"
-    aria-label="<?= $this->escape(stripslashes($group->get('description'))) ?>"
+    aria-label="<?= $this->escape($description) ?>"
     data-id="<?php echo $group->get('gidNumber'); ?>"
     data-status="<?php echo $this->escape($status); ?>"
-    data-title="<?php echo $this->escape(stripslashes($group->get('description')) . ' ' . $group->get('cn')); ?>">
+    data-title="<?php echo $this->escape($description . ' ' . $group->get('cn')); ?>">
     <div class="group-contents">
         <?php
         $path = PATH_APP . '/site/groups/' . $group->get('gidNumber') . '/uploads/' . $group->get('logo');
@@ -88,16 +91,16 @@ $published = ($group->get('published')) ? true : false;
             <a class="group-identity group-link" href="<?php echo $groupUrl; ?>">
                 <?php if ($group->get('logo') && is_file($path)) : ?>
                     <img src="<?= with(new Hubzero\Content\Moderator($path))->getUrl() ?>"
-                        alt="<?= $this->escape(stripslashes($group->get('description'))) ?>" />
+                        alt="<?= $this->escape($description) ?>" />
                 <?php else : ?>
                     <span class="group-img-placeholder"><span
-                        class="sr-only"><?= $this->escape(stripslashes($group->get('description'))) ?></span></span>
+                        class="sr-only"><?= $this->escape($description) ?></span></span>
                 <?php endif; ?>
                 <span class="group-details">
                     <span class="group-alias"><?php echo $this->escape($group->get('cn')); ?></span>
                     <span class="group-title" data-id="<?php echo $group->get('gidNumber'); ?>">
                         <?= $this->escape(
-                            Hubzero\Utility\Str::truncate(stripslashes($group->get('description')), 60),
+                            Hubzero\Utility\Str::truncate($description, 60),
                         ) ?>
                     </span>
                 </span>
@@ -128,16 +131,16 @@ $published = ($group->get('published')) ? true : false;
             <div class="group-identity">
                 <?php if ($group->get('logo') && is_file($path)) : ?>
                     <img src="<?= with(new Hubzero\Content\Moderator($path))->getUrl() ?>"
-                        alt="<?= $this->escape(stripslashes($group->get('description'))) ?>" />
+                        alt="<?= $this->escape($description) ?>" />
                 <?php else : ?>
                     <span><span
-                        class="sr-only"><?= $this->escape(stripslashes($group->get('description'))) ?></span></span>
+                        class="sr-only"><?= $this->escape($description) ?></span></span>
                 <?php endif; ?>
             </div>
             <div class="group-details">
                 <span class="group-alias"><?php echo $this->escape($group->get('cn')); ?></span>
                 <span class="group-title">
-                    <?= $this->escape(Hubzero\Utility\Str::truncate(stripslashes($group->get('description')), 60)) ?>
+                    <?= $this->escape(Hubzero\Utility\Str::truncate($description, 60)) ?>
                 </span>
             </div>
         <?php endif; ?>
@@ -239,7 +242,7 @@ $published = ($group->get('published')) ? true : false;
                                     'index.php?option=' . $this->option . '&cn=' . $group->get('cn') . '&task=join',
                                 );
                                 $joinLabel = Lang::txt('COM_GROUPS_TOOLBAR_JOIN') . ': '
-                                    . $this->escape(stripslashes($group->get('description'))) . ' ('
+                                    . $this->escape($description) . ' ('
                                     . $this->escape($group->get('cn')) . ')';
                                 ?>
                                 <?php if (!$group->get('join_policy')) : ?>
