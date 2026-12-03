@@ -8,6 +8,7 @@
 // No direct access.
 defined('_HZEXEC_') or die();
 
+$canLaunchMultiple = \Components\Tools\Helpers\Utils::canLaunchMultipleInstances(User::get('id'), $this->config);
 $newSession = Request::getString('REQUEST_URI', Route::url('index.php?option=' . $this->option . '&task=invoke&app=' . $this->app->toolname . '&version='. $this->app->version, false), 'server');
 if (strstr($newSession, '?'))
 {
@@ -24,7 +25,7 @@ else
 
 <section class="main section" id="mysessions-section">
 	<p class="info">
-		<?php echo Lang::txt('COM_TOOLS_MYSESSIONS_WARNING_INSTANCE_RUNNING'); ?>
+		<?php echo Lang::txt($canLaunchMultiple ? 'COM_TOOLS_MYSESSIONS_WARNING_INSTANCE_RUNNING' : 'COM_TOOLS_MYSESSIONS_WARNING_INSTANCE_RUNNING_NO_NEW'); ?>
 	</p>
 	<table class="sessions">
 		<thead>
@@ -35,6 +36,7 @@ else
 				<th><?php echo Lang::txt('COM_TOOLS_MYSESSIONS_COL_OPTION'); ?></th>
 			</tr>
 		</thead>
+		<?php if ($canLaunchMultiple) { ?>
 		<tfoot>
 			<tr>
 				<td colspan="4">
@@ -44,6 +46,7 @@ else
 				</td>
 			</tr>
 		</tfoot>
+		<?php } ?>
 		<tbody>
 		<?php
 		if ($this->sessions) {

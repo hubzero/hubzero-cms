@@ -44,6 +44,7 @@ Parameters from [`core/components/com_tools/config/config.xml`](../../../../core
 | `stopRedirect` | Session Stop Redirect | text | `index.php?option=com_members&task=myaccount` | The URL to redirect to after stopping a session |
 | `shareable` | Shareable | radio | `1 (ON)` | Allow tool sessions to be shared. Options: `0` OFF, `1` ON. |
 | `warn_multiples` | Warn User of Multiples | radio | `0 (OFF)` | Warn the user when starting another instance of a tool. Options: `0` OFF, `1` ON. |
+| `enable_multiples` | Enable Multiple Instances for Groups | text | — | Comma-separated group aliases allowed to start multiple instances of a tool. Leave empty to allow everyone. |
 | `launch_ipad` | Launch on iPad | list | `0 (No)` | Launch tool sessions on iPad?. Options: `0` No, `1` Yes. |
 | `launch_ipad_app` | iPad app name | text | — | iPad app name |
 

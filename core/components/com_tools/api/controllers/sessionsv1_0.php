@@ -715,6 +715,11 @@ class Sessionsv1_0 extends ApiController
 		// the Middleware\Session model does not.)
 		$ms = new \Components\Tools\Tables\Session($mwdb);
 		$jobs = $ms->getCount($result->get('username'));
+		if (\Components\Tools\Helpers\Utils::getUserToolSessions($mwdb, $result->get('username'), $app->toolname)
+			&& !\Components\Tools\Helpers\Utils::canLaunchMultipleInstances($result->get('id')))
+		{
+			throw new Exception(Lang::txt('You already have a session running for this tool.'), 409);
+		}
 
 		// Find out how many sessions the user is ALLOWED to run.
 		include_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'preferences.php';
@@ -941,6 +946,11 @@ class Sessionsv1_0 extends ApiController
 		// Find out how many sessions the user is running
 		$ms = new \Components\Tools\Tables\Session($mwdb);
 		$jobs = $ms->getCount($profile->get('username'));
+		if (\Components\Tools\Helpers\Utils::getUserToolSessions($mwdb, $profile->get('username'), $app->toolname)
+			&& !\Components\Tools\Helpers\Utils::canLaunchMultipleInstances($profile->get('id')))
+		{
+			throw new Exception(Lang::txt('You already have a session running for this tool.'), 409);
+		}
 
 		// Find out how many sessions the user is ALLOWED to run.
 		include_once dirname(dirname(__DIR__)) . DS . 'tables' . DS . 'preferences.php';
