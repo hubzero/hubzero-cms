@@ -308,7 +308,15 @@ if ($categories->count()) {
                     <h3><a href="<?php echo $catUrl; ?>"><?php
                         echo $this->escape(stripslashes($category->get('type')));
                     ?></a></h3>
-                    <p><?php echo $this->escape(stripslashes($category->description)); ?></p>
+                    <?php
+                    // Stored as HTML, from the editor: print its text
+                    $catText = html_entity_decode(
+                        strip_tags(stripslashes((string) $category->description)),
+                        ENT_QUOTES,
+                        'UTF-8',
+                    );
+                    ?>
+                    <p><?php echo $this->escape($catText); ?></p>
                 </div>
             </div><!-- / .col span-third <?php echo $clm; ?> -->
             <?php
