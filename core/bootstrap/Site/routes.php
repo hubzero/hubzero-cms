@@ -190,9 +190,13 @@ $speaksFor = function ($option) {
         );
     };
 
+    // The component's own address: com_members answers at /members
+    $own = substr($option, 4);
+
     $found     = null;
     $foundRank = null;
     $foundBare = false;
+    $foundOwn  = false;
 
     foreach (App::get('menu.manager')->menu('site')->getMenu() as $item) {
         if (!$item instanceof \stdClass || $item->component != $option || $item->type == 'alias') {
@@ -214,11 +218,22 @@ $speaksFor = function ($option) {
         }
 
         // Between two of the same rank the plain one wins, so a hub that has
-        // both keeps the one that says only the component.
-        if (!$found || $itemRank < $foundRank || ($itemRank == $foundRank && $bare && !$foundBare)) {
+        // both keeps the one that says only the component. Where that ties
+        // too, the one at the component's own address wins: the old default
+        // menu filed com_members' /login/remind ahead of /members, and taking
+        // the first in the tree sent every link for members to the reminder.
+        $isOwn = ($item->route == $own);
+
+        if (
+            !$found
+            || $itemRank < $foundRank
+            || ($itemRank == $foundRank && $bare && !$foundBare)
+            || ($itemRank == $foundRank && $bare == $foundBare && $isOwn && !$foundOwn)
+        ) {
             $found     = $item;
             $foundRank = $itemRank;
             $foundBare = $bare;
+            $foundOwn  = $isOwn;
         }
     }
 
@@ -517,9 +532,13 @@ $router->rules('parse')->append('menu', function ($uri) use ($speaksFor) {
         // Get the length of the route
         $length = strlen($item->route);
 
+        // A separator is a label in a menu, not a page: it has no component
+        // to hand the request to, so it must not take an address from an item
+        // that does. Its children keep the path it gives them.
         if (
             $length > 0 && str_starts_with($route_lowercase . '/', $item->route . '/')
             && $item->type != 'alias'
+            && $item->type != 'separator'
             && (!App::get('language.filter') || $item->language == '*' || $item->language == $lang_tag)
         ) {
             // Handle external url menu items differently

@@ -428,6 +428,8 @@ class Routes extends Base implements CommandInterface
             ->where('m.parent_id', '>', 0)
             ->where('m.path', '!=', '')
             ->where('m.type', '!=', 'alias')
+            // a separator is a label, and the router lets it answer nowhere
+            ->where('m.type', '!=', 'separator')
             ->order('m.lft', 'asc');
 
         if ($ranked) {
