@@ -50,7 +50,28 @@ $router->rules('build')->append('content', function ($uri) {
             // first click. getActive() is the page you are on.
             $item = $menu->getActive();
 
-            if (isset($item) && $item->component == $option) {
+            // But only when the page is that component's, not one view of it.
+            // On /register, a page for com_members' register view, a link to
+            // task=myaccount took the page's address and became
+            // /register/myaccount - the register view again, which sends a
+            // member who is signed up back to that same address.
+            $fits = function ($item) use ($uri) {
+                $view = is_array($item->query) && isset($item->query['view']) ? $item->query['view'] : null;
+
+                if ($view === null) {
+                    return true;
+                }
+
+                $linkView = $uri->getUriVar('view');
+
+                if ($linkView !== null && $linkView !== '') {
+                    return $linkView == $view;
+                }
+
+                return !$uri->getUriVar('task');
+            };
+
+            if (isset($item) && $item->component == $option && $fits($item)) {
                 $uri->setUriVar('Itemid', $item->id);
             }
         } else {
