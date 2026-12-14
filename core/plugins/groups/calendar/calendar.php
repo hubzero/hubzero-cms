@@ -770,8 +770,10 @@ class plgGroupsCalendar extends \Hubzero\Plugin\Plugin
 			$event['registerby'] = null;
 		}
 
-		// calender_id cannot be an empty string due to database constrain
-		if ($event['calendar_id'] === "")
+		// calender_id cannot be an empty string due to database constrain.
+		// It is also missing entirely when the form hides the calendar picker
+		// (a non-manager in a group with no calendars).
+		if (!isset($event['calendar_id']) || $event['calendar_id'] === "")
 		{
 			$event['calendar_id'] = null;
 		}
