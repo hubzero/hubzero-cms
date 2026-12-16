@@ -47,7 +47,11 @@ class plgResourcesSupportingDocs extends \Hubzero\Plugin\Plugin
 				->rows();
 		}
 
-		if ( count($children) < 2)
+		// For most types the first child is already the page's primary
+		// button, so a single child needs no tab. A tool's primary button
+		// only launches the tool, so its one document would show nowhere
+		// (and "View all supporting documents" would lead to no tab).
+		if (count($children) < ($model->isTool() ? 1 : 2))
 		{
 			return $areas;
 		}
