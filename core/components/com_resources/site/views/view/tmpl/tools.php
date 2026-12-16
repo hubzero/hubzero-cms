@@ -205,13 +205,32 @@ $revision = $this->revision;
 								}
 							}
 							$url = $guide ? \Components\Resources\Helpers\Html::processPath($this->option, $guide, $this->model->id) : '';
-							$html .= "\t\t".'<p class="supdocs">'."\n";
-							if ($url)
+
+							// Only link to the Supporting Documents tab when the
+							// supportingdocs plugin actually offers one
+							$hasSupportingDocs = false;
+							foreach ((array) $this->cats as $cat)
 							{
-								$html .= "\t\t\t".'<span><span class="guide"><a href="'.$url.'">'.Lang::txt('COM_RESOURCES_TOOL_FIRT_TIME_USER_GUIDE').'</a></span></span>'."\n";
+								if (is_array($cat) && isset($cat['supportingdocs']))
+								{
+									$hasSupportingDocs = true;
+									break;
+								}
 							}
-							$html .= "\t\t\t".'<span class="viewalldocs"><a href="'.Route::url($this->model->link().'&active=supportingdocs').'">'.Lang::txt('COM_RESOURCES_TOOL_VIEW_ALL_SUPPORTING_DOCS').'</a></span>'."\n";
-							$html .= "\t\t".'</p>'."\n";
+
+							if ($url || $hasSupportingDocs)
+							{
+								$html .= "\t\t".'<p class="supdocs">'."\n";
+								if ($url)
+								{
+									$html .= "\t\t\t".'<span><span class="guide"><a href="'.$url.'">'.Lang::txt('COM_RESOURCES_TOOL_FIRT_TIME_USER_GUIDE').'</a></span></span>'."\n";
+								}
+								if ($hasSupportingDocs)
+								{
+									$html .= "\t\t\t".'<span class="viewalldocs"><a href="'.Route::url($this->model->link().'&active=supportingdocs').'">'.Lang::txt('COM_RESOURCES_TOOL_VIEW_ALL_SUPPORTING_DOCS').'</a></span>'."\n";
+								}
+								$html .= "\t\t".'</p>'."\n";
+							}
 						}
 
 						echo $html;
