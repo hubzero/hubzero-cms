@@ -152,7 +152,9 @@ class View extends AbstractView
 		{
 			$tpl = null;
 
-			if (\App::has('template') && ($active = \App::get('template')) && !empty($active->template))
+			// In the admin (e.g. a cron job run by hand) the active template is the
+			// admin one, so look up the site's home template instead
+			if (!\App::isAdmin() && \App::has('template') && ($active = \App::get('template')) && !empty($active->template))
 			{
 				$tpl = $active->template;
 			}

@@ -109,7 +109,13 @@ $preheader = 'You have ' . $posts . ' new post' . ($posts != 1 ? 's' : '')
 					<table width="650" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
 						<tr>
 							<td width="75" valign="top" style="padding: 10px 0;">
-								<img width="50" height="50" style="border-radius: 50%;" src="<?php echo $base . '/members/' . $post->created_by . '/Image:thumb.png'; ?>" alt="" />
+								<?php
+								// The member's picture URL would identify an anonymous author
+								$picture = $post->anonymous
+									? '/core/components/com_members/site/assets/img/profile_thumb.gif'
+									: '/members/' . $post->created_by . '/Image:thumb.png';
+								?>
+								<img width="50" height="50" style="border-radius: 50%;" src="<?php echo $base . $picture; ?>" alt="" />
 							</td>
 							<td style="padding: 10px 0;">
 								<div style="border: 1px solid #dddddd; padding: 12px; border-radius: 6px; background: #ffffff;">

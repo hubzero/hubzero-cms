@@ -1898,7 +1898,10 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 				));
 
 				// plain text
+				// 'option' is where Mail\View looks for template overrides:
+				// html/plg_groups_forum/email/
 				$eview
+					->set('option', 'plg_groups_forum')
 					->set('delimiter', $delimiter)
 					->set('unsubscribe', $unsubscribeLink)
 					->set('group', $this->group)
@@ -1975,7 +1978,7 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 			$comment = $fields['comment'];
 			$createdByUserId = $post->get('created_by');
 			$createdByUser = User::getInstance($createdByUserId);
-			$createdUserName = $createdByUser->get('name');
+			$createdUserName = $post->get('anonymous') ? Lang::txt('JANONYMOUS') : $createdByUser->get('name');
 			$groupAlias = $this->group->get('cn');
 			$groupTitle = $this->group->get('description');
 
