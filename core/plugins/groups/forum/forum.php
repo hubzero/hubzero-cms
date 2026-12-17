@@ -1898,7 +1898,10 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 				));
 
 				// plain text
+				// 'option' is where Mail\View looks for template overrides:
+				// html/plg_groups_forum/email/
 				$eview
+					->set('option', 'plg_groups_forum')
 					->set('delimiter', $delimiter)
 					->set('unsubscribe', $unsubscribeLink)
 					->set('group', $this->group)
