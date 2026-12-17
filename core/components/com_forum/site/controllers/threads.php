@@ -635,7 +635,7 @@ class Threads extends SiteController
 			$comment = $fields['comment'];
 			$createdByUserId = $post->get('created_by');
 			$createdByUser = User::getInstance($createdByUserId);
-			$createdUserName = $createdByUser->get('name');
+			$createdUserName = $post->get('anonymous') ? Lang::txt('JANONYMOUS') : $createdByUser->get('name');
 
 			$urlExt = 'forum/' . $section . '/' . $category->get('alias') . '/' . $post->get('thread') . '#c' . $post->get('id');
 			$host = $_SERVER['HTTP_HOST'];
