@@ -1102,11 +1102,14 @@ class Owner extends Table
 		// Individual user added
 		if ($userid && is_numeric($userid))
 		{
-			$query  = "SELECT status FROM $this->_tbl WHERE userid="
+			// Prefer an active record, so that any leftover duplicate
+			// records are never reactivated alongside it
+			$query  = "SELECT id, status FROM $this->_tbl WHERE userid="
 				. $this->_db->quote($userid) . " AND projectid="
-				. $this->_db->quote($projectid) . " LIMIT 1";
+				. $this->_db->quote($projectid) . " ORDER BY (status = 1) DESC, id ASC LIMIT 1";
 			$this->_db->setQuery($query);
-			$found = $this->_db->loadResult();
+			$existing = $this->_db->loadObject();
+			$found = $existing ? $existing->status : null;
 
 			if ($found === null)
 			{
@@ -1121,7 +1124,7 @@ class Owner extends Table
 			elseif ($found != 1)
 			{
 				// Inactive/deleted - activate
-				$query = "UPDATE $this->_tbl SET added = '$now', status = 1, role = " . $this->_db->quote($role) . ", groupid = " . $this->_db->quote($groupid) . "  WHERE projectid = " . $this->_db->quote($projectid) . " AND userid= " . $this->_db->quote($userid);
+				$query = "UPDATE $this->_tbl SET added = '$now', status = 1, role = " . $this->_db->quote($role) . ", groupid = " . $this->_db->quote($groupid) . "  WHERE id = " . (int) $existing->id;
 				$this->_db->setQuery($query);
 				if ($this->_db->query())
 				{
@@ -1150,11 +1153,14 @@ class Owner extends Table
 
 				foreach ($owners as $owner)
 				{
-					$query  = "SELECT status FROM $this->_tbl WHERE userid="
+					// Prefer an active record, so that any leftover duplicate
+					// records are never reactivated alongside it
+					$query  = "SELECT id, status FROM $this->_tbl WHERE userid="
 						. $this->_db->quote($owner) . " AND projectid="
-						. $this->_db->quote($projectid) . " LIMIT 1";
+						. $this->_db->quote($projectid) . " ORDER BY (status = 1) DESC, id ASC LIMIT 1";
 					$this->_db->setQuery($query);
-					$found = $this->_db->loadResult();
+					$existing = $this->_db->loadObject();
+					$found = $existing ? $existing->status : null;
 
 					// Group managers become project managers
 					if ($split_group_roles)
@@ -1175,7 +1181,7 @@ class Owner extends Table
 					elseif ($found != 1)
 					{
 						// Inactive/deleted - activate
-						$query = "UPDATE $this->_tbl SET added = " . $this->_db->quote($now) . ", status = 1, groupid = " . $this->_db->quote($gidNumber) . ", role = " . $this->_db->quote($role) . "  WHERE projectid = " . $this->_db->quote($projectid) . " AND userid = " . $this->_db->quote($owner);
+						$query = "UPDATE $this->_tbl SET added = " . $this->_db->quote($now) . ", status = 1, groupid = " . $this->_db->quote($gidNumber) . ", role = " . $this->_db->quote($role) . "  WHERE id = " . (int) $existing->id;
 						$this->_db->setQuery($query);
 						if ($this->_db->query())
 						{

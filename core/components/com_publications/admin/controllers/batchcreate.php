@@ -741,6 +741,18 @@ class Batchcreate extends AdminController
 	 */
 	public function processAuthorData($author, $pid, $vid)
 	{
+		// Authors are matched to project owners when the whole batch is
+		// collected, before any record is saved; look again now, so an
+		// owner created for an earlier record in this batch is reused
+		if (!$author->project_owner_id)
+		{
+			$author->project_owner_id = $this->project->table('Owner')->getOwnerId(
+				$this->project->get('id'),
+				$author->user_id,
+				$author->name
+			);
+		}
+
 		// Need to create project owner
 		if (!$author->project_owner_id)
 		{
