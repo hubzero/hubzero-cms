@@ -55,6 +55,7 @@ class plgPublicationsSupportingDocs extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true, $authorized = true)
 	{
 		$arr = array(
+			'name'     => 'supportingdocs',
 			'html'     => '',
 			'metadata' => ''
 		);

@@ -56,8 +56,9 @@ class plgPublicationsUsage extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true)
 	{
 		$arr = array(
-			'html'    => '',
-			'metadata'=>''
+			'name'     => 'usage',
+			'html'     => '',
+			'metadata' => ''
 		);
 		$rtrn = 'all';
 

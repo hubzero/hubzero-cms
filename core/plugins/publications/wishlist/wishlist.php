@@ -54,6 +54,7 @@ class plgPublicationsWishlist extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true)
 	{
 		$arr = array(
+			'name'     => 'wishlist',
 			'html'     => '',
 			'metadata' => ''
 		);
@@ -376,6 +377,7 @@ class plgPublicationsWishlist extends \Hubzero\Plugin\Plugin
 		}
 
 		$arr = array(
+			'name'     => 'wishlist',
 			'html'     => $html,
 			'metadata' => $metadata
 		);
@@ -383,7 +385,6 @@ class plgPublicationsWishlist extends \Hubzero\Plugin\Plugin
 		if ($publication->state == 1)
 		{
 			$arr['count'] = $items;
-			$arr['name']  = 'wishlist';
 		}
 
 		return $arr;

@@ -57,6 +57,7 @@ class plgPublicationsCitations extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true )
 	{
 		$arr = array(
+			'name'     => 'citations',
 			'html'     => '',
 			'metadata' => ''
 		);
@@ -92,7 +93,6 @@ class plgPublicationsCitations extends \Hubzero\Plugin\Plugin
 		}
 
 		$arr['count'] = $citations ? count($citations) : 0;
-		$arr['name']  = 'citations';
 
 		// Are we returning HTML?
 		if ($rtrn == 'all' || $rtrn == 'html')

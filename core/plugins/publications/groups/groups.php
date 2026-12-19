@@ -49,6 +49,7 @@ class plgPublicationsGroups extends \Hubzero\Plugin\Plugin
 	public function onPublicationSub($publication, $option, $miniview=0)
 	{
 		$arr = array(
+			'name'     => 'groups',
 			'html'     => '',
 			'metadata' => ''
 		);

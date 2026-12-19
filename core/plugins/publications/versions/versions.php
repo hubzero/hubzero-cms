@@ -55,6 +55,7 @@ class plgPublicationsVersions extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true, $authorized = false)
 	{
 		$arr = array(
+			'name'     => 'versions',
 			'html'     => '',
 			'metadata' => ''
 		);

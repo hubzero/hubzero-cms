@@ -77,6 +77,7 @@ class plgPublicationsReviews extends \Hubzero\Plugin\Plugin
 	public function onPublication($model, $option, $areas, $rtrn='all', $version = 'default', $extended = true)
 	{
 		$arr = array(
+			'name'     => 'reviews',
 			'area'     => $this->_name,
 			'html'     => '',
 			'metadata' => ''
@@ -111,7 +112,6 @@ class plgPublicationsReviews extends \Hubzero\Plugin\Plugin
 		$r = new \Components\Publications\Tables\Review($database);
 
 		$arr['count'] = $r->countRatings($model->get('id'));
-		$arr['name']  = 'reviews';
 
 		// Are we returning any HTML?
 		if ($rtrn == 'all' || $rtrn == 'html')

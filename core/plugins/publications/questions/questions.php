@@ -54,6 +54,7 @@ class plgPublicationsQuestions extends \Hubzero\Plugin\Plugin
 	public function onPublication($publication, $option, $areas, $rtrn='all', $version = 'default', $extended = true)
 	{
 		$arr = array(
+			'name'     => 'questions',
 			'html'     => '',
 			'metadata' => ''
 		);
@@ -96,7 +97,6 @@ class plgPublicationsQuestions extends \Hubzero\Plugin\Plugin
 		$this->count = $this->_find()->count();
 
 		$arr['count'] = $this->count;
-		$arr['name']  = 'questions';
 
 		// Load component language file
 		Lang::load('com_answers') ||

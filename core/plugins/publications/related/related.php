@@ -49,6 +49,7 @@ class plgPublicationsRelated extends \Hubzero\Plugin\Plugin
 	public function onPublicationSub($publication, $option, $miniview=0)
 	{
 		$arr = array(
+			'name'     => 'related',
 			'html'     => '',
 			'metadata' => ''
 		);
