@@ -94,3 +94,11 @@
 .grid .btn-container > .btn {
 	width: 100%;
 }
+
+/* Membership request pending / denied */
+.project-inner-wrap .btn-success[disabled] {
+	background: #685427;
+}
+.project-inner-wrap .denied .btn-success[disabled] {
+	background: #682727;
+}

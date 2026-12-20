@@ -88,6 +88,16 @@
 		color: #000;
 	}
 
+/* Browse Projects - membership request pending / denied
+---------------------------------------------
+*/
+	.th_membership .btn-success[disabled] {
+		background: #685427;
+	}
+	.th_membership .denied .btn-success[disabled] {
+		background: #682727;
+	}
+
 /* Browse Projects - project thumbnail 
 --------------------------------------------- 
 */

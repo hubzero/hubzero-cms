@@ -117,7 +117,32 @@ switch ($this->which)
 						<?php echo $role; ?>
 					</td>
 					<td class="th_membership">
-						<?php echo ($row->get('sync_group')) ? '<span class="synced">' . Lang::txt('PLG_GROUPS_PROJECTS_GROUP_SYNCED') . '</span>' : '<span class="selected">' . Lang::txt('PLG_GROUPS_PROJECTS_GROUP_SELECTED') . '</span>'; ?>
+						<?php
+						// Offer to request access, as the project's own page does
+						$member = $row->allowMembershipRequest() ? $row->member() : null;
+						$link   = Route::url('index.php?option=com_projects&task=requestaccess&alias=' . $row->get('alias') . '&' . Session::getFormToken() . '=1');
+						?>
+						<?php if ($row->allowMembershipRequest() && (!$member || $member->get('status') == 2)): ?>
+							<div class="btn-container tooltips">
+								<a href="<?php echo $link; ?>" class="tooltips btn btn-success"><?php echo Lang::txt('PLG_GROUPS_PROJECTS_REQUEST_MEMBERSHIP'); ?></a>
+							</div>
+						<?php elseif ($row->allowMembershipRequest() && $member->get('status') == 3): ?>
+							<div class="btn-container tooltips" title="<?php echo Lang::txt('PLG_GROUPS_PROJECTS_REQUEST_PENDING'); ?>">
+								<a href="<?php echo $link; ?>" class="tooltips btn btn-success" disabled><?php echo Lang::txt('PLG_GROUPS_PROJECTS_REQUEST_PENDING'); ?></a>
+							</div>
+						<?php elseif ($row->allowMembershipRequest() && $member->get('status') == 4): ?>
+							<?php
+							$params = new Hubzero\Config\Registry($member->get('params'));
+							$denyMessage  = 'Membership has been denied. <br/>';
+							$denyMessage .= 'Reason: <br/>';
+							$denyMessage .= $params->get('denyMessage');
+							?>
+							<div class="btn-container tooltips denied" title="<?php echo $this->escape($denyMessage); ?>">
+								<a href="<?php echo $link; ?>" class="btn btn-success" disabled><?php echo Lang::txt('PLG_GROUPS_PROJECTS_REQUEST_DENIED'); ?></a>
+							</div>
+						<?php else: ?>
+							<?php echo ($row->get('sync_group')) ? '<span class="synced">' . Lang::txt('PLG_GROUPS_PROJECTS_GROUP_SYNCED') . '</span>' : '<span class="selected">' . Lang::txt('PLG_GROUPS_PROJECTS_GROUP_SELECTED') . '</span>'; ?>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<?php
