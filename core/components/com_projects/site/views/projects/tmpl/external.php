@@ -61,8 +61,8 @@ $this->css('theme' . $theme . '.css');
 						<a href="<?php echo $link;?>" class="tooltips btn btn-success"><?php echo Lang::txt('COM_PROJECTS_REQUEST_MEMBERSHIP');?></a>
 					</div>
 				<?php elseif ($member->get('status') == 3): ?>
-					<div class="btn-container tooltips span4" title="Membership Request Pending">
-						<a href="<?php echo $link; ?>" class="tooltips btn btn-success" disabled><?php echo Lang::txt('COM_PROJECTS_REQUEST_MEMBERSHIP');?></a>
+					<div class="btn-container tooltips span4" title="<?php echo Lang::txt('COM_PROJECTS_REQUEST_PENDING'); ?>">
+						<a href="<?php echo $link; ?>" class="tooltips btn btn-success" disabled><?php echo Lang::txt('COM_PROJECTS_REQUEST_PENDING');?></a>
 					</div>
 				<?php elseif ($member->get('status') == 4): ?>
 					<?php
@@ -72,8 +72,8 @@ $this->css('theme' . $theme . '.css');
 						$denyMessage .= $params->get('denyMessage');
 					?>
 
-					<div class="btn-container tooltips span4" title="<?php echo $this->escape($denyMessage);?>">
-						<a href="<?php echo $link; ?>" class="btn btn-success" disabled><?php echo Lang::txt('COM_PROJECTS_REQUEST_MEMBERSHIP');?></a>
+					<div class="btn-container tooltips span4 denied" title="<?php echo $this->escape($denyMessage);?>">
+						<a href="<?php echo $link; ?>" class="btn btn-success" disabled><?php echo Lang::txt('COM_PROJECTS_REQUEST_DENIED');?></a>
 					</div>
 				<?php endif; ?>
 			<?php endif; ?>
