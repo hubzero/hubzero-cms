@@ -164,39 +164,36 @@ class plgGroupsUsage extends \Hubzero\Plugin\Plugin
 			//add datepicker script
 			//$this->js('datepicker.js');
 
-			//get the page id if we want to view stats on a specific page
-			$pid = Request::getString('pid', '');
+			//get the page id if we want to view stats on a specific page (0 = all pages)
+			$pid = Request::getInt('pid', 0);
 
-			//get start and end dates
-			$start = Request::getString('start', gmdate("Y-m-d 00:00:00", strtotime('-30 DAYS')));
-			$end   = Request::getString('end', gmdate("Y-m-d 23:59:59"));
-			if (preg_match('/\d{2}\/\d{2}\/\d{4}/', $start))
+			//get the period to group page traffic by
+			$window = Request::getCmd('window', 'day');
+			if (!in_array($window, array('day', 'week', 'month')))
 			{
-				$start = Date::of($start)->format('Y-m-d') . ' 00:00:00';
-			}
-			if (preg_match('/\d{2}\/\d{2}\/\d{4}/', $end))
-			{
-				$end = Date::of($end)->format('Y-m-d') . ' 00:00:00';
+				$window = 'day';
 			}
 
-			//make sure start date is a full php datetime
-			if (strlen($start) != 19)
+			//get start and end dates (inclusive, Y-m-d)
+			$end   = $this->parseDate(Request::getString('end', ''), gmdate('Y-m-d'));
+			$start = $this->parseDate(Request::getString('start', ''), gmdate('Y-m-d', strtotime('-30 days')));
+			if ($start > $end)
 			{
-				$start .= " 00:00:00";
+				list($start, $end) = array($end, $start);
 			}
 
-			//make sure end date is a full php datetime
-			if (strlen($end) != 19)
+			//cap the range so a stray start date can't produce an enormous chart
+			$earliest = gmdate('Y-m-d', strtotime($end . ' 00:00:00 UTC -9999 days'));
+			if ($start < $earliest)
 			{
-				$end .= " 23:59:59";
+				$start = $earliest;
 			}
-
-			//generate script to draw chart and push to the page
-			$script = $this->drawChart($pid, $start, $end);
-			Document::addScriptDeclaration($script);
 
 			//import and create view
 			$view = $this->view('default', 'index');
+
+			//page traffic data for the chart
+			$view->traffic = $this->getGroupPageTraffic($group->get('gidNumber'), $pid, $start, $end, $window);
 
 			//get the group pages
 			$query = "SELECT id, title FROM `#__xgroups_pages` WHERE state=1 AND gidNumber=" . $database->quote($group->get('gidNumber'));
@@ -211,6 +208,7 @@ class plgGroupsUsage extends \Hubzero\Plugin\Plugin
 			$view->pid = $pid;
 			$view->start = $start;
 			$view->end = $end;
+			$view->window = $window;
 
 			foreach ($this->getErrors() as $error)
 			{
@@ -357,144 +355,131 @@ class plgGroupsUsage extends \Hubzero\Plugin\Plugin
 	}
 
 	/**
-	 * Get a list of all page views over a time period
+	 * Parse a date from the request
 	 *
-	 * @param      string  $gid     Group ID
-	 * @param      string  $pageid  Page ID
-	 * @param      string  $start   Start date
-	 * @param      string  $end     End date
-	 * @return     array
+	 * Accepts m/d/Y (as formatted by the datepicker), Y-m-d, or Y-m-d H:i:s.
+	 *
+	 * @param   string  $value    Date string
+	 * @param   string  $default  Date (Y-m-d) to use if $value is empty or invalid
+	 * @return  string  Date as Y-m-d
 	 */
-	public function getGroupPageViews($gid, $pageid, $start, $end)
+	protected function parseDate($value, $default)
 	{
-		$database = App::get('db');
+		$value = trim((string) $value);
+		$utc   = new \DateTimeZone('UTC');
 
-		if ($pageid != '')
+		foreach (array('!m/d/Y', '!Y-m-d', '!Y-m-d H:i:s') as $format)
 		{
-			$query = "SELECT * FROM `#__xgroups_pages_hits` WHERE `gidNumber`=" . $database->quote($gid) . " AND `date` > " . $database->quote($start) . " AND `date` < " . $database->quote($end) . " AND `pageid`=" . $database->quote($pageid) . " GROUP BY ip ORDER BY `date` ASC";
-		}
-		else
-		{
-			$query = "SELECT * FROM `#__xgroups_pages_hits` WHERE `gidNumber`=" . $database->quote($gid) . " AND `date` > " . $database->quote($start) . " AND `date` < " . $database->quote($end) . " GROUP BY ip ORDER BY `date` ASC";
-		}
-		$database->setQuery($query);
-		$views = $database->loadAssocList();
-		if (!$views)
-		{
-			$views = array();
-		}
+			$date   = \DateTime::createFromFormat($format, $value, $utc);
+			$errors = \DateTime::getLastErrors();
 
-		$s = strtotime($start);
-		$e = strtotime($end);
-		$diff = round(($e-$s)/60/60/24);
-
-		$page_views = array();
-
-		for ($i=0; $i < $diff; $i++)
-		{
-			$count = 0;
-			$date = date("M d, Y", strtotime("-{$i} DAYS", strtotime($end)));
-
-			$day_s = date("Y-m-d 00:00:00", strtotime("-{$i} DAYS", strtotime($end)));
-			$day_e = date("Y-m-d 23:59:59", strtotime("-{$i} DAYS", strtotime($end)));
-
-			foreach ($views as $view)
+			if ($date && (!$errors || (!$errors['warning_count'] && !$errors['error_count'])))
 			{
-				$t = $view['date'];
-
-				if ($t >= $day_s && $t <= $day_e)
-				{
-					$count++;
-				}
+				return $date->format('Y-m-d');
 			}
-
-			$page_views[$date] = $count;
 		}
 
-		return array_reverse($page_views);
+		return $default;
 	}
 
 	/**
-	 * Draw a chart of page views over time for a specific page
+	 * Get page traffic (pageviews and unique visitors) for a group over a date range
 	 *
-	 * @param   integer  $pid    Page ID
-	 * @param   string   $start  Start date
-	 * @param   string   $end    End date
-	 * @return  string
+	 * Hits are counted per period: day, week (starting Sunday), or month.
+	 * Every period in the range is returned, including those with no traffic.
+	 * Unique visitors are counted by distinct IP address within each period.
+	 *
+	 * @param   integer  $gid     Group ID
+	 * @param   integer  $pageid  Page ID (0 for all group pages)
+	 * @param   string   $start   Start date (Y-m-d, inclusive)
+	 * @param   string   $end     End date (Y-m-d, inclusive)
+	 * @param   string   $window  Period to count by (day, week, month)
+	 * @return  array    List of periods, each array(
+	 *                     'date'     => period start (Y-m-d),
+	 *                     'from'     => first day counted (Y-m-d),
+	 *                     'to'       => last day counted (Y-m-d),
+	 *                     'partial'  => true if the range cuts the period short,
+	 *                     'views'    => int,
+	 *                     'visitors' => int
+	 *                   )
 	 */
-	public function drawChart($pid, $start, $end)
+	public function getGroupPageTraffic($gid, $pageid, $start, $end, $window = 'day')
 	{
-		//vars used
-		$jsObj = '';
-		$script = '';
+		$database = App::get('db');
+		$utc      = new \DateTimeZone('UTC');
 
-		//num pages views
-		$page_views = $this->getGroupPageViews($this->group->get('gidNumber'), $pid, $start, $end);
-		$total = count($page_views);
-		$count = 0;
-		foreach ($page_views as $d => $c)
+		$current = new \DateTime($start, $utc);
+		$last    = new \DateTime($end, $utc);
+		$next    = clone $last;
+		$next->modify('+1 day');
+
+		switch ($window)
 		{
-			$count++;
-			$jsObj .= "[\"{$d}\", {$c}]";
-			if ($count < $total)
-			{
-				$jsObj .= ", \n \t\t\t\t";
-			}
+			case 'month':
+				$period = "DATE_FORMAT(`date`, '%Y-%m-01')";
+				$current->modify('first day of this month');
+				$step = '+1 month';
+				break;
+
+			case 'week':
+				$period = "DATE(`date` - INTERVAL (DAYOFWEEK(`date`) - 1) DAY)";
+				$current->modify('-' . $current->format('w') . ' days');
+				$step = '+1 week';
+				break;
+
+			case 'day':
+			default:
+				$period = "DATE(`date`)";
+				$step = '+1 day';
+				break;
 		}
 
-		$script = "
-			google.charts.load('current', {
-				packages:['corechart']
-			});
+		$query = "SELECT " . $period . " AS period, COUNT(*) AS views, COUNT(DISTINCT `ip`) AS visitors
+			FROM `#__xgroups_pages_hits`
+			WHERE `gidNumber`=" . $database->quote((int) $gid) . "
+			AND `date` >= " . $database->quote($start . ' 00:00:00') . "
+			AND `date` < " . $database->quote($next->format('Y-m-d') . ' 00:00:00');
+		if ($pageid)
+		{
+			$query .= " AND `pageid`=" . $database->quote((int) $pageid);
+		}
+		$query .= " GROUP BY period";
 
-			google.charts.setOnLoadCallback(drawChart);
+		$database->setQuery($query);
+		$rows = $database->loadAssocList('period');
+		if (!$rows)
+		{
+			$rows = array();
+		}
 
-			function drawChart() {
-				var data = new google.visualization.DataTable();
-				data.addColumn('string', 'Day');
-				data.addColumn('number', 'Views');
-				data.addRows([
-					{$jsObj}
-				]);
+		// Include every period in the range, even those without hits.
+		// Periods follow the calendar, so the first and last may extend past
+		// the range; those only count the days inside it and are flagged partial.
+		$traffic = array();
+		while ($current <= $last)
+		{
+			$key = $current->format('Y-m-d');
 
-				var options = {
-					height: 240,
-					legend: 'none',
-					pointSize: 4,
-					axisTitlesPosition: 'none',
-					hAxis: {
-						textPosition:'out',
-						slantedText: false,
-						slantedTextAngle: 0,
-						showTextEvery: 2,
-						textStyle: {
-							fontSize:10
-						}
-					},
-					vAxis: {
-						minValue: 10,
-						textPosition: 'out'
-					},
-					chartArea: {
-						width: \"90%\"
-					}
-				}
+			$periodEnd = clone $current;
+			$periodEnd->modify($step . ' -1 day');
+			$periodEnd = $periodEnd->format('Y-m-d');
 
-				var chartEl = document.getElementById('page_views_chart');
-				var chart = new google.visualization.AreaChart(chartEl);
-				// [a11y] Google Charts adds aria-label on bare div without role;
-				// observe the chart container and add role=img when they appear
-				new MutationObserver(function(mutations, obs) {
-					var divs = chartEl.querySelectorAll('div[aria-label]:not([role])');
-					for (var i = 0; i < divs.length; i++) {
-						divs[i].setAttribute('role', 'img');
-					}
-					if (divs.length) obs.disconnect();
-				}).observe(chartEl, {childList: true, subtree: true, attributes: true});
-				chart.draw(data, options);
-			}";
+			$from = max($key, $start);
+			$to   = min($periodEnd, $end);
 
-		return $script;
+			$traffic[] = array(
+				'date'     => $key,
+				'from'     => $from,
+				'to'       => $to,
+				'partial'  => ($from != $key || $to != $periodEnd),
+				'views'    => isset($rows[$key]) ? (int) $rows[$key]['views'] : 0,
+				'visitors' => isset($rows[$key]) ? (int) $rows[$key]['visitors'] : 0
+			);
+
+			$current->modify($step);
+		}
+
+		return $traffic;
 	}
 
 	/**
