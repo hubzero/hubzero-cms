@@ -28,29 +28,63 @@ $demotions            = $logger->logs('list', array('gidNumber' => $this->group-
 	<div id="page_views">
 
 		<div id="page_views_heading">
-			<h3>Group Page Views</h3>
+			<h3><?php echo Lang::txt('PLG_GROUPS_USAGE_PAGE_TRAFFIC'); ?></h3>
 			<div id="page_view_settings">
 				<form name="page_selector" action="<?php echo Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') . '&active=usage'); ?>" method="get">
-					<select name="pid" id="page_view_selector" aria-label="Page view filter">
-						<option value=""<?php if ($this->pid == '') { echo "selected"; } ?>>All Group Page Views</option>
-						<?php foreach ($this->pages as $page) : ?>
-							<?php $sel = ($this->pid == $page['id']) ? "selected" : ""; ?>
-							<option <?php echo $sel; ?> value="<?php echo $page['id']; ?>"><?php echo $page['title']; ?></option>
-						<?php endforeach; ?>
-					</select>
-					<span class="datepickers">
-						<input type="text" name="start" id="date_start" class="datepicker" aria-label="Start date" value="<?php echo date("m/d/Y", strtotime($this->start)); ?>" />&nbsp;-&nbsp;
-						<input type="text" name="end" id="date_end" class="datepicker" aria-label="End date" value="<?php echo date("m/d/Y", strtotime($this->end)); ?>" />
+					<span class="pagepicker">
+						<label for="page_view_selector"><?php echo Lang::txt('PLG_GROUPS_USAGE_COUNT'); ?></label>
+						<select name="pid" id="page_view_selector">
+							<option value=""<?php if (!$this->pid) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('PLG_GROUPS_USAGE_ALL_PAGES'); ?></option>
+							<?php foreach ($this->pages as $page) : ?>
+								<option value="<?php echo (int) $page['id']; ?>"<?php if ($this->pid == $page['id']) { echo ' selected="selected"'; } ?>><?php echo $this->escape($page['title']); ?></option>
+							<?php endforeach; ?>
+						</select>
 					</span>
-					<input type="submit" id="submit" value="Go" />
+					<span class="windowpicker">
+						<label for="window_selector"><?php echo Lang::txt('PLG_GROUPS_USAGE_VIEWS_BY'); ?></label>
+						<select name="window" id="window_selector">
+							<?php foreach (array('day', 'week', 'month') as $window) : ?>
+								<option value="<?php echo $window; ?>"<?php if ($this->window == $window) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('PLG_GROUPS_USAGE_WINDOW_' . strtoupper($window)); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</span>
+					<span class="datepickers">
+						<label for="date_start"><?php echo Lang::txt('PLG_GROUPS_USAGE_FROM'); ?></label>
+						<input type="text" name="start" id="date_start" class="datepicker" value="<?php echo date('m/d/Y', strtotime($this->start)); ?>" />
+						<label for="date_end"><?php echo Lang::txt('PLG_GROUPS_USAGE_TO'); ?></label>
+						<input type="text" name="end" id="date_end" class="datepicker" value="<?php echo date('m/d/Y', strtotime($this->end)); ?>" />
+					</span>
+					<input type="submit" id="submit" value="<?php echo Lang::txt('PLG_GROUPS_USAGE_GO'); ?>" />
 				</form>
 			</div><!-- /.end page_view_settings -->
 		</div><!-- /.end page_views_heading -->
 
-		<div id="page_views_chart">
+		<?php
+		$chartLabels = array(
+			'date'     => Lang::txt('PLG_GROUPS_USAGE_DATE'),
+			'views'    => Lang::txt('PLG_GROUPS_USAGE_PAGEVIEWS'),
+			'visitors' => Lang::txt('PLG_GROUPS_USAGE_UNIQUE_VISITORS'),
+			'partial'  => Lang::txt('PLG_GROUPS_USAGE_PARTIAL')
+		);
+		?>
+		<div id="page_views_chart" data-traffic="<?php echo $this->escape(json_encode($this->traffic)); ?>" data-labels="<?php echo $this->escape(json_encode($chartLabels)); ?>">
 			<noscript>
-				<p class="info">To view this page views graph, Javascript must be enabled.</p>
+				<p class="info"><?php echo Lang::txt('PLG_GROUPS_USAGE_JAVASCRIPT_REQUIRED'); ?></p>
 			</noscript>
+		</div>
+
+		<div id="page_views_toolbar">
+			<button type="button" class="dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="toolbar-dropdown"><?php echo Lang::txt('PLG_GROUPS_USAGE_EXPORT'); ?></button>
+			<div id="toolbar-dropdown" class="toolbar-content">
+				<a id="toolbar-csv" download="pagetraffic.csv" href="#"><?php echo Lang::txt('PLG_GROUPS_USAGE_EXPORT_CSV'); ?></a>
+				<a id="toolbar-png" download="pagetraffic.png" href="#"><?php echo Lang::txt('PLG_GROUPS_USAGE_EXPORT_PNG'); ?></a>
+				<a id="toolbar-svg" download="pagetraffic.svg" href="#"><?php echo Lang::txt('PLG_GROUPS_USAGE_EXPORT_SVG'); ?></a>
+			</div>
+		</div>
+		<div id="page_views_caption">
+			<p><?php echo Lang::txt('PLG_GROUPS_USAGE_ZOOM_HELP'); ?></p>
+			<p><?php echo Lang::txt('PLG_GROUPS_USAGE_TRAFFIC_HELP'); ?></p>
+			<p><?php echo Lang::txt('PLG_GROUPS_USAGE_PARTIAL_HELP'); ?></p>
 		</div>
 	</div>
 
