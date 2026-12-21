@@ -21,6 +21,7 @@ require_once dirname(__DIR__) . DS . 'helpers' . DS . 'view.php';
 require_once dirname(__DIR__) . DS . 'helpers' . DS . 'pages.php';
 require_once dirname(__DIR__) . DS . 'helpers' . DS . 'document.php';
 require_once dirname(__DIR__) . DS . 'helpers' . DS . 'template.php';
+require_once dirname(__DIR__) . DS . 'helpers' . DS . 'discussionemail.php';
 
 //include abstract controller
 require_once __DIR__ . DS . 'controllers' . DS . 'base.php';

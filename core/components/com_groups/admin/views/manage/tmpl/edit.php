@@ -29,16 +29,9 @@ Html::behavior('switcher', 'submenu');
 $params = Component::params('com_groups');
 $emailForumComments = $params->get('email_forum_comments', 0);
 
-$autoEmailResponses  = $this->group->get('discussion_email_autosubscribe');
-if (is_null($autoEmailResponses))
-{
-	$autoEmailResponses = $params->get('email_member_groupsidcussionemail_autosignup', 0);
-}
-if ($this->group->get('discussion_email_autosubscribe', null) == 1
-	|| ($this->group->get('discussion_email_autosubscribe', null) == null && $autoEmailResponses))
-{
-	$autoEmailResponses = 1;
-}
+// default discussion email for new members (falls back to the hub default)
+$discussionEmail       = \Components\Groups\Helpers\DiscussionEmail::forDisplay($this->group->get('discussion_email_autosubscribe', null));
+$discussionEmailDigest = \Components\Groups\Helpers\DiscussionEmail::digestEnabled();
 
 // get groups params
 $gparams              = new \Hubzero\Config\Registry($this->group->params);
@@ -51,7 +44,8 @@ $trusted              = $gparams->get('page_trusted', $params->get('page_trusted
 Html::behavior('formvalidation');
 Html::behavior('keepalive');
 
-$this->js();
+$this->css()
+     ->js();
 ?>
 
 <?php if ($this->getErrors()) { ?>
@@ -314,9 +308,31 @@ $this->js();
 
 									<div class="input-wrap">
 										<input type="hidden" name="group[discussion_email_autosubscribe]" value="0" />
-										<input type="checkbox" name="group[discussion_email_autosubscribe]" id="field-membership_control" value="1" <?php if ($autoEmailResponses == 1) { ?>checked="checked"<?php } ?> />
-										<label for="field-membership_control"><?php echo Lang::txt('COM_GROUPS_DISCUSSION_EMAIL_AUTOSUBSCRIBE'); ?></label>
+										<input type="checkbox" name="group[discussion_email_autosubscribe]" id="field-discussion_email_autosubscribe" value="1" data-discussion-email-toggle="field-discussion_email_autosubscribe_options"<?php if ($discussionEmail > 0) { echo ' checked="checked"'; } ?> />
+										<label for="field-discussion_email_autosubscribe"><?php echo Lang::txt('COM_GROUPS_DISCUSSION_EMAIL_AUTOSUBSCRIBE'); ?></label>
 									</div>
+
+									<?php if ($discussionEmailDigest) : ?>
+										<fieldset id="field-discussion_email_autosubscribe_options" class="discussion-email-options">
+											<legend><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_AND_SEND'); ?></legend>
+
+											<div class="input-wrap">
+												<input type="radio" name="group[discussion_email_autosubscribe_mode]" id="field-discussion_email_autosubscribe_immediate" value="immediate"<?php if ($discussionEmail <= 1) { echo ' checked="checked"'; } ?> />
+												<label for="field-discussion_email_autosubscribe_immediate"><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_IMMEDIATELY'); ?></label>
+											</div>
+
+											<div class="input-wrap">
+												<input type="radio" name="group[discussion_email_autosubscribe_mode]" id="field-discussion_email_autosubscribe_digest" value="digest" data-discussion-email-digest="1"<?php if ($discussionEmail >= 2) { echo ' checked="checked"'; } ?> />
+												<label for="field-discussion_email_autosubscribe_digest"><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_AS_PART_OF'); ?></label>
+												<select name="group[discussion_email_autosubscribe_frequency]" id="field-discussion_email_autosubscribe_frequency" aria-label="<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_FREQUENCY'); ?>">
+													<option value="2"<?php if ($discussionEmail <= 2) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_DAILY'); ?></option>
+													<option value="3"<?php if ($discussionEmail == 3) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_WEEKLY'); ?></option>
+													<option value="4"<?php if ($discussionEmail == 4) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_MONTHLY'); ?></option>
+												</select>
+												<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_DIGEST'); ?>
+											</div>
+										</fieldset>
+									<?php endif; ?>
 								</fieldset>
 							</fieldset>
 						<?php endif; ?>

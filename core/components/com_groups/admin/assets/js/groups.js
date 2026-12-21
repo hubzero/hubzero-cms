@@ -70,3 +70,31 @@ jQuery(document).ready(function($){
 		Hubzero.submitbutton('cancel');
 	});
 });
+
+//-----------------------------------------------------------
+//  Discussion email default for new members: the delivery
+//  options apply only while auto-subscribe is checked, and
+//  the digest frequency only when a digest is chosen
+//-----------------------------------------------------------
+jQuery(document).ready(function($){
+	$('[data-discussion-email-toggle]').each(function(){
+		var toggle  = $(this),
+			options = $('#' + toggle.attr('data-discussion-email-toggle'));
+
+		if (!options.length) {
+			return;
+		}
+
+		var sync = function() {
+			var on = toggle.is(':checked');
+
+			options.find('input[type="radio"]').prop('disabled', !on);
+			options.find('select').prop('disabled', !on || !options.find('[data-discussion-email-digest]').is(':checked'));
+			options.toggleClass('disabled', !on);
+		};
+
+		toggle.on('change', sync);
+		options.find('input[type="radio"]').on('change', sync);
+		sync();
+	});
+});

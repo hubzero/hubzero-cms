@@ -2423,3 +2423,19 @@ fieldset.assignment label {
 		display: block;
 	}
 }
+
+/* Group edit: discussion email default for new members */
+.discussion-email-options {
+	margin: 0 0 1em 2em;
+	padding: 0 0 0 1em;
+	border: none;
+	border-left: 3px solid #ddd;
+}
+.discussion-email-options.disabled {
+	opacity: 0.6;
+}
+.discussion-email-options select {
+	display: inline-block;
+	width: auto;
+	margin: 0 0.25em;
+}

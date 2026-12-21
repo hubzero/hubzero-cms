@@ -209,7 +209,31 @@ class plgGroupsMemberOptions extends \Hubzero\Plugin\Plugin
 		$row->set('gidNumber', $gidNumber);
 		$row->set('userid', $userid);
 		$row->set('optionname', 'receive-forum-email');
-		$row->set('optionvalue', 1);
+		$row->set('optionvalue', $this->deliverableOptionValue($autosubscribe));
 		$row->save();
+	}
+
+	/**
+	 * Map a group's discussion_email_autosubscribe to a receive-forum-email value
+	 *
+	 * The group setting uses the member option's codes: 1 sends each post as
+	 * it is made, 2, 3 and 4 a daily, weekly or monthly digest. Digests are
+	 * sent only by the forum digest cron, which does nothing while the digest
+	 * is disabled, so a digest member would then receive no email at all:
+	 * they get each post instead.
+	 *
+	 * @param   mixed    $autosubscribe
+	 * @return  integer
+	 */
+	protected function deliverableOptionValue($autosubscribe)
+	{
+		$value = min(4, max(1, (int) $autosubscribe));
+
+		if ($value > 1 && !Component::params('com_groups')->get('enable_forum_email_digest', 0))
+		{
+			$value = 1;
+		}
+
+		return $value;
 	}
 }

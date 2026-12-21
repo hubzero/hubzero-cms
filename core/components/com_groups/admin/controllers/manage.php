@@ -14,6 +14,7 @@ use Components\Groups\Helpers\Permissions;
 use Components\Groups\Models\Page;
 use Components\Groups\Models\Log;
 use Components\Groups\Helpers\Gitlab;
+use Components\Groups\Helpers\DiscussionEmail;
 use Components\Groups\Models\Orm\Field;
 use Filesystem;
 use Request;
@@ -257,6 +258,17 @@ class Manage extends AdminController
 		// Incoming
 		$g = Request::getArray('group', array(), 'post');
 		$g = $this->_multiArrayMap('trim', $g);
+
+		// Fold the discussion email fields into the one stored value
+		if (isset($g['discussion_email_autosubscribe']))
+		{
+			$g['discussion_email_autosubscribe'] = DiscussionEmail::fromForm(
+				$g['discussion_email_autosubscribe'],
+				isset($g['discussion_email_autosubscribe_mode']) ? $g['discussion_email_autosubscribe_mode'] : 'immediate',
+				isset($g['discussion_email_autosubscribe_frequency']) ? $g['discussion_email_autosubscribe_frequency'] : 0
+			);
+		}
+		unset($g['discussion_email_autosubscribe_mode'], $g['discussion_email_autosubscribe_frequency']);
 
 		$customFields = Field::all()->rows();
 		$customFieldForm = Request::getArray('customfields', array());
