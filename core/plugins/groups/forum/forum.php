@@ -2190,7 +2190,16 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 				'receive-forum-email'
 			);
 
-			$sendEmail = $usersGroupSettings->get('optionvalue', 0);
+			$sendEmail = (int) $usersGroupSettings->get('optionvalue', 0);
+
+			// 2-4 ask for a digest, which only the forum digest cron sends, and
+			// it sends nothing while the digest is disabled: send such members
+			// each post instead, leaving their stored choice for when the digest
+			// is enabled again.
+			if ($sendEmail > 1 && !Component::params('com_groups')->get('enable_forum_email_digest', 0))
+			{
+				$sendEmail = 1;
+			}
 		}
 
 		return $sendEmail;

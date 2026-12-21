@@ -610,7 +610,11 @@ class Groups extends Base
 		$plugins           = Request::getArray('group_plugin', '', 'POST');
 		$params            = Request::getArray('params', array(), 'POST');
 
-		$g_discussion_email_autosubscribe = Request::getInt('discussion_email_autosubscribe', 0, 'post');
+		$g_discussion_email_autosubscribe = Helpers\DiscussionEmail::fromForm(
+			Request::getInt('discussion_email_autosubscribe', 0, 'post'),
+			Request::getCmd('discussion_email_autosubscribe_mode', 'immediate', 'post'),
+			Request::getInt('discussion_email_autosubscribe_frequency', 0, 'post')
+		);
 
 		// Are we editing or creating?
 		if ($g_gidNumber)

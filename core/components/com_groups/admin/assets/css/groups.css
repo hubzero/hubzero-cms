@@ -200,3 +200,20 @@
 	.role a:hover {
 		color: #c00;
 	}
+/* Group edit: discussion email default for new members */
+	.discussion-email-options {
+		margin: 0.5em 0 0 1.5em;
+		padding: 0 0 0 1em;
+		border-left: 3px solid #ddd;
+	}
+	.discussion-email-options.disabled {
+		opacity: 0.6;
+	}
+	.discussion-email-options .input-wrap label {
+		display: inline;
+	}
+	.discussion-email-options select {
+		display: inline-block;
+		width: auto;
+		margin: 0 0.25em;
+	}

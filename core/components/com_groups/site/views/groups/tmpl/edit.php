@@ -18,7 +18,10 @@ $tf = Event::trigger('hubzero.onGetMultiEntry', array(array('tags', 'tags', 'act
 //are we using the email gateway for group forum
 $params =  Component::params('com_groups');
 $emailForumComments = $params->get('email_forum_comments', 0);
-$autoEmailResponses  = $params->get('email_member_groupsidcussionemail_autosignup', 0);
+
+// default discussion email for new members (falls back to the hub default)
+$discussionEmail       = \Components\Groups\Helpers\DiscussionEmail::forDisplay($this->group->get('discussion_email_autosubscribe', null));
+$discussionEmailDigest = \Components\Groups\Helpers\DiscussionEmail::digestEnabled();
 
 //default logo
 $default_logo = $this->img('group_default_logo.png');
@@ -297,18 +300,39 @@ endif;
 
 							<div class="form-group form-check">
 								<label for="discussion_email_autosubscribe" class="form-check-label">
-									<input type="checkbox" class="option form-check-input" name="discussion_email_autosubscribe" id="discussion_email_autosubscribe" value="1" <?php
-										if ($this->group->get('discussion_email_autosubscribe', null) == 1
-										 || ($this->group->get('discussion_email_autosubscribe', null) == null && $autoEmailResponses)):
-											echo ' checked="checked"';
-										endif;
-										?> />
+									<input type="checkbox" class="option form-check-input" name="discussion_email_autosubscribe" id="discussion_email_autosubscribe" value="1" data-discussion-email-toggle="discussion_email_autosubscribe_options"<?php if ($discussionEmail > 0) { echo ' checked="checked"'; } ?> />
 									<strong><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_AUTO_SUBSCRIBE'); ?></strong> <br />
 									<span class="indent">
 										<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTINGS_FORUM_AUTO_SUBSCRIBE_NOTE'); ?>
 									</span>
 								</label>
 							</div>
+
+							<?php if ($discussionEmailDigest) : ?>
+								<fieldset id="discussion_email_autosubscribe_options" class="discussion-email-options">
+									<legend><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_AND_SEND'); ?></legend>
+
+									<div class="form-group form-check">
+										<label for="discussion_email_autosubscribe_immediate" class="form-check-label">
+											<input type="radio" class="option form-check-input" name="discussion_email_autosubscribe_mode" id="discussion_email_autosubscribe_immediate" value="immediate"<?php if ($discussionEmail <= 1) { echo ' checked="checked"'; } ?> />
+											<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_IMMEDIATELY'); ?>
+										</label>
+									</div>
+
+									<div class="form-group form-check">
+										<label for="discussion_email_autosubscribe_digest" class="form-check-label">
+											<input type="radio" class="option form-check-input" name="discussion_email_autosubscribe_mode" id="discussion_email_autosubscribe_digest" value="digest" data-discussion-email-digest="1"<?php if ($discussionEmail >= 2) { echo ' checked="checked"'; } ?> />
+											<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_AS_PART_OF'); ?>
+										</label>
+										<select name="discussion_email_autosubscribe_frequency" id="discussion_email_autosubscribe_frequency" class="discussion-email-frequency" aria-label="<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_FREQUENCY'); ?>">
+											<option value="2"<?php if ($discussionEmail <= 2) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_DAILY'); ?></option>
+											<option value="3"<?php if ($discussionEmail == 3) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_WEEKLY'); ?></option>
+											<option value="4"<?php if ($discussionEmail == 4) { echo ' selected="selected"'; } ?>><?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_MONTHLY'); ?></option>
+										</select>
+										<?php echo Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_DIGEST'); ?>
+									</div>
+								</fieldset>
+							<?php endif; ?>
 						</fieldset>
 					</fieldset>
 				<?php endif; ?>

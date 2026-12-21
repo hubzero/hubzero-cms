@@ -70,7 +70,20 @@ $pageAuthorLabel = function($v)
 };
 $onOffLabel = function($v)
 {
-	return $v ? Lang::txt('On') : Lang::txt('Off');
+	// discussion_email_autosubscribe: 0 off, 1 each post, 2-4 a digest
+	switch ((int) $v)
+	{
+		case 0:
+			return Lang::txt('Off');
+		case 2:
+			return Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_SUMMARY_DAILY');
+		case 3:
+			return Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_SUMMARY_WEEKLY');
+		case 4:
+			return Lang::txt('COM_GROUPS_EMAIL_SETTING_FORUM_SUMMARY_MONTHLY');
+		default:
+			return Lang::txt('On');
+	}
 };
 ?>
 	<!-- Start Header -->
