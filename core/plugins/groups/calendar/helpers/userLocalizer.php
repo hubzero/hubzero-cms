@@ -65,6 +65,7 @@ class UserLocalizer
 	{
 		$userParams = json_decode(User::get('params', '[]'), 1);
 
-		return Arr::getValue($userParams, 'timezone', $this->systemTimezone);
+		// "Use Default" is stored as an empty string, which is not a time zone
+		return Arr::getValue($userParams, 'timezone') ?: $this->systemTimezone;
 	}
 }
