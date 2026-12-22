@@ -1,0 +1,12 @@
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+ 
+.acceptance-form {
+	display: flex;
+	font-size: 1.5em;
+	justify-content: flex-end;
+	margin: 1em 0 0 0;
+}

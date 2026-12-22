@@ -1329,17 +1329,110 @@ class Groups extends Base
 	public function autocompleteTask()
 	{
 		$filters = array(
-			'limit'  => 20,
-			'start'  => 0,
-			'search' => trim(Request::getString('value', ''))
+			'limit'  => max(0, Request::getInt('limit', 20)),
+			'start'  => max(0, Request::getInt('start', 0)),
+			'search' => trim(Request::getString('value', '')),
+			'cn'     => array_values(array_filter(array_map('strval', Request::getArray('id', array()))))
 		);
 
-		$query = "SELECT t.gidNumber, t.cn, t.description
-					FROM `#__xgroups` AS t
-					WHERE (t.type=1 OR t.type=3) AND (LOWER(t.cn) LIKE " . $this->database->quote('%' . $filters['search'] . '%') . " OR LOWER(t.description) LIKE " . $this->database->quote('%' . $filters['search'] . '%') . ")
-					ORDER BY t.description ASC";
+		// Include total count in output?
+		$total = Request::getInt('total', 0);
 
-		$this->database->setQuery($query);
+		// Role lookups (used by com_forms access settings)
+		//   roles=1: roles for the group given in id[0]
+		//   roles=2: names for the groups in id[] and roles in rid[]
+		$roles = Request::getInt('roles', 0);
+
+		if ($roles == 1)
+		{
+			$rows  = array();
+			$query = '';
+
+			$group = $filters['cn'] ? Group::getInstance($filters['cn'][0]) : null;
+			if ($group)
+			{
+				$query = "FROM `#__xgroups_roles` AS r
+						WHERE r.gidNumber = " . (int) $group->get('gidNumber') . " ";
+
+				$this->database->setQuery("SELECT r.id, r.name " . $query . "ORDER BY r.name ASC");
+				$rows = $this->database->loadObjectList();
+			}
+
+			// Prepopulate with members and managers
+			$json = array(
+				array('id' => 'members', 'name' => 'Members'),
+				array('id' => 'managers', 'name' => 'Managers')
+			);
+			foreach ($rows as $role)
+			{
+				$json[] = array(
+					'id'   => $role->id,
+					'name' => $role->name
+				);
+			}
+
+			if ($total)
+			{
+				$count = 0;
+				if ($query)
+				{
+					$this->database->setQuery("SELECT COUNT(*) " . $query);
+					$count = (int) $this->database->loadResult();
+				}
+				$json = array('items' => $json, 'total' => $count + 2);
+			}
+
+			echo json_encode($json);
+			return;
+		}
+		elseif ($roles == 2)
+		{
+			$json = array(
+				'groups' => array(),
+				'roles'  => array('members' => 'Members', 'managers' => 'Managers')
+			);
+
+			$rids = array_values(array_filter(array_map('intval', Request::getArray('rid', array()))));
+			if ($rids)
+			{
+				$this->database->setQuery("SELECT r.id, r.name FROM `#__xgroups_roles` AS r WHERE r.id IN (" . implode(',', $rids) . ")");
+				foreach ($this->database->loadObjectList() as $row)
+				{
+					$json['roles'][$row->id] = $row->name;
+				}
+			}
+
+			if ($filters['cn'])
+			{
+				$cns = array_map(array($this->database, 'quote'), $filters['cn']);
+				$this->database->setQuery("SELECT t.gidNumber, t.cn, t.description FROM `#__xgroups` AS t WHERE (t.type=1 OR t.type=3) AND t.cn IN (" . implode(',', $cns) . ")");
+				foreach ($this->database->loadObjectList() as $row)
+				{
+					$json['groups'][$row->cn] = $row->description;
+				}
+			}
+
+			echo json_encode($json);
+			return;
+		}
+
+		$query_select = "SELECT t.gidNumber, t.cn, t.description ";
+		$query = "FROM `#__xgroups` AS t
+				WHERE (t.type=1 OR t.type=3) AND (LOWER(t.cn) LIKE " . $this->database->quote('%' . $filters['search'] . '%') . " OR LOWER(t.description) LIKE " . $this->database->quote('%' . $filters['search'] . '%') . ") ";
+
+		// Limit to (and order by) specific groups
+		if ($filters['cn'])
+		{
+			$cns = implode(',', array_map(array($this->database, 'quote'), $filters['cn']));
+			$query .= "AND t.cn IN (" . $cns . ") ";
+			$query_orderby = "ORDER BY FIELD(t.cn, " . $cns . ") ";
+		}
+		else
+		{
+			$query_orderby = "ORDER BY t.description ASC ";
+		}
+
+		$this->database->setQuery($query_select . $query . $query_orderby . " LIMIT " . $filters['start'] . "," . $filters['limit']);
 		$rows = $this->database->loadObjectList();
 
 		// Output search results in JSON format
@@ -1357,6 +1450,12 @@ class Groups extends Base
 				);
 				$json[] = $item;
 			}
+		}
+
+		if ($total)
+		{
+			$this->database->setQuery("SELECT COUNT(*) " . $query);
+			$json = array('items' => $json, 'total' => (int) $this->database->loadResult());
 		}
 
 		echo json_encode($json);
