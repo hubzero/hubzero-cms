@@ -1,0 +1,10 @@
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+ 
+#hubForm input[type="submit"] {
+	float: right;
+	margin: 1em 0 0 0;
+}

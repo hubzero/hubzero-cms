@@ -152,19 +152,23 @@ class Profiles extends SiteController
 		}
 
 		$filters = array();
-		$filters['limit']  = 20;
-		$filters['start']  = 0;
+		$filters['limit']  = max(0, Request::getInt('limit', 20));
+		$filters['start']  = max(0, Request::getInt('start', 0));
 		$filters['search'] = strtolower(trim(Request::getString('value', '')));
+		// Limit to (and order by) specific user IDs
+		$filters['id'] = array_values(array_filter(array_map('intval', Request::getArray('id', array()))));
 		$originalQuery = $filters['search'];
+
+		// Include total count in output?
+		$total = Request::getInt('total', 0);
 
 		// match against orcid id
 		if (preg_match('/\d{4}-\d{4}-\d{4}-\d{4}/', $filters['search']))
 		{
-			$query = "SELECT u.id, u.name, u.username, u.access
-					FROM `#__users` AS u
-					WHERE u.block = 0 AND orcid= " . $this->database->quote($filters['search']) . " AND u.activation>0 $restrict
-					ORDER BY u.name ASC
-					LIMIT " . $filters['start'] . "," . $filters['limit'];
+			$query_select = "SELECT u.id, u.name, u.username, u.access ";
+			$query = "FROM `#__users` AS u
+					WHERE u.block = 0 AND orcid=" . $this->database->quote($filters['search']) . " AND u.activation>0 $restrict ";
+			$query_orderby = "ORDER BY u.name ASC";
 		}
 		else
 		{
@@ -188,14 +192,23 @@ class Profiles extends SiteController
 					OR LOWER(u.givenName) LIKE " . $this->database->quote('%' . strtolower($filters['search']) . '%') . "
 					OR LOWER(u.surname) LIKE " . $this->database->quote('%' . strtolower($filters['search']) . '%') . ")";
 			}
-			$query = "SELECT u.id, u.name, u.username, u.access, $match as rel
-					FROM `#__users` AS u
-					WHERE $match AND u.block=0 AND u.activation>0 AND u.email NOT LIKE '%@invalid' $restrict
-					ORDER BY rel DESC, u.name ASC
-					LIMIT " . $filters['start'] . "," . $filters['limit'];
+			$query_select = "SELECT u.id, u.name, u.username, u.access, $match as rel ";
+			$query = "FROM `#__users` AS u
+					WHERE $match AND u.block=0 AND u.activation>0 AND u.email NOT LIKE '%@invalid' $restrict ";
+
+			if ($filters['id'])
+			{
+				$ids = implode(',', $filters['id']);
+				$query .= " AND u.id IN (" . $ids . ")";
+				$query_orderby = " ORDER BY FIELD(u.id, " . $ids . ")";
+			}
+			else
+			{
+				$query_orderby = " ORDER BY rel DESC, u.name ASC";
+			}
 		}
 
-		$this->database->setQuery($query);
+		$this->database->setQuery($query_select . $query . $query_orderby . " LIMIT " . $filters['start'] . "," . $filters['limit']);
 		$rows = $this->database->loadObjectList();
 
 		// Output search results in JSON format
@@ -234,6 +247,12 @@ class Profiles extends SiteController
 		//add back original query
 		// [!] Removing. Seems to confuse people.
 		//array_unshift($json, $obj);
+
+		if ($total)
+		{
+			$this->database->setQuery("SELECT COUNT(*) " . $query);
+			$json = array('items' => $json, 'total' => (int) $this->database->loadResult());
+		}
 
 		echo json_encode($json);
 	}
