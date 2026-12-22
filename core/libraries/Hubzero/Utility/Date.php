@@ -272,12 +272,9 @@ class Date extends DateTime
 			if (!empty($offsets))
 			{
 				$offset = $offsets[0];
-				if (abs($offset) > 0)
-				{
-					// convert seconds to hours
-					$offset = $offset / 3600;
-				}
-				$tz = new DateTimeZone($offset);
+				// seconds to +HH:MM; a bare number is refused for UTC and for
+				// zones that are not whole hours from it
+				$tz = new DateTimeZone(($offset < 0 ? '-' : '+') . gmdate('H:i', abs($offset)));
 			}
 		}
 		return $tz;
