@@ -945,7 +945,8 @@
 	#group_options .manager > a {
 		color: #F17;
 	}
-	#group_options .dropdown-toggle:before {
+	#group_options .dropdown-toggle:before,
+	#group_options .dropdown-toggle .caret {
 		border-color: #FFF transparent transparent transparent;
 	}
 	.dropdown-menu li a:before,
