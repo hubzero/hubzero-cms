@@ -140,6 +140,7 @@ if ($this->group->isSuperGroup())
 				</button>
 				<?php if (!empty($menuItems)) : ?>
 					<button type="button" class="btn dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-label="<?php echo Lang::txt('COM_GROUPS_TOOLBAR_MORE_OPTIONS'); ?>">
+						<span class="caret" aria-hidden="true"></span>
 						<span class="sr-only"><?php echo Lang::txt('COM_GROUPS_TOOLBAR_MORE_OPTIONS'); ?></span>
 					</button>
 					<ul class="dropdown-menu" role="menu">
