@@ -248,6 +248,51 @@ class Base extends SiteController
     }
 
     /**
+     * Check if a path in a super group's folder may be served to visitors
+     *
+     * Besides the template and other public assets, that folder holds config/
+     * and the group's git checkout, whose .git/config can contain the GitLab
+     * access token.
+     *
+     * @param   string   $path  Decoded path, relative to the super group's folder
+     * @return  boolean  True if it may be served, false if not
+     */
+    protected function isPublicSuperGroupPath($path)
+    {
+        $segments = [];
+
+        // Resolve empty, ./ and ../ segments, so the checks below
+        // look at the file that would actually be opened
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                // Climbs out of the super group's folder
+                if (!$segments) {
+                    return false;
+                }
+
+                array_pop($segments);
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        // Nothing hidden, at any depth: .git, .gitignore, .env, .htaccess ...
+        foreach ($segments as $segment) {
+            if ($segment[0] === '.') {
+                return false;
+            }
+        }
+
+        // Ignore case, as the file system may do so too
+        return $segments && strtolower($segments[0]) !== 'config';
+    }
+
+    /**
      * Check if user is authorized in groups
      *
      * @param   boolean  $checkOnlyMembership  Do we want to check admin

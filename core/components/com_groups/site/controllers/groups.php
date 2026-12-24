@@ -1619,12 +1619,9 @@ class Groups extends Base
         $altPathCheck = null;
         // If super group offer alt path outside uploads
         if ($group->isSuperGroup()) {
-            // do not serve gitignore or PHP files
-            if ($file != '.gitignore' && !str_contains($file, '.php')) {
-                // do not allow serving anything from config or .git directory
-                $replace_base = ['/uploads', '/config', '/.git'];
-
-                $alt_file_path = str_replace($replace_base, '', $base_path) . DS . $file;
+            // do not serve PHP files, dot files or anything from the config or .git directory
+            if (!str_contains($file, '.php') && $this->isPublicSuperGroupPath($file)) {
+                $alt_file_path = str_replace('/uploads', '', $base_path) . DS . $file;
 
                 // If super group can serve files anywhere inside /site/groups/{group_id}
                 $altPathCheck  = PATH_APP . DS . ltrim($alt_file_path);

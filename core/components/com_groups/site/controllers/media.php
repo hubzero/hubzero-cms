@@ -157,6 +157,65 @@ class Media extends Base
         return $out ? DS . implode(DS, $out) : '';
     }
 
+    /**
+     * Check if a path is in the group's uploads folder
+     *
+     * That is the only folder the file browser shows, to managers as well. The
+     * rest of a super group's folder is its template, config/db.php with the
+     * database password, and a git checkout whose .git/config can contain the
+     * GitLab access token.
+     *
+     * @param   string   $path  Path from containRelativePath()
+     * @return  boolean
+     */
+    private function isUploadsPath($path)
+    {
+        if ($path !== '/uploads' && !str_starts_with($path, '/uploads/')) {
+            return false;
+        }
+
+        // Nothing hidden in there either
+        if (!$this->isPublicSuperGroupPath($path)) {
+            return false;
+        }
+
+        $uploads = realpath($this->path . DS . 'uploads');
+
+        // Not created yet, so it can't hold a link to somewhere else
+        if ($uploads === false) {
+            return true;
+        }
+
+        // Follow links. The end of the path may be a folder still to be created.
+        $existing = $this->path . $path;
+        while (!file_exists($existing) && !is_link($existing)) {
+            $existing = dirname($existing);
+        }
+
+        return str_starts_with(realpath($existing) . DS, $uploads . DS);
+    }
+
+    /**
+     * Clean a requested path, and refuse the request if it is not in the uploads folder
+     *
+     * @param   string   $path    Requested path, relative to the group's folder
+     * @param   boolean  $inside  Refuse the uploads folder itself too. For what gets
+     *                            moved, renamed or deleted.
+     * @return  string
+     */
+    private function requireUploadsPath($path, $inside = false)
+    {
+        $path = $this->containRelativePath($path);
+
+        if (!$this->isUploadsPath($path) || ($inside && $path === '/uploads')) {
+            // Not errorHandler(): with no_html in the request it answers 200,
+            // which the file browser's scripts take for success
+            App::abort(403, Lang::txt('COM_GROUPS_ERROR_NOT_AUTH'));
+        }
+
+        return $path;
+    }
+
     /** @return void */
     public function filebrowserTask()
     {
@@ -186,7 +245,7 @@ class Media extends Base
         $this->createGroupFolder($this->path);
 
         // get list of folders
-        $folders = Filesystem::directoryTree($this->path, '.', 10);
+        $folders = Filesystem::directoryTree($this->path, '^[^.]', 10);
         foreach ($folders as $i => $folder) {
             if ($folder['parent'] || $folder['name'] == 'uploads') {
                 continue;
@@ -373,8 +432,8 @@ class Media extends Base
         $this->view->set('type', \Hubzero\Utility\Sanitize::paranoid(Request::getWord('type', '')));
         $this->view->set('relpath', Request::getString('path', '/'));
 
-        // make sure we default to uploads folder for non-super groups
-        if ($this->group->get('type') != 3 && (!$this->view->get('relpath') || $this->view->get('relpath') == '/')) {
+        // make sure we default to uploads folder
+        if (!$this->view->get('relpath') || $this->view->get('relpath') == '/') {
             $this->view->set('relpath', '/uploads');
         }
 
@@ -385,16 +444,16 @@ class Media extends Base
             $viewRelpath[$i] = preg_replace('/[^a-zA-Z0-9_\-]/', '', $p);
             $this->view->set('relpath', $viewRelpath);
         }
-        $this->view->set('relpath', implode(DS, $this->view->get('relpath')));
+        $this->view->set('relpath', $this->requireUploadsPath(implode(DS, $this->view->get('relpath'))));
 
         //build path to the group folder
         $this->path = rtrim($this->path, DS) . $this->view->get('relpath');
 
         // if we have a directory
         if (is_dir($this->path)) {
-            //get list of files
-            $folders = Filesystem::directories($this->path, '.', false);
-            $files   = Filesystem::files($this->path, '.', false);
+            //get list of files, without the hidden ones
+            $folders = Filesystem::directories($this->path, '^[^.]', false);
+            $files   = Filesystem::files($this->path, '^[^.]', false);
 
             // filter by type
             if (isset($this->view->type) && $this->view->type != '') {
@@ -710,13 +769,7 @@ class Media extends Base
             $folder = '/uploads';
         }
 
-        // regular groups can only access inside /uploads
-        if ($this->group->get('type') != 3) {
-            $pathInfo = pathinfo($folder);
-            if ($pathInfo['dirname'] != '/uploads') {
-                $folder = '/uploads';
-            }
-        }
+        $folder = $this->requireUploadsPath($folder);
 
         // Build the upload path if it doesn't exist
         $uploadDirectory = PATH_APP
@@ -877,7 +930,7 @@ class Media extends Base
         $this->view->setLayout('movefile');
 
         // get request vars
-        $file = $this->containRelativePath(Request::getString('file', ''));
+        $file = $this->requireUploadsPath(Request::getString('file', ''), true);
 
         // default folder to have open
         $this->view->set('activeFolder', '/uploads');
@@ -887,7 +940,7 @@ class Media extends Base
         //}
 
         // get list of folders
-        $folders    = Filesystem::directoryTree($this->path, '.', 10);
+        $folders    = Filesystem::directoryTree($this->path, '^[^.]', 10);
         foreach ($folders as $i => $folder) {
             if ($folder['parent'] || $folder['name'] == 'uploads') {
                 continue;
@@ -919,8 +972,8 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // get request vars
-        $file   = $this->containRelativePath(Request::getString('file', ''));
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $file   = $this->requireUploadsPath(Request::getString('file', ''), true);
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''));
 
         // build source and destination folder
         $source      = $this->path . $file;
@@ -958,7 +1011,7 @@ class Media extends Base
     public function renameFileTask()
     {
         // get request vars
-        $file = $this->containRelativePath(Request::getString('file', ''));
+        $file = $this->requireUploadsPath(Request::getString('file', ''), true);
 
         // pass vars to view
         $this->view->set('group', $this->group);
@@ -982,7 +1035,7 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // get request vars
-        $file = $this->containRelativePath(Request::getString('file', ''));
+        $file = $this->requireUploadsPath(Request::getString('file', ''), true);
         $name = basename(Request::getString('name', ''));
 
         // get parts of original file
@@ -1039,10 +1092,12 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // Incoming file
-        $file = $this->containRelativePath(trim(Request::getString('file', '', 'get')));
+        $file = $this->requireUploadsPath(trim(Request::getString('file', '', 'get')), true);
 
-        $adapter = \Hubzero\Filesystem\Manager::adapter('local', ['path' => $this->path]);
-        $archive = \Hubzero\Filesystem\File::fromPath($file, $adapter);
+        // Root the adapter at the uploads folder, so that no entry of the
+        // archive can be written outside of it
+        $adapter = \Hubzero\Filesystem\Manager::adapter('local', ['path' => $this->path . DS . 'uploads']);
+        $archive = \Hubzero\Filesystem\File::fromPath(substr($file, strlen('/uploads')), $adapter);
 
         // Get base path
         $fileInfo = pathinfo($this->path . $file);
@@ -1070,7 +1125,7 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // Incoming file
-        $file = $this->containRelativePath(trim(Request::getString('file', '', 'get')));
+        $file = $this->requireUploadsPath(trim(Request::getString('file', '', 'get')), true);
         $file = $this->path . $file;
 
         // get folder to output to
@@ -1118,26 +1173,12 @@ class Media extends Base
      */
     public function addFolderTask()
     {
-        // Check to see if we are restricting groups to /uploads dir
-        $protected = Request::getBool('protected', false);
-
         // get list of folders
-        $folders    = Filesystem::directoryTree($this->path, '.', 10);
+        $folders    = Filesystem::directoryTree($this->path, '^[^.]', 10);
         $folderTree = $this->buildFolderTree($folders);
 
-        // Find the uploads directory and rebase the tree
-        if ($protected === true) {
-            $protectedDir = [];
-            foreach ($folderTree as $leaf) {
-                if ($leaf['name'] == 'uploads') {
-                    array_push($protectedDir, $leaf);
-                    break;
-                }
-            }
-        }
-
-        // Pick which tree to use
-        $folderTree = isset($protectedDir) && !empty($protectedDir) ? $protectedDir : $folderTree;
+        // Only offer the uploads directory
+        $folderTree = array_filter($folderTree, static fn ($leaf) => $leaf['name'] == 'uploads');
 
         $folderList = $this->buildFolderTreeSelect($folderTree);
 
@@ -1164,7 +1205,7 @@ class Media extends Base
 
         //get request vars
         $name   = Request::getCmd('name', '');
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''));
 
         //create return folder
         $returnFolder = $folder;
@@ -1206,7 +1247,7 @@ class Media extends Base
     public function renameFolderTask()
     {
         // get request vars
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''), true);
 
         // pass vars to view
         $this->view->set('group', $this->group);
@@ -1230,7 +1271,7 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // get request vars
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''), true);
         $name   = Request::getCmd('name', '');
 
         //get path info
@@ -1283,7 +1324,7 @@ class Media extends Base
     public function moveFolderTask()
     {
         // get request vars
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''), true);
 
         // default folder to have open
         $this->view->set('activeFolder', '/uploads');
@@ -1293,9 +1334,9 @@ class Media extends Base
         //}
 
         // get list of folders
-        $folders    = Filesystem::directoryTree($this->path, '.', 10);
-        foreach ($folders as $i => $folder) {
-            if ($folder['parent'] || $folder['name'] == 'uploads') {
+        $folders    = Filesystem::directoryTree($this->path, '^[^.]', 10);
+        foreach ($folders as $i => $leaf) {
+            if ($leaf['parent'] || $leaf['name'] == 'uploads') {
                 continue;
             }
             unset($folders[$i]);
@@ -1327,11 +1368,11 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         // get request vars
-        $current = $this->containRelativePath(Request::getString('current', ''));
-        $folder  = $this->containRelativePath(Request::getString('folder', ''));
+        $current = $this->requireUploadsPath(Request::getString('current', ''), true);
+        $folder  = $this->requireUploadsPath(Request::getString('folder', ''));
 
         // return path
-        $returnFolder = $this->path . $folder;
+        $returnFolder = $folder;
 
         // get file info
         $info = pathinfo($current);
@@ -1372,7 +1413,7 @@ class Media extends Base
         Request::checkToken(['get', 'post']);
 
         //get request vars
-        $folder = $this->containRelativePath(Request::getString('folder', ''));
+        $folder = $this->requireUploadsPath(Request::getString('folder', ''), true);
 
         // define where to return to
         $returnFolder = dirname($folder);

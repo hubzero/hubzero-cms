@@ -69,10 +69,6 @@ $editorQuery   = '&type=' . $type . '&editor=' . $editorName . '&editorFuncNum='
             $segments = explode('/', ltrim($this->relpath, DS));
         ?>
         <ul class="path">
-            <?php if ($this->group->get('type') == 3) : ?>
-                <li><a data-folder="/"
-                    href="javascript:(void);"><?= Lang::txt('COM_GROUPS_MEDIA_PATH_SLASH_ROOT') ?></a></li>
-            <?php endif; ?>
             <?php foreach ($segments as $segment) : ?>
                 <?php $folder .= DS . $segment; ?>
                 <li class="divider"><?php echo Lang::txt('COM_GROUPS_MEDIA_PATH_SLASH'); ?></li>
