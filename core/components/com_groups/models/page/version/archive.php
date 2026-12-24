@@ -81,4 +81,30 @@ class Archive extends Model
                 return $this->versions;
         }
     }
+
+    /**
+     * Get the newest version number of each page, and its newest approved one
+     *
+     * One query for a whole list of pages, without their content.
+     *
+     * @param   array<int, int>  $pageIds
+     * @return  array<int, \stdClass>  By page ID; approved is 0 when no version is
+     */
+    public function newest($pageIds)
+    {
+        $pageIds = array_filter(array_map('intval', $pageIds));
+        if (!$pageIds) {
+            return [];
+        }
+
+        $this->db->setQuery(
+            "SELECT `pageid`, MAX(`version`) AS `newest`,"
+            . " MAX(CASE WHEN `approved` = 1 THEN `version` ELSE 0 END) AS `approved`"
+            . " FROM `#__xgroups_pages_versions`"
+            . " WHERE `pageid` IN (" . implode(',', $pageIds) . ")"
+            . " GROUP BY `pageid`",
+        );
+
+        return $this->db->loadObjectList('pageid') ?: [];
+    }
 }

@@ -83,13 +83,7 @@ class Version extends Model
 
         // If content is not trusted, strip php and scripts
         if (!$this->get('page_trusted', 0)) {
-            if (!$trustedContent) {
-                $content = preg_replace('#<script(.*?)>(.*?)</script>#is', '', $content);
-                $content = preg_replace('/<\?[\s\S]*?\?>/', '', $content);
-            }
-
-            // Purify content
-            $content = $this->purify((string) $content, $trustedContent);
+            $content = self::filter((string) $content, $trustedContent);
         }
 
         // Set the purified content
@@ -167,6 +161,23 @@ class Version extends Model
             $content = \Hubzero\Utility\Str::truncate($content, $shorten, $options);
         }
         return $content;
+    }
+
+    /**
+     * Filter content the way store() does
+     *
+     * @param   string    $content         Content as it was written
+     * @param   bool|int  $trustedContent  May the content keep PHP and scripts?
+     * @return  string
+     */
+    public static function filter($content, $trustedContent = false)
+    {
+        if (!$trustedContent) {
+            $content = preg_replace('#<script(.*?)>(.*?)</script>#is', '', $content);
+            $content = preg_replace('/<\?[\s\S]*?\?>/', '', (string) $content);
+        }
+
+        return self::purify((string) $content, $trustedContent);
     }
 
     /**

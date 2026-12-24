@@ -156,6 +156,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -193,7 +194,7 @@ its own <code>language</code> directory and are loaded for you.</p>
 the hub cannot be translated no matter what anyone does to the components.</p>
 <p>More immediately, a hub that installs your template can replace any string in
 it <em>without editing your files</em> — by dropping a file into its own
-<code>app/bootstrap/site/language/</code> directory. That is the supported way for one hub
+<code>app/language/site/{tag}/</code> directory. That is the supported way for one hub
 to say <strong>Reserve</strong> where <code>northgate</code> says <strong>Book</strong>. A hardcoded string forces a
 fork of the template.</p>
 <h2 id="where-the-files-go">Where the files go</h2>
@@ -251,21 +252,19 @@ of strings. Two extensions that both define <code>TITLE</code> will fight over i
 <h2 id="loading">Loading</h2>
 <p>You do not need to load the template's own file. The document loads it while
 fetching the template:</p>
-<pre><code class="language-php">            . $template, PATH_APP
-            . DS
-            . 'bootstrap'
-            . DS
-            . App::get('client')-&gt;name, null, false, true)
+<pre><code class="language-php">        // Load the language file for the template
+        $lang = App::get('language');
+        $lang-&gt;load('tpl_' . $template, PATH_APP, null, false, true)
         || $lang-&gt;load('tpl_' . $template, $directory . DS . $template, null, false, true);
-
-        // Assign the variables
-        $this-&gt;template     = $template;
 </code></pre>
-<p>Note the pair of calls. The first looks under
-<code>app/bootstrap/{client}/language/{tag}/</code>, which is where a hub puts a
-<em>replacement</em> for a shipped template's strings; the second falls back to the
-template's own directory. Whichever loads first wins, so a hub can override
-individual templates' strings without touching <code>core/</code>.</p>
+<p>Note the pair of calls. The first looks under <code>app/language/{client}/{tag}/</code>,
+which is where a hub puts a <em>replacement</em> for a shipped template's strings; the
+second falls back to the template's own directory. Whichever loads first wins,
+so a hub can override individual templates' strings without touching <code>core/</code>.</p>
+<p>The site template's own file in <code>app/templates/</code> is also read as an override of
+every string on the hub, not only the template's: see
+<a href="../../basics/languages/index.html#overrides">Overrides</a>. Keep only <code>TPL_</code> keys in
+it unless that is what you want.</p>
 <p>To load some other extension's strings, call <code>Lang::load()</code> yourself. A
 template layout that prints a <code>com_bookings</code> string needs this, because nothing
 loads a component's language file for a page that is not running that
@@ -273,7 +272,7 @@ component:</p>
 <pre><code class="language-php">&lt;?php
 defined('_HZEXEC_') or die();
 
-// From app/bootstrap/site/language/en-GB/en-GB.com_bookings.ini
+// From app/language/site/en-GB/en-GB.com_bookings.ini
 Lang::load('com_bookings');
 
 // From a specific directory

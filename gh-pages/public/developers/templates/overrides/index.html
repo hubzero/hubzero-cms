@@ -137,7 +137,7 @@
 <li class="toc__item toc__item--l2"><a href="#where-overrides-live">Where overrides live</a></li>
 <li class="toc__item toc__item--l2"><a href="#the-five-rules">The five rules</a></li>
 <li class="toc__item toc__item--l2"><a href="#rule-1-the-template-is-searched-first">Rule 1: the template is searched first</a></li>
-<li class="toc__item toc__item--l2"><a href="#rule-2-the-directory-is-named-for-the-request">Rule 2: the directory is named for the request</a></li>
+<li class="toc__item toc__item--l2"><a href="#rule-2-the-directory-is-named-for-the-component-that-owns-the-view">Rule 2: the directory is named for the component that owns the view</a></li>
 <li class="toc__item toc__item--l2"><a href="#rule-3-the-layout-is-display">Rule 3: the layout is display</a></li>
 <li class="toc__item toc__item--l3"><a href="#sub-layouts">Sub-layouts</a></li>
 <li class="toc__item toc__item--l2"><a href="#rule-4-plugin-views-have-no-fallback">Rule 4: plugin views have no fallback</a></li>
@@ -165,6 +165,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -251,8 +252,8 @@ remember these.</p>
 <ol>
 <li><strong>The template is searched first, then the extension.</strong> Nothing merges; the
 first file found wins outright.</li>
-<li><strong>The override directory is named for the request's <code>option</code></strong>, not for the
-component that owns the view.</li>
+<li><strong>The override directory is named for the component that owns the view</strong>,
+not for the request's <code>option</code>.</li>
 <li><strong>A component layout is called <code>display</code></strong>, not <code>default</code>.</li>
 <li><strong>A plugin view has no fallback above its own <code>tmpl</code> directory.</strong></li>
 <li><strong>Asset override paths are flat.</strong> No <code>assets</code>, no <code>css</code>, no <code>js</code>.</li>
@@ -317,21 +318,34 @@ paragraph you wanted to add renders a page that is only that paragraph.</p>
 <code>InvalidLayoutException</code> with code 404 — <em>Layout display not found</em>. A
 misspelled override filename does not silently fall through to the component's
 copy if the component has no <code>default.php</code> either; it takes the page down.</p>
-<h2 id="rule-2-the-directory-is-named-for-the-request">Rule 2: the directory is named for the request</h2>
-<p><code>{option}</code> is the <code>option</code> request variable — <code>com_bookings</code>, <code>com_kb</code> — read
-fresh from the request, not from the view. Two consequences, and both bite.</p>
-<p><strong>A view rendered on behalf of another component is overridden under the
-requesting component's name.</strong> If <code>com_bookings</code> builds a <code>com_tags</code> view
-object to draw its tag cloud, the override for it is
-<code>html/com_bookings/…</code>, not <code>html/com_tags/…</code>.</p>
-<p><strong>An override only fires on requests that carry its <code>option</code>.</strong> A
-<code>com_bookings</code> view rendered inside a group page — where <code>option=com_groups</code> —
-does not see <code>html/com_bookings/</code>. The override is not broken; the request is a
-different one. If your override works on the component's own pages and nowhere
-else, this is why.</p>
-<p>A view can be told otherwise: passing <code>override_path</code> in a view's construction
-config replaces the request's <code>option</code> with a fixed directory name. Component
-code that renders another component's views should set it. Most does not.</p>
+<h2 id="rule-2-the-directory-is-named-for-the-component-that-owns-the-view">Rule 2: the directory is named for the component that owns the view</h2>
+<p><code>{option}</code> is the component the view's files belong to, worked out from the
+view's <code>base_path</code> — the directory after <code>components/</code> in it. A component's
+controllers create their views with that path, so the override of a
+<code>com_bookings</code> view lives under <code>html/com_bookings/</code> wherever the view is
+drawn: on <code>com_bookings</code>' own pages, and inside a group page where the request
+is <code>option=com_groups</code>.</p>
+<pre><code class="language-php">    public function __construct($config = [])
+    {
+        // Look for overrides under the component that owns the view, not
+        // the one the request is for: a group's wiki is com_wiki's views
+        // rendered inside com_groups, and belongs in html/com_wiki/
+        if (!array_key_exists('override_path', $config) &amp;&amp; !empty($config['base_path'])) {
+            if ($component = self::componentFromPath($config['base_path'])) {
+                $config['override_path'] = $component;
+            }
+        }
+</code></pre>
+<p>So a view one component renders on behalf of another is overridden under its
+owner's name. If <code>com_bookings</code> builds a <code>com_tags</code> view object to draw its tag
+cloud, the override is <code>html/com_tags/…</code>, not <code>html/com_bookings/…</code>; a group's
+wiki pages are <code>com_wiki</code> views and are overridden under <code>html/com_wiki/</code>.</p>
+<p>Only a view built with no <code>base_path</code> falls back to the request's <code>option</code>.
+Passing <code>override_path</code> in a view's construction config names the directory
+outright and overrides both.</p>
+<p>Releases before October 2026 (2.4.6 and earlier) always used the request's
+<code>option</code>, so an override written for them, for a view drawn inside another
+component, may need moving.</p>
 <h2 id="rule-3-the-layout-is-display">Rule 3: the layout is <code>display</code></h2>
 <p><code>Hubzero\Component\View</code> declares <code>public $layoutName = 'display';</code>. The abstract
 <code>Hubzero\View\View</code> it extends declares <code>'default'</code>. So a component view's

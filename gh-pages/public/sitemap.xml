@@ -282,6 +282,7 @@
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/supergroups/databases/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/supergroups/migrations/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/supergroups/components/</loc></url>
+  <url><loc>https://hubzero.github.io/hubzero-cms/developers/supergroups/pages-api/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/supergroups-gitlab/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/testing/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/developers/api/</loc></url>
@@ -431,6 +432,7 @@
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/mw/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/newsletter/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/oaipmh/</loc></url>
+  <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/pings/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/projects/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/publications/</loc></url>
   <url><loc>https://hubzero.github.io/hubzero-cms/reference/events/resources/</loc></url>

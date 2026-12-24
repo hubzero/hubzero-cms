@@ -12,6 +12,7 @@ use Components\Groups\Models\Page;
 use Components\Groups\Tables\PageHit;
 use Components\Groups\Models\Orm\Field;
 use Hubzero\Facades\Component;
+use Hubzero\Facades\Event;
 use Hubzero\Facades\Request;
 use Hubzero\Facades\Config;
 use Hubzero\Facades\Route;
@@ -272,9 +273,10 @@ class Pages
      *
      * @param     string  $type      type of object needing approval
      * @param     \Components\Groups\Models\Module|\Components\Groups\Models\Page  $object    object needing approval
+     * @param     \Hubzero\User\Group|null  $group   the object's group; by default, the one the request names
      * @return    void
      */
-    public static function sendApproveNotification($type, $object)
+    public static function sendApproveNotification($type, $object, $group = null)
     {
         // build title
         $title = Lang::txt('Page "%s" Requires Approval', $object->get('title'));
@@ -296,12 +298,16 @@ class Pages
 
         // build html email
         $eview = new \Hubzero\Mail\View([
-            'name'   => 'emails',
-            'layout' => $type . '_plain',
+            'base_path' => dirname(__DIR__) . DS . 'site',
+            'name'      => 'emails',
+            'layout'    => $type . '_plain',
         ]);
         $eview->set('option', Request::getCmd('option', 'com_groups'));
         $eview->set('controller', Request::getCmd('controller', 'groups'));
-        $eview->set('group', \Hubzero\User\Group::getInstance(Request::getCmd('cn', Request::getCmd('gid'))));
+        $eview->set(
+            'group',
+            $group ?: \Hubzero\User\Group::getInstance(Request::getCmd('cn', Request::getCmd('gid'))),
+        );
         $eview->set('object', $object);
 
         $plain = $eview->loadTemplate(false);
@@ -395,6 +401,158 @@ class Pages
             ->addHeader('X-Component-Object', $type . '_approved')
             ->addPart($html, 'text/html')
             ->send();
+    }
+
+    /**
+     * Whether content has to wait for a page approver
+     *
+     * @param   string  $content  Content already filtered for the group it is in
+     * @return  bool
+     */
+    public static function needsApproval($content)
+    {
+        return str_contains($content, '<?') || str_contains($content, '<script');
+    }
+
+    /**
+     * Get the privacy a new page starts with
+     *
+     * In a group that isn't fully public, members only, so private group
+     * content isn't published publicly by default. ('default' privacy would
+     * inherit the overview tab's access, which can be public even on a
+     * restricted group.) The author can still choose otherwise.
+     *
+     * @param   \Hubzero\User\Group  $group
+     * @return  string
+     */
+    public static function defaultPrivacy($group)
+    {
+        $isPrivateGroup = ($group->get('join_policy') != 0 || $group->get('discoverability') == 1);
+
+        return $isPrivateGroup ? 'members' : 'default';
+    }
+
+    /**
+     * Save content as a page's next version
+     *
+     * The site and the API both save through here, so neither can publish
+     * what the other would have held back: content is filtered for the kind of
+     * group it is in, and a version with PHP or scripts in it is stored
+     * unapproved and mailed to the page approvers. Content that is the same as
+     * the newest version's makes no new version.
+     *
+     * @param   \Hubzero\User\Group  $group
+     * @param   \Components\Groups\Models\Page  $page  The page, already stored
+     * @param   \Components\Groups\Models\Page\Version  $version  A new version holding the content
+     * @return  bool  False when it was not stored; the version has the error
+     */
+    public static function saveVersion($group, $page, $version)
+    {
+        if (!is_object($group->params)) {
+            $group->params = new \Hubzero\Config\Registry($group->params);
+        }
+        $version->set('page_trusted', $group->params->get('page_trusted', 0));
+
+        // get currrent version #
+        $currentVersionNumber = $page->version()->get('version');
+
+        // did the page content change?
+        $oldContent = trim($page->version()->get('content', ''));
+        $newContent = trim((string) $version->get('content', ''));
+
+        if (!$version->get('page_trusted', 0)) {
+            $newContent = Page\Version::purify($newContent, $group->isSuperGroup());
+        }
+
+        // only create a new version and send approve notif if content has changed
+        if ($oldContent === $newContent) {
+            return true;
+        }
+
+        // set page version vars
+        $version->set('pageid', $page->get('id'));
+        $version->set('version', $currentVersionNumber + 1);
+        $version->set('created', Date::toSql());
+        $version->set('created_by', User::get('id'));
+        $version->set('approved', 1);
+        $version->set('approved_on', Date::toSql());
+        $version->set('approved_by', User::get('id'));
+
+        // if we have php or script tags we must get page approved by admin
+        // check the $newContent var since its already been purified
+        // and has has php/script tags removed if not super group
+        if (self::needsApproval($newContent)) {
+            $version->set('approved', 0);
+            $version->set('approved_on', null);
+            $version->set('approved_by', null);
+        }
+
+        // check version again (because were not on store() method)
+        if (!$version->check()) {
+            return false;
+        }
+
+        // save version settings
+        // dont run check on version store, skips onContentBeforeSave in Html format hadler
+        if (!$version->store(false, $group->isSuperGroup())) {
+            return false;
+        }
+
+        // send to approvers
+        if ($version->get('approved', 0) == 0) {
+            self::sendApproveNotification('page', $page, $group);
+        }
+
+        return true;
+    }
+
+    /**
+     * Make an older version of a page its newest one again
+     *
+     * It keeps the approval it had: a version still waiting for an approver
+     * goes on waiting.
+     *
+     * @param   \Hubzero\User\Group  $group
+     * @param   \Components\Groups\Models\Page  $page
+     * @param   \Components\Groups\Models\Page\Version  $version  The version to copy; becomes the copy
+     * @return  bool  False when it was not stored; the version has the error
+     */
+    public static function restoreVersion($group, $page, $version)
+    {
+        // get the current version for this page
+        $currentVersionNumber = $page->version()->get('version');
+
+        // duplicate page version unsetting the id & updating version #
+        $version->set('id', null);
+        $version->set('version', $currentVersionNumber + 1);
+
+        // attempt to save new version
+        return $version->store(false, $group->isSuperGroup());
+    }
+
+    /**
+     * Log something done to a group's pages or categories
+     *
+     * It goes to the group, to whoever did it and to each manager.
+     *
+     * @param   \Hubzero\User\Group  $group
+     * @param   array<string, mixed>  $activity
+     * @return  void
+     */
+    public static function logActivity($group, $activity)
+    {
+        $recipients = [
+            ['group', $group->get('gidNumber')],
+            ['user', User::get('id')],
+        ];
+        foreach ($group->get('managers') as $recipient) {
+            $recipients[] = ['user', $recipient];
+        }
+
+        Event::trigger('system.logActivity', [
+            'activity'   => $activity,
+            'recipients' => $recipients,
+        ]);
     }
 
     /**

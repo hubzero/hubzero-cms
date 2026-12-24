@@ -162,6 +162,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -343,10 +344,10 @@ usable error page, styled by the system template rather than by yours.</p>
 <td></td>
 </tr>
 <tr>
-<td><code>welcome</code> (site)</td>
+<td><code>meridian</code> (site)</td>
 <td>✓</td>
-<td></td>
-<td></td>
+<td>✓</td>
+<td>✓</td>
 <td></td>
 <td></td>
 <td></td>
@@ -612,7 +613,11 @@ them, and declares <code>banner</code> and <code>introblock</code> without using
 </tr>
 <tr>
 <td><code>lucent</code></td>
-<td><code>html-head</code>, <code>notices</code>, <code>helppane</code>, <code>user3</code>, <code>left</code>, <code>right</code>, <code>search</code>, <code>endpage</code></td>
+<td><code>html-head</code>, <code>notices</code>, <code>helppane</code>, <code>hero</code>, <code>user3</code>, <code>banner</code>, <code>breadcrumbs</code>, <code>welcome</code>, <code>introblock</code>, <code>left</code>, <code>right</code>, <code>footer</code>, <code>search</code>, <code>endpage</code></td>
+</tr>
+<tr>
+<td><code>meridian</code></td>
+<td>the same as <code>lucent</code>, plus <code>home-1</code>, <code>home-2</code> and <code>home-3</code> in <code>home.php</code></td>
 </tr>
 <tr>
 <td><code>kameleon</code></td>
@@ -621,10 +626,6 @@ them, and declares <code>banner</code> and <code>introblock</code> without using
 <tr>
 <td><code>system</code></td>
 <td><code>notices</code>, <code>helppane</code>, <code>endpage</code> (in <code>group.php</code> only)</td>
-</tr>
-<tr>
-<td><code>welcome</code></td>
-<td>none</td>
 </tr>
 </tbody>
 </table>

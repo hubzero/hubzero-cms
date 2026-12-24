@@ -77,6 +77,26 @@ class Permissions
     }
 
     /**
+     * Whether the current user may manage a group's pages and page categories
+     *
+     * That is a manager of the group, or a member given a role with the
+     * group.pages permission. A site administrator who is neither has the
+     * administrator interface for it. Nobody may in an archived group.
+     *
+     * @param   \Hubzero\User\Group  $group
+     * @return  bool
+     */
+    public static function canManagePages($group)
+    {
+        if ($group->get('published') == 2) {
+            return false;
+        }
+
+        return View::authorize($group) == 'manager'
+            || self::userHasPermissionForGroupAction($group, 'group.pages');
+    }
+
+    /**
      * Check to see if user has permission to perform task
      *
      * @param   \Hubzero\User\Group   $group   Hubzero\User\Group

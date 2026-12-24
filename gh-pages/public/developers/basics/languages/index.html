@@ -159,6 +159,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -432,20 +433,25 @@ COM_BOOKINGS_SLOTS = &quot;%s slots free&quot;
 </code></pre>
 <h2 id="overrides">Overrides</h2>
 <p>A hub can replace any string without touching the extension. Overrides are
-per client, and live in:</p>
-<pre><code>app/bootstrap/site/language/overrides/en-GB.override.ini
-app/bootstrap/administrator/language/overrides/en-GB.override.ini
-app/bootstrap/cli/language/overrides/en-GB.override.ini
-app/bootstrap/api/language/overrides/en-GB.override.ini
+per client and per language, and live in:</p>
+<pre><code>app/language/site/en-GB/en-GB.override.ini
+app/language/administrator/en-GB/en-GB.override.ini
+app/language/cli/en-GB/en-GB.override.ini
+app/language/api/en-GB/en-GB.override.ini
 </code></pre>
-<p>The translator reads the override file in its constructor and re-applies it
-after <strong>every</strong> extension file it loads. An override therefore always wins,
-whatever loads afterwards.</p>
+<p>The translator reads the override file in its constructor and merges it over
+the extension strings once they have loaded, so an override always wins.</p>
+<p>The site template can carry a second layer:
+<code>app/templates/{template}/language/{tag}/{tag}.tpl_{template}.ini</code> is merged
+last and overrides any string, on every page. The template is the one named by
+<code>site_template</code> (or <code>administrator_template</code>) in <code>app/config/app.php</code>, which is
+written when a template style is made the default. Keep only the template's own
+<code>TPL_</code> keys in that file unless you mean to override other text.</p>
 <p>To change a string, find its key and add a line:</p>
 <pre><code class="language-bash">grep -rn &quot;Just one more thing&quot; core/components/
 # core/components/com_projects/site/language/en-GB/en-GB.com_projects.ini:193:COM_PROJECTS_SETUP_BEFORE_COMPLETE=&quot;Just one more thing...&quot;
 </code></pre>
-<pre><code class="language-ini">; app/bootstrap/site/language/overrides/en-GB.override.ini
+<pre><code class="language-ini">; app/language/site/en-GB/en-GB.override.ini
 COM_PROJECTS_SETUP_BEFORE_COMPLETE = &quot;One more thing before you start.&quot;
 </code></pre>
 <p>The administrator can do the same from <strong>Extensions → Language Manager →

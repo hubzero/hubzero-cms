@@ -107,6 +107,10 @@ same one used for the logo. **Back to Group** returns to the group.
 > own tab, for content the members write together; pages are the group's own
 > site.
 
+What this section describes can also be done by a program, for pages that are
+written somewhere else or change every night; see
+[Managing pages through the API](../../developers/13-supergroups/08-pages-api.md).
+
 ### Creating a page
 
 The steps below make `soilcarbon` its first page: the sampling protocol,

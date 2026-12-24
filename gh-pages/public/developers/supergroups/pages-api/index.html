@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Managing pages through the API · Developers · Hubzero Documentation</title>
+  <meta name="description" content="A group&#x27;s pages and page categories can be managed through the hub&#x27;s REST API as well as in the page manager on the site: a script that publishes last night&#x27;s…">
+  <link rel="canonical" href="https://hubzero.github.io/hubzero-cms/developers/supergroups/pages-api/">
+  <link rel="icon" href="../../../assets/hubzero-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono&display=swap">
+  <link rel="stylesheet" href="../../../assets/site.css?v=bb8696b6">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="brand" href="../../../index.html">
+      <img class="brand__mark" src="../../../assets/hubzero-mark.svg" alt="" aria-hidden="true">
+      <span class="brand__name">Hubzero</span>
+      <span class="brand__version">2.4</span>
+    </a>
+    <form class="search" role="search" data-index="../../../search-index.json" data-base="../../../">
+      <svg class="search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">Search the documentation</label>
+      <input class="search__input" id="search-input" type="search" name="q" placeholder="Search the documentation" autocomplete="off">
+      <ul class="search__results" hidden></ul>
+    </form>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../../docs/index.html">About</a>
+      <a href="../../../status/index.html">Status</a>
+      <a href="https://github.com/hubzero/hubzero-cms">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="doc">
+    <aside class="rail">
+      <details class="rail__fold">
+        <summary class="rail__summary">In this book</summary>
+        <a class="rail__book" href="../../index.html">Developers</a>
+        <nav aria-label="Developers contents">
+<ul class="tree">
+<li class="tree__section"><details><summary><a class="tree__link" href="../../getting-started/index.html">Getting started</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/releasenotes/index.html">Release notes</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/fileaccess/index.html">Accessing files</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/databaseaccess/index.html">Direct database access</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/upgrade/index.html">Upgrade guide</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/browsersupport/index.html">Browser support</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../getting-started/devenvironment/index.html">Development environment</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../foundation/index.html">Foundation</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/structure/index.html">Application structure</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/constants/index.html">Constants</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/autoloading/index.html">Autoloading</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/events/index.html">Events</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/extensions/index.html">Extensions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/facades/index.html">Facades</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../foundation/providers/index.html">Service providers</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../services/index.html">Services</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../services/cache/index.html">Cache</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../services/filesystem/index.html">Filesystem</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../services/session/index.html">Session</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../services/events/index.html">Events</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../services/server/index.html">Server</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../basics/index.html">The basics</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../basics/requests/index.html">Requests</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/responses/index.html">Responses</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/config/index.html">Config</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/user/index.html">Users &amp; profiles</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/tags/index.html">Tags</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/debugging/index.html">Debugging</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/cron/index.html">Scheduled tasks</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/dates/index.html">Dates</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../basics/redirect/index.html">Redirect</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../database/index.html">Database</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../database/driver/index.html">The driver</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/query-builder/index.html">Query builder</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../database/orm/index.html">ORM</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../extensions/index.html">Extensions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../extensions/extreqs/index.html">Requirements</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../extensions/parameters/index.html">Parameters</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../extensions/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../extensions/deployext/index.html">Deploying extensions</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../modules/index.html">Modules</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../modules/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/structure/index.html">Structure</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/controllers/index.html">Controllers</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/helpers/index.html">The module class</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/views/index.html">Views</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/assets/index.html">Assets</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/packaging/index.html">Packaging</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../modules/loading/index.html">Loading</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../components/index.html">Components</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../components/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/structure/index.html">Structure</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/controllers/index.html">Controllers</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/helpers/index.html">Helpers</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/models/index.html">Models</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/views/index.html">Views</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/assets/index.html">Assets</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/routing/index.html">Routing</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/configuration/index.html">Configuration</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../components/packaging/index.html">Packaging</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../plugins/index.html">Plugins</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/structure/index.html">Structure</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/controllers/index.html">Controllers</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/views/index.html">Views</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/assets/index.html">Assets</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/configuration/index.html">Configuration</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/packaging/index.html">Packaging</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../plugins/loading/index.html">Loading</a></li>
+</ul></details></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../templates/index.html">Templates</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../templates/migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/languages/index.html">Languages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/structure/index.html">Structure</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/designing/index.html">Designing</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/layouts/index.html">Page layouts</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/css/index.html">Cascading style sheets</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/javascript/index.html">JavaScript</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/overrides/index.html">Output overrides</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/packaging/index.html">Packaging</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/socicons/index.html">Socicons</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/fontcons/index.html">Fontcons</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/elements/index.html">Elements and typography</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../templates/accessibility/index.html">Accessibility</a></li>
+</ul></details></li>
+<li class="tree__leaf"><a class="tree__link" href="../../muse/index.html">Muse</a></li>
+<li class="tree__section is-open"><details open><summary><a class="tree__link" href="../index.html">Super Groups</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../templating-system/index.html">Templating system</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../page-templates/index.html">Page templates</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../custom-macros/index.html">Custom macros</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../php-pages/index.html">PHP pages</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../databases/index.html">Databases</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../migrations/index.html">Migrations</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link is-active" href="index.html" aria-current="page">Managing pages through the API</a><ol class="toc">
+<li class="toc__item toc__item--l2"><a href="#who-may-use-it">Who may use it</a></li>
+<li class="toc__item toc__item--l2"><a href="#pages">Pages</a></li>
+<li class="toc__item toc__item--l3"><a href="#content-and-approval">Content and approval</a></li>
+<li class="toc__item toc__item--l3"><a href="#order">Order</a></li>
+<li class="toc__item toc__item--l3"><a href="#the-home-page">The home page</a></li>
+<li class="toc__item toc__item--l3"><a href="#somebody-else-editing">Somebody else editing</a></li>
+<li class="toc__item toc__item--l2"><a href="#categories">Categories</a></li>
+<li class="toc__item toc__item--l2"><a href="#when-a-request-is-refused">When a request is refused</a></li>
+<li class="toc__item toc__item--l2"><a href="#where-the-code-is">Where the code is</a></li>
+</ol></li>
+</ul></details></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../api/index.html">REST API</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../contributing/index.html">Contributing</a></li>
+<li class="tree__section"><details><summary><a class="tree__link" href="../../conventions/index.html">Conventions</a></summary><ul class="tree">
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/php-style/index.html">PHP Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/php-naming/index.html">PHP Naming Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/css/index.html">CSS Coding Style</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/database-schema/index.html">Database Schema Conventions</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../conventions/commit-messages/index.html">Commit Messages</a></li>
+</ul></details></li>
+</ul>
+        </nav>
+      </details>
+      <script>if (window.matchMedia("(min-width: 841px)").matches) { document.querySelector(".rail__fold").open = true; }</script>
+    </aside>
+
+    <main id="main-content" class="article-wrap" tabindex="-1">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../../index.html">Home</a><span class="crumbs__sep" aria-hidden="true">/</span><a href="../../index.html">Developers</a><span class="crumbs__sep" aria-hidden="true">/</span><a href="../index.html">Super Groups</a><span class="crumbs__sep" aria-hidden="true">/</span><span aria-current="page">Managing pages through the API</span></nav>
+      <article class="article">
+        <header class="article__header">
+          <p class="eyebrow">Developers</p>
+          <h1>Managing pages through the API</h1>
+        </header>
+        
+        <div class="prose">
+<p>A group's pages and page categories can be managed through the hub's
+<a href="../../api/index.html">REST API</a> as well as in the page manager on the site: a script
+that publishes last night's readings, or a repository whose Markdown becomes
+the group's pages. This chapter is for whoever writes that program. It needs
+an account that may manage the group's pages, and an application registered
+at <code>/developer</code> on the hub to get an access token with.</p>
+<p>The endpoints work for super groups and for ordinary hub groups, the two
+kinds of group that have pages. Every parameter is listed in the
+<a href="../../../reference/api/groups/index.html">API reference</a>.</p>
+<h2 id="who-may-use-it">Who may use it</h2>
+<p>The same people who may open the page manager on the site:</p>
+<ul>
+<li>a manager of the group;</li>
+<li>a member with a role that has the <strong>Create/Edit Group Pages &amp; Categories</strong>
+permission.</li>
+</ul>
+<p>Everybody else gets a 403, for reading too. The endpoints show unpublished
+pages, versions waiting for approval and the PHP in a page, none of which a
+visitor sees. As on the site, that includes a site administrator who is not a
+manager of the group; administrators have the administrator interface. In an
+archived group, nobody may.</p>
+<p>Reading works with any login the API takes. A change needs an access token,
+sent as <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+<h2 id="pages">Pages</h2>
+<p>All paths start with <code>/api/groups/{id}</code>, where <code>{id}</code> is the group's alias or
+its number.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /pages/list</code></td>
+<td>Every page but the deleted ones, in order, without their content</td>
+</tr>
+<tr>
+<td><code>POST /pages</code></td>
+<td>Create a page. Needs a <code>title</code> and <code>content</code></td>
+</tr>
+<tr>
+<td><code>GET /pages/{page}</code></td>
+<td>One page, with the content of its newest version</td>
+</tr>
+<tr>
+<td><code>PUT /pages/{page}</code></td>
+<td>Change the fields that are sent, and no others</td>
+</tr>
+<tr>
+<td><code>DELETE /pages/{page}</code></td>
+<td>Delete a page. The pages under it move up</td>
+</tr>
+<tr>
+<td><code>POST /pages/{page}/publish</code></td>
+<td>Publish a page and those under it</td>
+</tr>
+<tr>
+<td><code>POST /pages/{page}/unpublish</code></td>
+<td>Unpublish a page and those under it</td>
+</tr>
+<tr>
+<td><code>POST /pages/{page}/home</code></td>
+<td>Make a page the group's home page</td>
+</tr>
+<tr>
+<td><code>DELETE /pages/{page}/home</code></td>
+<td>Go back to the home page groups start with</td>
+</tr>
+<tr>
+<td><code>PUT /pages/order</code></td>
+<td>Put all the pages in order</td>
+</tr>
+<tr>
+<td><code>GET /pages/{page}/versions</code></td>
+<td>A page's versions, newest first</td>
+</tr>
+<tr>
+<td><code>GET /pages/{page}/versions/{n}</code></td>
+<td>One version, with its content</td>
+</tr>
+<tr>
+<td><code>POST /pages/{page}/versions/{n}/restore</code></td>
+<td>Save a copy of a version as the newest</td>
+</tr>
+</tbody>
+</table>
+<p>A body can be a form or, with <code>Content-Type: application/json</code>, a JSON object.
+To add a page under page 12:</p>
+<pre><code class="language-bash">curl -X POST https://yourhub.org/api/groups/coastal/pages \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;title&quot;: &quot;Pier 7&quot;, &quot;content&quot;: &quot;&lt;p&gt;Readings for pier 7.&lt;/p&gt;&quot;, &quot;parent&quot;: 12}'
+</code></pre>
+<p>The answer, with status 201, is the page as it was stored:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: 31,
+  &quot;gidNumber&quot;: 1051,
+  &quot;title&quot;: &quot;Pier 7&quot;,
+  &quot;alias&quot;: &quot;pier_7&quot;,
+  &quot;url&quot;: &quot;https://yourhub.org/groups/coastal/field_sites/pier_7&quot;,
+  &quot;parent&quot;: 12,
+  &quot;depth&quot;: 1,
+  &quot;home&quot;: false,
+  &quot;state&quot;: 1,
+  &quot;privacy&quot;: &quot;default&quot;,
+  &quot;category&quot;: 0,
+  &quot;comments&quot;: 3,
+  &quot;template&quot;: &quot;&quot;,
+  &quot;newest_version&quot;: 1,
+  &quot;approved_version&quot;: 1,
+  &quot;pending_approval&quot;: false,
+  &quot;checked_out&quot;: null,
+  &quot;content&quot;: &quot;&lt;p&gt;Readings for pier 7.&lt;/p&gt;&quot;
+}
+</code></pre>
+<h3 id="content-and-approval">Content and approval</h3>
+<p>Send HTML that starts with a tag, as the page editor does; anything else is
+shown as wiki text.</p>
+<p>Content goes through what the page editor's does. It is filtered, and content
+that differs from the newest version's becomes a new version. The answer has
+the content after filtering, which can differ from what you sent.</p>
+<p>In a super group, a version with PHP or a <code>&lt;script&gt;</code> in it waits for a page
+approver, who gets the usual mail; see
+<a href="../index.html#code-in-pages-and-modules">Code in pages and modules</a>. Until then
+<code>pending_approval</code> is true, and visitors go on seeing <code>approved_version</code>, or
+no page when that is null. Nothing in a request can approve a version, and a
+version that was not approved is not approved by restoring it.</p>
+<h3 id="order">Order</h3>
+<p><code>PUT /pages/order</code> takes every page the list has, once, each with the page it
+goes under. Pages under the same one are shown in the order given:</p>
+<pre><code class="language-json">{&quot;order&quot;: [
+  {&quot;id&quot;: 10, &quot;parent&quot;: 0},
+  {&quot;id&quot;: 12, &quot;parent&quot;: 0},
+  {&quot;id&quot;: 31, &quot;parent&quot;: 12},
+  {&quot;id&quot;: 30, &quot;parent&quot;: 12}
+]}
+</code></pre>
+<p>A new page, and one whose <code>parent</code> you change, goes last among its new
+neighbours.</p>
+<h3 id="the-home-page">The home page</h3>
+<p>The home page keeps its title, alias and place at the top level, and cannot be
+unpublished or deleted: those requests get a 409. Make another page the home
+page first. That has to be a published page at the top level with an approved
+version.</p>
+<h3 id="somebody-else-editing">Somebody else editing</h3>
+<p><code>checked_out</code> says who else has the page open in the site's editor, and since
+when. As on the site it is a warning and not a lock: a change is saved all
+the same, as a new version.</p>
+<h2 id="categories">Categories</h2>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /categories/list</code></td>
+<td>The group's page categories, with how many pages each has</td>
+</tr>
+<tr>
+<td><code>POST /categories</code></td>
+<td>Create a category. Needs a <code>title</code>; takes a <code>color</code> of 3 to 6 hexadecimal digits</td>
+</tr>
+<tr>
+<td><code>GET /categories/{category}</code></td>
+<td>One category</td>
+</tr>
+<tr>
+<td><code>PUT /categories/{category}</code></td>
+<td>Change the fields that are sent</td>
+</tr>
+<tr>
+<td><code>DELETE /categories/{category}</code></td>
+<td>Delete a category. Its pages stay, in no category</td>
+</tr>
+</tbody>
+</table>
+<p>Give a page's <code>category</code> the category's number, or 0 for none.</p>
+<h2 id="when-a-request-is-refused">When a request is refused</h2>
+<p>The body has a <code>message</code> and the status as <code>code</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td>The body is not a JSON object, though it says it is JSON</td>
+</tr>
+<tr>
+<td>401</td>
+<td>The access token has expired or is not valid</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Not logged in, not allowed to manage the group's pages, or a change without an access token</td>
+</tr>
+<tr>
+<td>404</td>
+<td>No such group, page, version or category, or it is another group's</td>
+</tr>
+<tr>
+<td>405</td>
+<td>The path does not take that method</td>
+</tr>
+<tr>
+<td>409</td>
+<td>The home page would be changed, a page would end up under itself, or two pages would have the same address</td>
+</tr>
+<tr>
+<td>422</td>
+<td>A field is missing or has a value that cannot be used; the message names it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-the-code-is">Where the code is</h2>
+<p>The controllers are
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php"><code>pagesv1r0.php</code></a>
+and
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php"><code>categoriesv1r0.php</code></a>.
+Both extend
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/base.php"><code>base.php</code></a>,
+which finds the group and checks the caller before any task runs. What they
+share with the site's page manager, which has to stay the same on both sides,
+is in
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/helpers/pages.php"><code>helpers/pages.php</code></a>:
+<code>saveVersion()</code>, <code>restoreVersion()</code>, <code>needsApproval()</code> and <code>logActivity()</code>.
+Who is allowed is <code>Permissions::canManagePages()</code> in
+<a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/helpers/permissions.php"><code>helpers/permissions.php</code></a>.</p>
+
+        </div>
+        <p class="stamp">Rewritten and checked against <code>2.5-main @ 803a7feeec</code> on 2026-12-24.</p>
+        <nav class="pager" aria-label="Chapter navigation"><a class="pager__prev" href="../components/index.html" rel="prev"><span>Previous</span>Components</a><a class="pager__next" href="../../supergroups-gitlab/index.html" rel="next"><span>Next</span>Super groups with GitLab</a></nav>
+        <footer class="article__footer">
+          <a class="edit-link" href="https://github.com/hubzero/hubzero-cms/edit/2.4-main/docs/developers/13-supergroups/08-pages-api.md">Edit this page on GitHub</a>
+          <span>Hubzero 2.4 documentation</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>© 2026 Purdue University. The documentation is <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/LICENSE">MIT-licensed</a>, like the code. Built from the <a href="https://github.com/hubzero/hubzero-cms">hubzero-cms</a> repository.</p>
+  </footer>
+
+  <script src="../../../assets/search.js?v=bb8696b6" defer></script>
+</body>
+</html>

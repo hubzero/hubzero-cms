@@ -17,6 +17,41 @@ use Hubzero\Facades\App;
 class Router extends Base
 {
     /**
+     * Request attribute with what the path of a request for pages or page categories says
+     *
+     * @var  string
+     */
+    public const PAGE_ROUTE = 'com_groups.page_route';
+
+    /**
+     * What can follow /groups/{id|cn}/pages and /groups/{id|cn}/categories
+     *
+     * By controller, then by the rest of the path with # for each number in
+     * it, then by HTTP method: the task that answers.
+     *
+     * @var  array<string, array<string, array<string, string>>>
+     */
+    public const PAGE_ROUTES = [
+        'pages' => [
+            ''                     => ['GET' => 'index', 'POST' => 'create'],
+            'list'                 => ['GET' => 'list'],
+            'order'                => ['PUT' => 'order'],
+            '#'                    => ['GET' => 'read', 'PUT' => 'update', 'DELETE' => 'delete'],
+            '#/publish'            => ['POST' => 'publish'],
+            '#/unpublish'          => ['POST' => 'unpublish'],
+            '#/home'               => ['POST' => 'sethome', 'DELETE' => 'unsethome'],
+            '#/versions'           => ['GET' => 'versions'],
+            '#/versions/#'         => ['GET' => 'version'],
+            '#/versions/#/restore' => ['POST' => 'restore'],
+        ],
+        'categories' => [
+            ''     => ['GET' => 'index', 'POST' => 'create'],
+            'list' => ['GET' => 'list'],
+            '#'    => ['GET' => 'read', 'PUT' => 'update', 'DELETE' => 'delete'],
+        ],
+    ];
+
+    /**
      * Build the route for the component.
      *
      * @param   array<string, mixed>  &$query  An array of URL arguments
@@ -70,6 +105,15 @@ class Router extends Base
                 // /groups/{id|cn}/delete
                 if (in_array($segments[1], ['read', 'update', 'delete'])) {
                     $vars['task'] = $segments[1];
+                } elseif (isset(self::PAGE_ROUTES[$segments[1]])) {
+                    // /groups/{id|cn}/pages/...
+                    // /groups/{id|cn}/categories/...
+                    $route = self::pageRoute(App::get('request')->method(), array_slice($segments, 1));
+                    $vars  = array_merge($vars, $route);
+
+                    // A variable can also come from the query string or the body.
+                    // What these controllers do is for the path alone to say.
+                    App::get('request')->attributes->set(self::PAGE_ROUTE, ['id' => $segments[0]] + $route);
                 } else {
                     // /groups/{id|cn}/{plugin}
                     $vars['controller'] = 'plugins';
@@ -112,5 +156,36 @@ class Router extends Base
         }
 
         return $vars;
+    }
+
+    /**
+     * Find what answers a request for a group's pages or page categories
+     *
+     * Unlike the plugins' paths, these never take the task's name from the
+     * path, so a GET cannot change anything. An unknown path gets the task
+     * "unknown", which no controller has (404); a known path asked for with
+     * a method it does not take gets an empty one (405).
+     *
+     * @param   string  $method  HTTP method
+     * @param   array<int, string>  $segments  The path from "pages" or "categories" on
+     * @return  array<string, string>
+     */
+    public static function pageRoute($method, $segments)
+    {
+        $controller = array_shift($segments);
+
+        // The numbers: which record, and which version of it
+        $numbers = array_values(array_filter($segments, 'ctype_digit'));
+        $path    = implode('/', array_map(static fn ($part) => ctype_digit($part) ? '#' : $part, $segments));
+        $methods = self::PAGE_ROUTES[$controller][$path] ?? null;
+
+        return [
+            'controller' => $controller,
+            'task'       => $methods === null
+                ? 'unknown'
+                : ($methods[$method == 'HEAD' ? 'GET' : $method] ?? ''),
+            'record_id'  => $numbers[0] ?? '0',
+            'revision'   => $numbers[1] ?? '0',
+        ];
     }
 }

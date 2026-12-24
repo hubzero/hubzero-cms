@@ -18,7 +18,6 @@ use Hubzero\Facades\User;
 use Hubzero\Facades\Date;
 use Hubzero\Facades\Lang;
 use Hubzero\Facades\App;
-use Hubzero\Facades\Event;
 
 /**
  * Groups controller class
@@ -61,9 +60,7 @@ class Pages extends Base
         $this->group = $group;
 
         // Check authorization
-        $notAuthorized = $this->authorize() != 'manager'
-            && !$this->authorizedForTask('group.pages');
-        if ($this->group->published == 2 || $notAuthorized) {
+        if (!Helpers\Permissions::canManagePages($this->group)) {
             $this->errorHandler(403, Lang::txt('COM_GROUPS_ERROR_NOT_AUTH'));
         }
 
@@ -173,18 +170,9 @@ class Pages extends Base
             $this->view->set('version', $this->version);
         }
 
-        // For a new page in a group that isn't fully public, default the
-        // privacy to members-only so private group content isn't published
-        // publicly by default. ('default' privacy would otherwise inherit the
-        // overview tab's access, which can be public even on a restricted
-        // group.) The author can still change this in the form.
+        // a new page starts with the privacy that suits the group
         if ($new && !$this->view->get('page')->get('privacy')) {
-            $isPrivateGroup = ($this->group->get('join_policy') != 0
-                || $this->group->get('discoverability') == 1);
-
-            if ($isPrivateGroup) {
-                $this->view->get('page')->set('privacy', 'members');
-            }
+            $this->view->get('page')->set('privacy', Helpers\Pages::defaultPrivacy($this->group));
         }
 
         // checkout page
@@ -360,73 +348,12 @@ class Pages extends Base
             return;
         }
 
-        if (!is_object($this->group->params)) {
-            $this->group->params = new \Hubzero\Config\Registry($this->group->params);
-        }
-        $this->version->set('page_trusted', $this->group->params->get('page_trusted', 0));
+        // save the content as a new version, if it changed
+        if (!Helpers\Pages::saveVersion($this->group, $this->page, $this->version)) {
+            $this->setNotification($this->version->getError(), 'error');
+            $this->editTask();
 
-        // get currrent version #
-        $currentVersionNumber = $this->page->version()->get('version');
-
-        // did the module content change?
-        $contentChanged = false;
-        $oldContent = trim($this->page->version()->get('content', ''));
-        $newContent = (isset($version['content'])) ? trim($version['content']) : '';
-
-        if (!$this->version->get('page_trusted', 0)) {
-            $newContent = Page\Version::purify($newContent, $this->group->isSuperGroup());
-        }
-
-        // is the new and old content different?
-        if ($oldContent != $newContent) {
-            $contentChanged = true;
-        }
-
-        // set page version vars
-        $this->version->set('pageid', $this->page->get('id'));
-        $this->version->set('version', $currentVersionNumber + 1);
-        $this->version->set('created', Date::toSql());
-        $this->version->set('created_by', User::get('id'));
-        $this->version->set('approved', 1);
-        $this->version->set('approved_on', Date::toSql());
-        $this->version->set('approved_by', User::get('id'));
-
-        // if we have php or script tags we must get page approved by admin
-        // check the $newContent var since its already been purified
-        // and has has php/script tags removed if not super group
-        if (
-            str_contains($newContent, '<?')
-            || str_contains($newContent, '<?php')
-            || str_contains($newContent, '<script')
-        ) {
-            $this->version->set('approved', 0);
-            $this->version->set('approved_on', null);
-            $this->version->set('approved_by', null);
-        }
-
-        // only create a new version and send approve notif if content has changed
-        if ($contentChanged) {
-            // check version again (because were not on store() method)
-            if (!$this->version->check()) {
-                $this->setNotification($this->version->getError(), 'error');
-                $this->editTask();
-
-                return;
-            }
-
-            // save version settings
-            // dont run check on version store, skips onContentBeforeSave in Html format hadler
-            if (!$this->version->store(false, $this->group->isSuperGroup())) {
-                $this->setNotification($this->version->getError(), 'error');
-                $this->editTask();
-
-                return;
-            }
-
-            // send to approvers
-            if ($this->version->get('approved', 0) == 0) {
-                Helpers\Pages::sendApproveNotification('page', $this->page);
-            }
+            return;
         }
 
         // check page back in
@@ -458,37 +385,26 @@ class Pages extends Base
         }
 
         // Log activity
-        $recipients = [
-            ['group', $this->group->get('gidNumber')],
-            ['user', User::get('id')],
-        ];
-        foreach ($this->group->get('managers') as $recipient) {
-            $recipients[] = ['user', $recipient];
-        }
-
-        Event::trigger('system.logActivity', [
-            'activity' => [
-                'action'      => ($page['id'] ? 'updated' : 'created'),
-                'scope'       => 'group.page',
-                'scope_id'    => $this->page->get('id'),
-                'description' => Lang::txt(
-                    'COM_GROUPS_ACTIVITY_PAGE_' . ($page['id'] ? 'UPDATED' : 'CREATED'),
-                    $this->page->get('title'),
-                    '<a href="'
-                        . Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') . '&controller=pages')
-                        . '">'
-                        . $this->group->get('description')
-                        . '</a>',
+        Helpers\Pages::logActivity($this->group, [
+            'action'      => ($page['id'] ? 'updated' : 'created'),
+            'scope'       => 'group.page',
+            'scope_id'    => $this->page->get('id'),
+            'description' => Lang::txt(
+                'COM_GROUPS_ACTIVITY_PAGE_' . ($page['id'] ? 'UPDATED' : 'CREATED'),
+                $this->page->get('title'),
+                '<a href="'
+                    . Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') . '&controller=pages')
+                    . '">'
+                    . $this->group->get('description')
+                    . '</a>',
+            ),
+            'details'     => [
+                'title'     => $this->page->get('title'),
+                'url'       => Route::url(
+                    'index.php?option=com_groups&cn=' . $this->group->get('cn') . '&controller=pages',
                 ),
-                'details'     => [
-                    'title'     => $this->page->get('title'),
-                    'url'       => Route::url(
-                        'index.php?option=com_groups&cn=' . $this->group->get('cn') . '&controller=pages',
-                    ),
-                    'gidNumber' => $this->group->get('gidNumber'),
-                ],
+                'gidNumber' => $this->group->get('gidNumber'),
             ],
-            'recipients' => $recipients,
         ]);
 
         // Push success message and redirect
@@ -647,32 +563,21 @@ class Pages extends Base
         }
 
         // Log activity
-        $recipients = [
-            ['group', $this->group->get('gidNumber')],
-            ['user', User::get('id')],
-        ];
-        foreach ($this->group->get('managers') as $recipient) {
-            $recipients[] = ['user', $recipient];
-        }
-
-        Event::trigger('system.logActivity', [
-            'activity' => [
-                'action'      => ($state == 2 ? 'deleted' : 'updated'),
-                'scope'       => 'group.page',
-                'scope_id'    => $page->get('id'),
-                'description' => Lang::txt(
-                    'COM_GROUPS_ACTIVITY_PAGE_'
-                        . ($state == 2 ? 'DELETED' : ($state == 1 ? 'PUBLISHED' : 'UNPUBLISHED')),
-                    $page->get('title'),
-                    '<a href="' . $url . '">' . $this->group->get('description') . '</a>',
-                ),
-                'details'     => [
-                    'title'     => $page->get('title'),
-                    'url'       => $url,
-                    'gidNumber' => $this->group->get('gidNumber'),
-                ],
+        Helpers\Pages::logActivity($this->group, [
+            'action'      => ($state == 2 ? 'deleted' : 'updated'),
+            'scope'       => 'group.page',
+            'scope_id'    => $page->get('id'),
+            'description' => Lang::txt(
+                'COM_GROUPS_ACTIVITY_PAGE_'
+                    . ($state == 2 ? 'DELETED' : ($state == 1 ? 'PUBLISHED' : 'UNPUBLISHED')),
+                $page->get('title'),
+                '<a href="' . $url . '">' . $this->group->get('description') . '</a>',
+            ),
+            'details'     => [
+                'title'     => $page->get('title'),
+                'url'       => $url,
+                'gidNumber' => $this->group->get('gidNumber'),
             ],
-            'recipients' => $recipients,
         ]);
 
         App::redirect(
@@ -890,17 +795,9 @@ class Pages extends Base
             App::abort(404, Lang::txt('COM_GROUPS_PAGES_PAGE_VERSION_NOT_FOUND'));
         }
 
-        // get the current version for this page
-        $currentVersionNumber = $page->version()->get('version');
-
-        // duplicate page version unsetting the id & updating version #
-        $newVersion = clone($pageVersion);
-        $newVersion->set('id', null);
-        $newVersion->set('version', $currentVersionNumber + 1);
-
-        // attempt to save new version
-        if (!$newVersion->store(false, $this->group->isSuperGroup())) {
-            $this->setNotification($newVersion->getError(), 'error');
+        // attempt to save it as the newest version
+        if (!Helpers\Pages::restoreVersion($this->group, $page, $pageVersion)) {
+            $this->setNotification($pageVersion->getError(), 'error');
             $this->versionsTask();
 
             return;
@@ -917,37 +814,26 @@ class Pages extends Base
         );
 
         // Log activity
-        $recipients = [
-            ['group', $this->group->get('gidNumber')],
-            ['user', User::get('id')],
-        ];
-        foreach ($this->group->get('managers') as $recipient) {
-            $recipients[] = ['user', $recipient];
-        }
-
         $restoreUrl = Route::url(
             'index.php?option=' . $this->option
             . '&cn=' . $this->group->get('cn') . '&controller=pages',
         );
 
-        Event::trigger('system.logActivity', [
-            'activity' => [
-                'action'      => 'updated',
-                'scope'       => 'group.page',
-                'scope_id'    => $page->get('id'),
-                'description' => Lang::txt(
-                    'COM_GROUPS_ACTIVITY_PAGE_RESTORED',
-                    $page->get('title'),
-                    $version,
-                    '<a href="' . $restoreUrl . '">' . $this->group->get('description') . '</a>',
-                ),
-                'details'     => [
-                    'title'     => $page->get('title'),
-                    'url'       => $restoreUrl,
-                    'gidNumber' => $this->group->get('gidNumber'),
-                ],
+        Helpers\Pages::logActivity($this->group, [
+            'action'      => 'updated',
+            'scope'       => 'group.page',
+            'scope_id'    => $page->get('id'),
+            'description' => Lang::txt(
+                'COM_GROUPS_ACTIVITY_PAGE_RESTORED',
+                $page->get('title'),
+                $version,
+                '<a href="' . $restoreUrl . '">' . $this->group->get('description') . '</a>',
+            ),
+            'details'     => [
+                'title'     => $page->get('title'),
+                'url'       => $restoreUrl,
+                'gidNumber' => $this->group->get('gidNumber'),
             ],
-            'recipients' => $recipients,
         ]);
 
         // redirect

@@ -162,6 +162,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -252,9 +253,8 @@ instead — a stylesheet that 404s is a worse page, not a broken one.</li>
 <p>Older layouts still spell the address out:</p>
 <pre><code class="language-php">href=&quot;&lt;?php echo $this-&gt;baseurl; ?&gt;/templates/&lt;?php echo $this-&gt;template; ?&gt;/css/index.css?v=&lt;?php echo filemtime(__DIR__ . '/css/index.css'); ?&gt;&quot;
 </code></pre>
-<p><code>kimera</code>, <code>kameleon</code>, <code>welcome</code> and <code>system</code> are still written this way. It
-works for a template that is nobody's child, and it is what you will find when
-you open them.</p>
+<p><code>kimera</code>, <code>kameleon</code> and <code>system</code> are still written this way, and it is what
+you will find when you open them.</p>
 <h3 id="what-each-shipped-template-links">What each shipped template links</h3>
 <table>
 <thead>
@@ -296,9 +296,14 @@ you open them.</p>
 <td><code>css/component.css</code></td>
 </tr>
 <tr>
-<td><code>welcome</code></td>
-<td><code>index.php</code></td>
-<td><code>css/normalize.min.css</code>, <code>css/main.css</code></td>
+<td><code>meridian</code></td>
+<td><code>index.php</code>, <code>error.php</code></td>
+<td><code>less/main.css</code>, through <code>$this-&gt;asset()</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>component.php</code></td>
+<td><code>css/component.css</code></td>
 </tr>
 <tr>
 <td><code>kameleon</code></td>

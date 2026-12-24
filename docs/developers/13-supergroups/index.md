@@ -61,7 +61,7 @@ in the room.
 
 | Change | Who |
 |---|---|
-| Logo, tab access, pages, categories, modules | a group manager, from the site |
+| Logo, tab access, pages, categories, modules | a group manager, from the site; pages and categories also [through the API](08-pages-api.md) |
 | Super group status | an administrator |
 | **Trusted content** on an ordinary group | an administrator |
 | A group's site template override | an administrator |
@@ -139,6 +139,7 @@ the repository.
 | Read and write a private database | [Databases](05-databases.md) |
 | Version that database's schema | [Migrations](06-migrations.md) |
 | Ship a full MVC component | [Components](07-components.md) |
+| Have a program manage its pages and categories | [Managing pages through the API](08-pages-api.md) |
 
 A super group also overrides the strings of any group plugin: every
 `core/plugins/groups/*` plugin looks in the group directory's `language/`

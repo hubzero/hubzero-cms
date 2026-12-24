@@ -12,7 +12,9 @@ endpoint is a method on a controller in a component's `api/` directory.
 
 The [API reference](../reference/api/index.md) lists documented endpoints
 with their HTTP methods, URIs, and parameters, generated from the source.
-This page explains how the API works and how to add to it.
+This page explains how the API works and how to add to it. To write a group's
+pages from a program, see
+[Managing pages through the API](13-supergroups/08-pages-api.md).
 
 ## When to write one
 
