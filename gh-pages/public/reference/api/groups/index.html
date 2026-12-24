@@ -71,7 +71,25 @@
 <li class="toc__item toc__item--l2"><a href="#get-groups-id-v1-1">GET /groups/{id} (v1.1)</a></li>
 <li class="toc__item toc__item--l2"><a href="#put-groups-id-v1-0">PUT /groups/{id} (v1.0)</a></li>
 <li class="toc__item toc__item--l2"><a href="#put-groups-id-v1-1">PUT /groups/{id} (v1.1)</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-categories">POST /groups/{id}/categories</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-categories-list">GET /groups/{id}/categories/list</a></li>
+<li class="toc__item toc__item--l2"><a href="#delete-groups-id-categories-record-id">DELETE /groups/{id}/categories/{record_id}</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-categories-record-id">GET /groups/{id}/categories/{record_id}</a></li>
+<li class="toc__item toc__item--l2"><a href="#put-groups-id-categories-record-id">PUT /groups/{id}/categories/{record_id}</a></li>
 <li class="toc__item toc__item--l2"><a href="#get-groups-id-members-list">GET /groups/{id}/members/list</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-pages">POST /groups/{id}/pages</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-pages-list">GET /groups/{id}/pages/list</a></li>
+<li class="toc__item toc__item--l2"><a href="#put-groups-id-pages-order">PUT /groups/{id}/pages/order</a></li>
+<li class="toc__item toc__item--l2"><a href="#delete-groups-id-pages-record-id">DELETE /groups/{id}/pages/{record_id}</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-pages-record-id">GET /groups/{id}/pages/{record_id}</a></li>
+<li class="toc__item toc__item--l2"><a href="#put-groups-id-pages-record-id">PUT /groups/{id}/pages/{record_id}</a></li>
+<li class="toc__item toc__item--l2"><a href="#delete-groups-id-pages-record-id-home">DELETE /groups/{id}/pages/{record_id}/home</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-pages-record-id-home">POST /groups/{id}/pages/{record_id}/home</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-pages-record-id-publish">POST /groups/{id}/pages/{record_id}/publish</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-pages-record-id-unpublish">POST /groups/{id}/pages/{record_id}/unpublish</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-pages-record-id-versions">GET /groups/{id}/pages/{record_id}/versions</a></li>
+<li class="toc__item toc__item--l2"><a href="#get-groups-id-pages-record-id-versions-revision">GET /groups/{id}/pages/{record_id}/versions/{revision}</a></li>
+<li class="toc__item toc__item--l2"><a href="#post-groups-id-pages-record-id-versions-revision-restore">POST /groups/{id}/pages/{record_id}/versions/{revision}/restore</a></li>
 </ol></li>
 <li class="tree__leaf"><a class="tree__link" href="../jobs/index.html">Jobs API</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../kb/index.html">Kb API</a></li>
@@ -200,6 +218,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../events/mw/index.html">Mw events</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../events/newsletter/index.html">Newsletter events</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../events/oaipmh/index.html">Oaipmh events</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../events/pings/index.html">Pings events</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../events/projects/index.html">Projects events</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../events/publications/index.html">Publications events</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../events/resources/index.html">Resources events</a></li>
@@ -318,9 +337,99 @@
 <td>Update a group</td>
 </tr>
 <tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-categories"><code>/groups/{id}/categories</code></a></td>
+<td>Create a page category</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-categories-list"><code>/groups/{id}/categories/list</code></a></td>
+<td>Display a list of a group's page categories</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><a href="#delete-groups-id-categories-record-id"><code>/groups/{id}/categories/{record_id}</code></a></td>
+<td>Delete a page category</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-categories-record-id"><code>/groups/{id}/categories/{record_id}</code></a></td>
+<td>Retrieve a page category</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><a href="#put-groups-id-categories-record-id"><code>/groups/{id}/categories/{record_id}</code></a></td>
+<td>Update a page category</td>
+</tr>
+<tr>
 <td><code>GET</code></td>
 <td><a href="#get-groups-id-members-list"><code>/groups/{id}/members/list</code></a></td>
 <td>Display members of a group</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-pages"><code>/groups/{id}/pages</code></a></td>
+<td>Create a page</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-pages-list"><code>/groups/{id}/pages/list</code></a></td>
+<td>Display a list of a group's pages</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><a href="#put-groups-id-pages-order"><code>/groups/{id}/pages/order</code></a></td>
+<td>Put a group's pages in order</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><a href="#delete-groups-id-pages-record-id"><code>/groups/{id}/pages/{record_id}</code></a></td>
+<td>Delete a page</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-pages-record-id"><code>/groups/{id}/pages/{record_id}</code></a></td>
+<td>Retrieve a page</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><a href="#put-groups-id-pages-record-id"><code>/groups/{id}/pages/{record_id}</code></a></td>
+<td>Update a page</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><a href="#delete-groups-id-pages-record-id-home"><code>/groups/{id}/pages/{record_id}/home</code></a></td>
+<td>Make a page an ordinary one again</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-pages-record-id-home"><code>/groups/{id}/pages/{record_id}/home</code></a></td>
+<td>Make a page the group's home page</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-pages-record-id-publish"><code>/groups/{id}/pages/{record_id}/publish</code></a></td>
+<td>Publish a page</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-pages-record-id-unpublish"><code>/groups/{id}/pages/{record_id}/unpublish</code></a></td>
+<td>Unpublish a page</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-pages-record-id-versions"><code>/groups/{id}/pages/{record_id}/versions</code></a></td>
+<td>Display a list of a page's versions</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><a href="#get-groups-id-pages-record-id-versions-revision"><code>/groups/{id}/pages/{record_id}/versions/{revision}</code></a></td>
+<td>Retrieve a version of a page</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><a href="#post-groups-id-pages-record-id-versions-revision-restore"><code>/groups/{id}/pages/{record_id}/versions/{revision}/restore</code></a></td>
+<td>Restore a version of a page</td>
 </tr>
 </tbody>
 </table>
@@ -991,6 +1100,170 @@
 </tr>
 </tbody>
 </table>
+<h2 id="post-groups-id-categories">POST /groups/{id}/categories</h2>
+<p>Create a page category</p>
+<p>API version 1.0, task <code>create</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php#L57"><code>categoriesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Category title, up to 255 characters</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Color the page list marks its pages with: 3 to 6 hexadecimal digits, or empty for none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-categories-list">GET /groups/{id}/categories/list</h2>
+<p>Display a list of a group's page categories</p>
+<p>API version 1.0, task <code>list</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php#L23"><code>categoriesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+</tbody>
+</table>
+<h2 id="delete-groups-id-categories-record-id">DELETE /groups/{id}/categories/{record_id}</h2>
+<p>Delete a page category</p>
+<p>API version 1.0, task <code>delete</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php#L167"><code>categoriesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Category ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-categories-record-id">GET /groups/{id}/categories/{record_id}</h2>
+<p>Retrieve a page category</p>
+<p>API version 1.0, task <code>read</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php#L95"><code>categoriesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Category ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="put-groups-id-categories-record-id">PUT /groups/{id}/categories/{record_id}</h2>
+<p>Update a page category</p>
+<p>API version 1.0, task <code>update</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/categoriesv1r0.php#L121"><code>categoriesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Category ID</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Category title, up to 255 characters</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Color the page list marks its pages with: 3 to 6 hexadecimal digits, or empty for none</td>
+</tr>
+</tbody>
+</table>
 <h2 id="get-groups-id-members-list">GET /groups/{id}/members/list</h2>
 <p>Display members of a group</p>
 <p>API version 1.0, task <code>list</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/membersv1r0.php#L24"><code>membersv1r0.php</code></a>.</p>
@@ -1025,6 +1298,522 @@
 <td>no</td>
 <td>0</td>
 <td>Number of where to start returning results.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="post-groups-id-pages">POST /groups/{id}/pages</h2>
+<p>Create a page</p>
+<p>API version 1.0, task <code>create</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L51"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Page title, up to 100 characters. The home page keeps its own.</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Page content, as HTML. It is filtered as on the site; in a super group, content with PHP or scripts is saved but not shown until a page approver has approved it.</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Last part of the page's address. Cleaned, and changed when it is taken; made from the title when empty.</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>integer</td>
+<td>no</td>
+<td>0</td>
+<td>ID of the page to put this one under, last among its pages; 0 for the top level.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>integer</td>
+<td>no</td>
+<td>0</td>
+<td>ID of one of the group's page categories; 0 for none.</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>integer</td>
+<td>no</td>
+<td>1</td>
+<td>Whether the page is published.</td>
+</tr>
+<tr>
+<td><code>privacy</code></td>
+<td>string</td>
+<td>no</td>
+<td>default</td>
+<td>Who may read the page: whoever may see the group's overview, or members only. A new page in a group that is not open and visible starts as members only.</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td>integer</td>
+<td>no</td>
+<td>3</td>
+<td>Comments: 0 for none, 1 to allow them, 2 to lock them, 3 to follow the group's setting.</td>
+</tr>
+<tr>
+<td><code>template</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Super groups only: name of one of the group's page templates, without .php.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-pages-list">GET /groups/{id}/pages/list</h2>
+<p>Display a list of a group's pages</p>
+<p>API version 1.0, task <code>list</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L29"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+</tbody>
+</table>
+<h2 id="put-groups-id-pages-order">PUT /groups/{id}/pages/order</h2>
+<p>Put a group's pages in order</p>
+<p>API version 1.0, task <code>order</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L338"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>array</td>
+<td>yes</td>
+<td>—</td>
+<td>The pages in order, each an object with an id and a parent (0 for the top level). In a form: order[0][id]=4&amp;order[0][parent]=0&amp;order[1][id]=7&amp;order[1][parent]=4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="delete-groups-id-pages-record-id">DELETE /groups/{id}/pages/{record_id}</h2>
+<p>Delete a page</p>
+<p>API version 1.0, task <code>delete</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L295"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-pages-record-id">GET /groups/{id}/pages/{record_id}</h2>
+<p>Retrieve a page</p>
+<p>API version 1.0, task <code>read</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L158"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="put-groups-id-pages-record-id">PUT /groups/{id}/pages/{record_id}</h2>
+<p>Update a page</p>
+<p>API version 1.0, task <code>update</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L187"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Page title, up to 100 characters. The home page keeps its own.</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Page content, as HTML. It is filtered as on the site; in a super group, content with PHP or scripts is saved but not shown until a page approver has approved it.</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Last part of the page's address. Cleaned, and changed when it is taken; made from the title when empty.</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>integer</td>
+<td>no</td>
+<td>—</td>
+<td>ID of the page to put this one under, last among its pages; 0 for the top level.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>integer</td>
+<td>no</td>
+<td>—</td>
+<td>ID of one of the group's page categories; 0 for none.</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>integer</td>
+<td>no</td>
+<td>—</td>
+<td>Whether the page is published.</td>
+</tr>
+<tr>
+<td><code>privacy</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Who may read the page: whoever may see the group's overview, or members only. A new page in a group that is not open and visible starts as members only.</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td>integer</td>
+<td>no</td>
+<td>—</td>
+<td>Comments: 0 for none, 1 to allow them, 2 to lock them, 3 to follow the group's setting.</td>
+</tr>
+<tr>
+<td><code>template</code></td>
+<td>string</td>
+<td>no</td>
+<td>—</td>
+<td>Super groups only: name of one of the group's page templates, without .php.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="delete-groups-id-pages-record-id-home">DELETE /groups/{id}/pages/{record_id}/home</h2>
+<p>Make a page an ordinary one again</p>
+<p>API version 1.0, task <code>unsethome</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L514"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="post-groups-id-pages-record-id-home">POST /groups/{id}/pages/{record_id}/home</h2>
+<p>Make a page the group's home page</p>
+<p>API version 1.0, task <code>sethome</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L470"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="post-groups-id-pages-record-id-publish">POST /groups/{id}/pages/{record_id}/publish</h2>
+<p>Publish a page</p>
+<p>API version 1.0, task <code>publish</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L414"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="post-groups-id-pages-record-id-unpublish">POST /groups/{id}/pages/{record_id}/unpublish</h2>
+<p>Unpublish a page</p>
+<p>API version 1.0, task <code>unpublish</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L442"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-pages-record-id-versions">GET /groups/{id}/pages/{record_id}/versions</h2>
+<p>Display a list of a page's versions</p>
+<p>API version 1.0, task <code>versions</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L548"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="get-groups-id-pages-record-id-versions-revision">GET /groups/{id}/pages/{record_id}/versions/{revision}</h2>
+<p>Retrieve a version of a page</p>
+<p>API version 1.0, task <code>version</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L585"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Version number</td>
+</tr>
+</tbody>
+</table>
+<h2 id="post-groups-id-pages-record-id-versions-revision-restore">POST /groups/{id}/pages/{record_id}/versions/{revision}/restore</h2>
+<p>Restore a version of a page</p>
+<p>API version 1.0, task <code>restore</code> in <a href="https://github.com/hubzero/hubzero-cms/blob/2.4-main/core/components/com_groups/api/controllers/pagesv1r0.php#L625"><code>pagesv1r0.php</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>—</td>
+<td>Group ID or alias</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Page ID</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>integer</td>
+<td>yes</td>
+<td>—</td>
+<td>Version number</td>
 </tr>
 </tbody>
 </table>

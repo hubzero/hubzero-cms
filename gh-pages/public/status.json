@@ -38,26 +38,26 @@
   {
    "slug": "developers",
    "title": "Developers",
-   "pages": 108,
+   "pages": 109,
    "counts": {
-    "rewritten": 97,
+    "rewritten": 98,
     "reviewed": 11
    }
   },
   {
    "slug": "reference",
    "title": "Reference",
-   "pages": 155,
+   "pages": 156,
    "counts": {
     "rewritten": 1,
-    "generated": 154
+    "generated": 155
    }
   }
  ],
  "totals": {
-  "rewritten": 246,
+  "rewritten": 247,
   "draft": 12,
   "reviewed": 34,
-  "generated": 154
+  "generated": 155
  }
 }

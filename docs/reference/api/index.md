@@ -22,7 +22,7 @@ Every endpoint the CMS exposes under `/api/`, generated from the `@apiMethod`, `
 | [developer](developer.md) | 1 |
 | [events](events.md) | 2 |
 | [forum](forum.md) | 7 |
-| [groups](groups.md) | 16 |
+| [groups](groups.md) | 34 |
 | [jobs](jobs.md) | 2 |
 | [kb](kb.md) | 6 |
 | [members](members.md) | 18 |

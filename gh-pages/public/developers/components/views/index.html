@@ -157,6 +157,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -260,16 +261,16 @@ call.</p>
 <p><code>$this-&gt;view($layout, $name = null)</code> builds a sibling view: same base path,
 same <code>option</code>, <code>controller</code>, and <code>task</code>, a different layout. <code>com_kb</code> uses it
 to render a comment thread:</p>
-<pre><code class="language-php">                        &lt;?php echo Lang::txt('COM_KB_FEED'); ?&gt;
-                    &lt;/a&gt;
-                &lt;?php }*/ ?&gt;
-            &lt;/h3&gt;
+<pre><code class="language-php">                    ) {
+                        $replyto = \Components\Kb\Models\Comment::blank();
+                    }
 
-            &lt;?php
-            $comments = $this-&gt;article
-                -&gt;comments()
-                -&gt;whereIn('state', [
-                    Components\Kb\Models\Comment::STATE_PUBLISHED,
+                    if (!User::isGuest()) {
+                        if (!$replyto-&gt;isNew()) {
+                            $name = Lang::txt('JANONYMOUS');
+                            if (!$replyto-&gt;get('anonymous')) {
+                                $name = $this-&gt;escape(stripslashes($replyto-&gt;creator-&gt;get('name')));
+                                if (in_array($replyto-&gt;creator-&gt;get('access'), User::getAuthorisedViewLevels())) {
 </code></pre>
 <p>Pass a second argument to reach a partial in another view's directory.
 Data does <strong>not</strong> carry over from the parent — a partial sees only what you

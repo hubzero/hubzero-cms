@@ -155,6 +155,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -273,8 +274,8 @@ order:</p>
 <ol>
 <li><code>{client directory}/language/{tag}/{tag}.com_bookings.ini</code> — the component's
 own strings, from the client that is running.</li>
-<li><code>PATH_APP/bootstrap/{client}/language/{tag}/{tag}.com_bookings.ini</code> — the
-hub's overrides.</li>
+<li><code>app/language/{client}/{tag}/{tag}.com_bookings.ini</code> — the hub's
+overrides.</li>
 </ol>
 <p>The second is loaded after the first, so a hub can redefine any single string
 by putting just that key in its own file. Nothing is copied and nothing needs

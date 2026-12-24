@@ -153,6 +153,7 @@
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/databases/index.html">Databases</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/migrations/index.html">Migrations</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups/components/index.html">Components</a></li>
+<li class="tree__leaf"><a class="tree__link" href="../../supergroups/pages-api/index.html">Managing pages through the API</a></li>
 </ul></details></li>
 <li class="tree__leaf"><a class="tree__link" href="../../supergroups-gitlab/index.html">Super groups with GitLab</a></li>
 <li class="tree__leaf"><a class="tree__link" href="../../testing/index.html">Testing</a></li>
@@ -219,7 +220,16 @@ administrator has to grant SSH separately.</p>
 default install, whatever <code>dbprefix</code> says on yours. Code never writes that
 prefix. It writes <code>#__</code>, and the driver substitutes the configured value as
 the statement goes out:</p>
-<pre><code class="language-php">
+<pre><code class="language-php">     * @return  array&lt;int, mixed&gt;
+     */
+    public static function getConnectors()
+    {
+        // Instantiate variables
+        $connectors = [];
+
+        // Canonical built-ins from backend registry
+        $types = array_keys(BackendRegistry::driverClassMap());
+
         // Loop through the types and find the ones that are available
         foreach ($types as $type) {
             $class = BackendRegistry::resolveDriverClassFor($type);
@@ -228,16 +238,6 @@ the statement goes out:</p>
             if (!$class || !class_exists($class)) {
                 continue;
             }
-
-            // Our class exists, so now we just need to know if it passes it's test method
-            if (call_user_func_array([$class, 'test'], [])) {
-                // Preserve historical connector naming style (ucfirst)
-                $connectors[] = ucfirst($type);
-            }
-        }
-
-        return $connectors;
-    }
 </code></pre>
 <p>So <code>#__users</code> in a query is <code>jos_users</code> in the database, and a query with a
 literal <code>jos_</code> in it is a bug: it breaks on any hub whose prefix differs.
