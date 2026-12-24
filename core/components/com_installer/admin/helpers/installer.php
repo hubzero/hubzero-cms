@@ -39,6 +39,11 @@ class Installer
             $vName == 'customexts',
         );
         Submenu::addEntry(
+            Lang::txt('COM_INSTALLER_SUBMENU_SUPERGROUPS'),
+            Route::url('index.php?option=com_installer&controller=supergroups'),
+            $vName == 'supergroups',
+        );
+        Submenu::addEntry(
             Lang::txt('COM_INSTALLER_SUBMENU_WARNINGS'),
             Route::url('index.php?option=com_installer&controller=warnings'),
             $vName == 'warnings',

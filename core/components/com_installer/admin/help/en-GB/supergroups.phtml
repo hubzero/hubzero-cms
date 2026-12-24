@@ -1,0 +1,55 @@
+<?php
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright © 2026 Purdue University. All Rights Reserved.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+// No direct access.
+defined('_HZEXEC_') or die();
+?>
+<article>
+    <h1>Extension Manager: Super Groups</h1>
+
+    <section>
+        <h2>Overview</h2>
+        <p>This screen installs and updates the code of super groups (template, macros, components, migrations) from their git repositories, without having to log in to the server.</p>
+        <p>The repository has the contents of the group's folder, <code>app/site/groups/&lt;group ID&gt;</code>, and not only its <code>template</code> folder.</p>
+    </section>
+
+    <section>
+        <h2>Adding a super group</h2>
+        <ol>
+            <li>Make the group and set its type to Super in the Groups component, if it is not there yet.</li>
+            <li>Click <b>New</b>, select the group and enter the HTTPS URL of its repository. A private repository also needs an access token.</li>
+            <li>Select the group in the list and click <b>Update Selected Super Groups</b>. The next screen shows what will be installed. Nothing changes until you click <b>Install/Merge Code</b>.</li>
+        </ol>
+        <p>A group whose folder is a git checkout already can be added in the same way. It is then updated from where it is.</p>
+    </section>
+
+    <section>
+        <h2>Updating</h2>
+        <p>Select one or more groups and click <b>Update Selected Super Groups</b> to see the changes that would come in, then <b>Install/Merge Code</b> to merge the ones that are checked. The group's migrations are run on the group's own database afterwards.</p>
+        <ul>
+            <li>The group's <code>uploads</code> and <code>config/db.php</code> are never deleted. They are only replaced if they came from the repository and were not changed since.</li>
+            <li>Other files that were changed on the server are replaced. They are listed first, and saved in a git stash in the group's folder.</li>
+            <li>If there are commits on the server that were never pushed, the update stops and nothing is changed.</li>
+            <li>If an update fails halfway, the files are put back as they were.</li>
+            <li>Repositories that use git submodules can not be installed here. Those with files in Git LFS need git-lfs set up for the system user.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Removing</h2>
+        <p><b>Delete</b> takes the group off this list. The group and all of its files are left as they are.</p>
+    </section>
+
+    <section>
+        <h2>Command line</h2>
+        <p>The same can be done with muse, except for running migrations:</p>
+        <pre>muse installer:supergroup check --group=mygroup
+muse installer:supergroup update --group=mygroup
+muse group migrate --group=mygroup -f -i</pre>
+        <p><b>Only run the last one if <code>check</code> says <code>migrations: ready</code>.</b> When it says <code>migrations: no database</code>, the group has no <code>config/db.php</code> that can be read, and muse would run the group's migrations on the hub's own database.</p>
+    </section>
+</article>
