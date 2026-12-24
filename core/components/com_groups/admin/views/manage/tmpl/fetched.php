@@ -55,14 +55,14 @@ $formAction = Route::url(
                                 $group = \Hubzero\User\Group::getInstance($success['group'])
                                     ?: new \Hubzero\User\Group();
                                 echo '<strong>'
-                                    . $group->get('description')
-                                    . ' (' . $group->get('cn')
+                                    . $this->escape($group->get('description'))
+                                    . ' (' . $this->escape($group->get('cn'))
                                     . ')</strong>';
                                 $descTxt = Lang::txt('COM_GROUPS_FETCH_SUCCESS_DESC');
                                 echo '<p>' . $descTxt . '</p>';
                             ?>
                             <hr />
-                            <code><?php echo implode('<br>', $success['message']); ?></code>
+                            <code><?php echo implode('<br>', $this->escape((array) $success['message'])); ?></code>
 
                             <?php
                             $upToDate = Lang::txt('COM_GROUPS_FETCH_CODE_UP_TO_DATE');
@@ -103,11 +103,14 @@ $formAction = Route::url(
                             <?php
                                 $group = \Hubzero\User\Group::getInstance($failed['group'])
                                     ?: new \Hubzero\User\Group();
-                                echo '<strong>' . $group->get('description') . ' (' . $group->get('cn') . ')</strong>';
+                                echo '<strong>'
+                                    . $this->escape($group->get('description'))
+                                    . ' (' . $this->escape($group->get('cn'))
+                                    . ')</strong>';
                             ?>
                             <br />
                             <br />
-                            <pre><?php echo $failed['message']; ?></pre>
+                            <pre><?php echo implode('<br>', $this->escape((array) $failed['message'])); ?></pre>
                         </td>
                     </tr>
                 <?php endforeach; ?>

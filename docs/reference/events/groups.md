@@ -56,7 +56,7 @@ Listeners:
 Fired from:
 
 - [`core/components/com_groups/admin/controllers/manage.php:423`](../../../core/components/com_groups/admin/controllers/manage.php#L423) with `[$before, $group]`
-- [`core/components/com_groups/admin/controllers/manage.php:1233`](../../../core/components/com_groups/admin/controllers/manage.php#L1233) with `[$before, $group]`
+- [`core/components/com_groups/admin/controllers/manage.php:1258`](../../../core/components/com_groups/admin/controllers/manage.php#L1258) with `[$before, $group]`
 - [`core/components/com_groups/site/controllers/groups.php:824`](../../../core/components/com_groups/site/controllers/groups.php#L824) with `[$before, $group]`
 
 Listeners:
@@ -91,7 +91,7 @@ No plugin in the source tree listens for this event.
 
 Fired from:
 
-- [`core/components/com_groups/admin/controllers/manage.php:1136`](../../../core/components/com_groups/admin/controllers/manage.php#L1136) with `[$group]`
+- [`core/components/com_groups/admin/controllers/manage.php:1161`](../../../core/components/com_groups/admin/controllers/manage.php#L1161) with `[$group]`
 - [`core/components/com_groups/site/controllers/groups.php:1178`](../../../core/components/com_groups/site/controllers/groups.php#L1178) with `[$group]`
 
 Listeners:

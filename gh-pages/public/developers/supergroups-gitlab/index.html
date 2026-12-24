@@ -453,7 +453,8 @@ before the top-level domain. On <code>example.org</code> those agree. On
 <code>www.example.org</code> the first gives <code>hub-www</code> and the second <code>hub-example</code>.</li>
 <li><code>updateTask()</code> runs <code>gitlab_reset_remote.sh</code> when a repository's stored
 token no longer matches the configured one. That script does not exist in
-this repository.</li>
+this repository, so the remote keeps the old token. Once GitLab rejects that
+token, the group is listed as failed to fetch.</li>
 <li><code>gitlab_fetch.sh</code> and <code>gitlab_merge_and_migrate.sh</code> are in the scripts
 directory but nothing calls them, and they invoke <code>cli/muse.php</code>, a path
 that no longer exists — muse is <code>core/bin/muse</code>.</li>
@@ -553,7 +554,8 @@ Changes</strong> tick box, ticked.</li>
 <p><strong>Update Groups Code</strong> is only on the toolbar when <strong>Repo Management</strong> is on
 and the administrator holds the <code>core.manage</code> permission for <code>com_groups</code>.
 Groups in the selection that are not super groups, or that have no <code>.git</code>
-directory, are listed as failures and skipped.</p>
+directory, are listed as failures and skipped. So are groups whose remote could
+not be reached or refused the login, with the message git gave.</p>
 <p>The merge runs <code>muse group update -f</code> and then <code>muse group migrate -f</code> in the
 group's directory. Concretely, for each group:</p>
 <ul>
@@ -566,11 +568,8 @@ its own will refuse to merge rather than produce a merge commit.</li>
 <li>The group's <a href="../supergroups/migrations/index.html">migrations</a> run afterwards,
 against the group's own database.</li>
 </ul>
-<aside class="admonition admonition--warning">
-<p><strong>Warning:</strong> The controller means to skip migrations when the update fails,
-but the test it uses never matches, so migrations run either way. Read the
-output of the merge instead of assuming it stopped. This is a known defect.</p>
-</aside>
+<p>When the update fails, the group is listed as a failure with the message git
+gave, and its migrations are not run.</p>
 <h3 id="rolling-back">Rolling back</h3>
 <p>The rollback point the merge wrote is reachable from muse:</p>
 <pre><code class="language-bash">php core/bin/muse group update rollback --group=mygroup -f
