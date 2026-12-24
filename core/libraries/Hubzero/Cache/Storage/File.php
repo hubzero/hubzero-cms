@@ -138,23 +138,12 @@ class File extends None
 	 */
 	public function get($key)
 	{
-		$file = $this->path($key);
+		$data = $this->readCacheFile($this->path($key));
 
-		if (!file_exists($file))
+		// An expired entry is left for put() to replace. Deleting it here
+		// could take away the entry another request has just refreshed.
+		if (!$data || $this->isDataExpired($data))
 		{
-			return null;
-		}
-
-		$data = @unserialize(file_get_contents($file));
-
-		if (!$data)
-		{
-			throw new RuntimeException('Cache file is invalid.');
-		}
-
-		if ($this->isDataExpired($data))
-		{
-			$this->forget($key);
 			return null;
 		}
 
@@ -169,27 +158,9 @@ class File extends None
 	 */
 	public function has($key)
 	{
-		$file = $this->path($key);
+		$data = $this->readCacheFile($this->path($key));
 
-		if (!file_exists($file))
-		{
-			return false;
-		}
-
-		$data = @unserialize(file_get_contents($file));
-
-		if (!$data)
-		{
-			throw new RuntimeException('Cache file is invalid.');
-		}
-
-		if ($this->isDataExpired($data))
-		{
-			$this->forget($key);
-			return false;
-		}
-
-		return true;
+		return $data && !$this->isDataExpired($data);
 	}
 
 	/**
@@ -200,14 +171,7 @@ class File extends None
 	 */
 	public function forget($key)
 	{
-		$file = $this->path($key);
-
-		if (file_exists($file))
-		{
-			return unlink($file);
-		}
-
-		return true;
+		return $this->deleteCacheFile($this->path($key));
 	}
 
 	/**
@@ -240,7 +204,7 @@ class File extends None
 				}
 				else
 				{
-					unlink($file->getPathname());
+					$this->deleteCacheFile($file->getPathname());
 				}
 			}
 
@@ -284,21 +248,17 @@ class File extends None
 					continue;
 				}
 
-				if (!file_exists($file->getPathname()))
+				$data = $this->readCacheFile($file->getPathname());
+
+				// Not a cache entry, or one that is still being written
+				if (!$data)
 				{
 					continue;
 				}
 
-				$data = @unserialize(file_get_contents($file->getPathname()));
-
-				if (!$data)
-				{
-					throw new RuntimeException(sprintf('Cache file "%s" is invalid.', $file->getPathname()));
-				}
-
 				if ($this->isDataExpired($data))
 				{
-					$result = unlink($file->getPathname());
+					$result = $this->deleteCacheFile($file->getPathname());
 				}
 			}
 		}
@@ -406,30 +366,92 @@ class File extends None
 	}
 
 	/**
-	 * Get the full path for the given cache key.
+	 * Read a cache file.
 	 *
-	 * @param   string  $key
-	 * @return  string
+	 * A file that is missing, empty, damaged or not readable is a cache miss,
+	 * not an error: the caller then rebuilds the value and stores it again.
+	 *
+	 * @param   string      $filename
+	 * @return  array|null  The stored data, or null if there is none to use
+	 */
+	protected function readCacheFile($filename)
+	{
+		if (!file_exists($filename))
+		{
+			return null;
+		}
+
+		// Another request can delete the file after the check above
+		$data = @unserialize(file_get_contents($filename));
+
+		if (!is_array($data) || !isset($data['ttl']) || !array_key_exists('value', $data))
+		{
+			return null;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Write a cache file.
+	 *
+	 * The data goes to a temporary file that is then renamed into place, so
+	 * other requests see the old entry or the new one, never an empty or a
+	 * partial file. If the write fails, the old entry stays as it was.
+	 *
+	 * @param   string  $filename
+	 * @param   array   $data
+	 * @return  bool
 	 */
 	protected function writeCacheFile($filename, $data)
 	{
 		$dir = pathinfo($filename, PATHINFO_DIRNAME);
 
-		if (!file_exists($dir))
+		if (!is_dir($dir))
 		{
+			// Another request can create the directory first
 			$mod = $this->options['chmod'] ? $this->options['chmod'] : 0777;
-			mkdir($dir, $mod);
+			@mkdir($dir, $mod);
 		}
 
-		$isNew  = !file_exists($filename);
-		$result = file_put_contents($filename, serialize($data), LOCK_EX) !== false;
+		$temp = $filename . '.' . bin2hex(random_bytes(8)) . '.tmp';
 
-		if ($isNew && $result !== false && $this->options['chmod'])
+		// Failures are suppressed because the error handler ends the request on
+		// a warning. It still logs them, and the page can do without the cache.
+		if (@file_put_contents($temp, serialize($data)) !== false)
 		{
-			chmod($filename, $this->options['chmod']);
+			if ($this->options['chmod'])
+			{
+				@chmod($temp, $this->options['chmod']);
+			}
+
+			if (@rename($temp, $filename))
+			{
+				return true;
+			}
 		}
 
-		return $result;
+		$this->deleteCacheFile($temp);
+
+		return false;
+	}
+
+	/**
+	 * Delete a cache file. One that is already gone counts as deleted.
+	 *
+	 * @param   string  $filename
+	 * @return  bool
+	 */
+	protected function deleteCacheFile($filename)
+	{
+		if (!file_exists($filename) || @unlink($filename))
+		{
+			return true;
+		}
+
+		clearstatcache(true, $filename);
+
+		return !file_exists($filename);
 	}
 
 	/**
