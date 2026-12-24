@@ -11,12 +11,15 @@ namespace Components\Massmail\Site\Controllers;
 use Hubzero\Component\SiteController;
 use Components\Massmail\Helpers\Token;
 use Request;
+use Date;
 use App;
 
 /**
- * Public, tokenized unsubscribe endpoint. Sets the user's "Receive email
- * updates" preference to no (#__users.sendEmail = 0), which is the same field
- * the member profile edits and the recipient filter reads.
+ * Public, tokenized unsubscribe endpoint. Records the address in
+ * #__massmail_optouts, which covers addresses without an account, and sets the
+ * "Receive email updates" preference of any account using it to no
+ * (#__users.sendEmail = 0), the same field the member profile edits. The
+ * recipient filter reads both.
  *
  * A GET only shows a confirmation button; the preference changes on POST.
  * Mail gateways (Safe Links, URL Defense, link prefetchers) fetch every link
@@ -53,18 +56,21 @@ class Unsubscribe extends SiteController
         $done  = false;
 
         if ($valid && Request::method() == 'POST') {
-            $user = \Hubzero\User\User::oneByEmail($email);
+            $db = App::get('db');
 
-            if ($user->get('id')) {
-                $db = App::get('db');
-                $db->setQuery(
-                    "UPDATE `#__users` SET `sendEmail` = 0 WHERE `id` = " . (int) $user->get('id'),
-                );
-                $db->execute();
-            }
+            $db->setQuery(
+                "INSERT INTO `#__massmail_optouts` (`email`, `mailing_id`, `created`)
+					 VALUES (" . $db->quote(strtolower($email)) . ", " . (int) $mid . ", " . $db->quote(Date::toSql()) . ")
+					 ON DUPLICATE KEY UPDATE `mailing_id` = VALUES(`mailing_id`), `created` = VALUES(`created`)",
+            );
+            $db->execute();
 
-            // Valid token: treat as success even for raw (non-user) addresses so
-            // we always confirm the request to the recipient.
+            // Every account with this address, not just the first: an account
+            // left at sendEmail = 1 would count as opted back in.
+            $db->setQuery("UPDATE `#__users` SET `sendEmail` = 0 WHERE `email` = " . $db->quote($email));
+            $db->execute();
+
+            // A failed query throws, so this is only reached once it is saved.
             $done = true;
         }
 

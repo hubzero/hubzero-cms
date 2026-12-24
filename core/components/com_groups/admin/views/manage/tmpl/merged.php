@@ -50,11 +50,14 @@ $formAction = Route::url(
                             <?php
                                 $group = \Hubzero\User\Group::getInstance($success['group'])
                                     ?: new \Hubzero\User\Group();
-                                echo '<strong>' . $group->get('description') . ' (' . $group->get('cn') . ')</strong>';
+                                echo '<strong>'
+                                    . $this->escape($group->get('description'))
+                                    . ' (' . $this->escape($group->get('cn'))
+                                    . ')</strong>';
                             ?>
                             <br />
                             <br />
-                            <pre><?php echo $success['message']; ?></pre>
+                            <pre><?php echo $this->escape($success['message']); ?></pre>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -77,11 +80,14 @@ $formAction = Route::url(
                             <?php
                                 $group = \Hubzero\User\Group::getInstance($failed['group'])
                                     ?: new \Hubzero\User\Group();
-                                echo '<strong>' . $group->get('description') . ' (' . $group->get('cn') . ')</strong>';
+                                echo '<strong>'
+                                    . $this->escape($group->get('description'))
+                                    . ' (' . $this->escape($group->get('cn'))
+                                    . ')</strong>';
                             ?>
                             <br />
                             <br />
-                            <pre><?php echo $failed['message']; ?></pre>
+                            <pre><?php echo $this->escape($failed['message']); ?></pre>
                         </td>
                     </tr>
                 <?php endforeach; ?>

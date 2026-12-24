@@ -188,8 +188,5 @@ administrator selecting **Merge Groups Code** runs, for each group,
 `muse group update -f` followed by `muse group migrate -f`. New migrations
 that arrive with a merge are applied as part of the merge.
 
-> **Warning:** The controller means to skip the migration step when the update
-> fails. It decides by looking for the word `ineligble` in the update output —
-> misspelled, and in any case a word muse never prints. The test therefore
-> always passes and migrations run even after a failed update. Read the
-> output of a merge rather than trusting that it stopped itself. This is a known defect.
+When the update of a group fails, its migrations are not run and the group is
+listed as a failure.

@@ -256,7 +256,8 @@ GitLab works, not how the hub works.
   `www.example.org` the first gives `hub-www` and the second `hub-example`.
 - `updateTask()` runs `gitlab_reset_remote.sh` when a repository's stored
   token no longer matches the configured one. That script does not exist in
-  this repository.
+  this repository, so the remote keeps the old token. Once GitLab rejects that
+  token, the group is listed as failed to fetch.
 - `gitlab_fetch.sh` and `gitlab_merge_and_migrate.sh` are in the scripts
   directory but nothing calls them, and they invoke `cli/muse.php`, a path
   that no longer exists — muse is `core/bin/muse`.
@@ -386,7 +387,8 @@ screens are in **Users** → **Groups**.
 **Update Groups Code** is only on the toolbar when **Repo Management** is on
 and the administrator holds the `core.manage` permission for `com_groups`.
 Groups in the selection that are not super groups, or that have no `.git`
-directory, are listed as failures and skipped.
+directory, are listed as failures and skipped. So are groups whose remote could
+not be reached or refused the login, with the message git gave.
 
 The merge runs `muse group update -f` and then `muse group migrate -f` in the
 group's directory. Concretely, for each group:
@@ -400,9 +402,8 @@ group's directory. Concretely, for each group:
 - The group's [migrations](13-supergroups/06-migrations.md) run afterwards,
   against the group's own database.
 
-> **Warning:** The controller means to skip migrations when the update fails,
-> but the test it uses never matches, so migrations run either way. Read the
-> output of the merge instead of assuming it stopped. This is a known defect.
+When the update fails, the group is listed as a failure with the message git
+gave, and its migrations are not run.
 
 ### Rolling back
 

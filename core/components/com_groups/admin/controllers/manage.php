@@ -923,20 +923,37 @@ class Manage extends AdminController
             // Determines the path to muse and run the group update muse command
             $cmd .= $sudo . PATH_CORE . '/bin/muse ' . $task . ' ' . $museCmd . ' --format=json';
 
-            // Execute and format the output
-            $output = shell_exec($cmd);
-            $output = json_decode((string) $output);
+            // Execute and format the output. Muse prints nothing when there is
+            // nothing new, so only the exit status tells that from not having run.
+            $lines  = [];
+            $status = 1;
+            exec($cmd, $lines, $status);
 
-            // did we succeed
-            if ($output == '' || json_last_error() == JSON_ERROR_NONE) {
+            $response = trim(implode("\n", $lines));
+            $output   = json_decode($response, true);
+
+            // Did we fail? Muse lists what git said where the incoming changes would
+            // be when it could not reach or log in to the remote, or has no such
+            // branch. A change starts with its author, so it does not match.
+            if (
+                $status !== 0
+                || ($response !== '' && !is_array($output))
+                || preg_grep('/^(fetch failed|fatal):/i', (array) $output)
+            ) {
+                if (!is_array($output)) {
+                    $output = [
+                        $response !== '' ? $response : Lang::txt('COM_GROUPS_GITLAB_MUSE_FAILED', $status),
+                    ];
+                }
+
+                // add failed message
+                $failed[] = ['group' => $group->get('cn'), 'message' => $output];
+            } else {
                 // code is up to date
-                $output = ($output == '') ? [Lang::txt('COM_GROUPS_FETCH_CODE_UP_TO_DATE')] : $output;
+                $output = $output ?: [Lang::txt('COM_GROUPS_FETCH_CODE_UP_TO_DATE')];
 
                 // add success message
                 $success[] = ['group' => $group->get('cn'), 'message' => $output];
-            } else {
-                // add failed message
-                $failed[] = ['group' => $group->get('cn'), 'message' => $output];
             }
         }
 
@@ -1030,21 +1047,29 @@ class Manage extends AdminController
             // Determines the path to muse and run the group update muse command
             $cmd .= $sudo . PATH_CORE . '/bin/muse ' . $task . ' ' . $museCmd . ' -f --no-colors';
 
-            // this will run a "git pull --rebase origin master"
-            $output = shell_exec($cmd);
+            // this will fetch and merge the branch the checkout follows
+            $lines  = [];
+            $status = 1;
+            exec($cmd, $lines, $status);
 
-            if (!str_contains((string) $output, 'ineligble')) {
+            $output = implode("\n", $lines);
+
+            // Muse announces the update before it tries, and ends that line with
+            // "complete" only if it worked. Otherwise git's message is there.
+            $updated = $status === 0 && preg_match('/Updating the repository\.\.\.\s*complete/i', $output);
+
+            if ($updated) {
                 $museCmd = 'migrate';
                 $cmd = "cd {$uploadPath} && ";
                 $cmd .= $sudo . PATH_CORE . '/bin/muse ' . $task . ' ' . $museCmd . ' -f --no-colors';
 
-                $output .= shell_exec($cmd);
-            } else {
-                // Error message - refusing to run migrations due to failed update
+                $output .= "\n" . shell_exec($cmd);
+            } elseif (trim($output) === '') {
+                $output = Lang::txt('COM_GROUPS_GITLAB_MUSE_FAILED', $status);
             }
 
             // did we succeed
-            if (preg_match("/Updating the repository.../uis", (string) $output)) {
+            if ($updated) {
                 // add success message
                 $success[] = [
                     'group'   => $group->get('cn'),

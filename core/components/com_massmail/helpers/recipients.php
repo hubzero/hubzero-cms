@@ -22,6 +22,13 @@ use Components\Massmail\Models\Mailing;
  *   - never-activated accounts (activation <= 0; negative = pending token)
  *   - accounts with no email    (email = '')
  *   - placeholder addresses     (third-party-auth accounts get "-<id>@invalid")
+ *
+ * Opt-outs, left out unless the mailing overrides them, are kept in two places:
+ *   - #__users.sendEmail = 0    the account's own mail preference
+ *   - #__massmail_optouts       addresses that used the unsubscribe link,
+ *                               with or without an account
+ * sendEmail = 1 wins over the list. Unsubscribing sets it to 0, so a 1 means
+ * the person has turned mail back on since.
  */
 class Recipients
 {
@@ -59,8 +66,11 @@ class Recipients
         // com_members reads and what the unsubscribe link writes.
         if (!$ignoreOptout) {
             if ((int) $params->get('no_preference_sendable', 1)) {
-                // Exclude only explicit opt-outs; "-1" (no preference) is mailable.
-                $sql .= " AND COALESCE(u.sendEmail, -1) <> 0";
+                // Exclude only explicit opt-outs; "-1" (no preference) is mailable
+                // unless the address unsubscribed before it had an account.
+                $sql .= " AND COALESCE(u.sendEmail, -1) <> 0"
+                    . " AND (COALESCE(u.sendEmail, -1) = 1"
+                    . " OR NOT EXISTS (SELECT 1 FROM `#__massmail_optouts` o WHERE o.email = u.email))";
             } else {
                 // Only users who explicitly opted in.
                 $sql .= " AND COALESCE(u.sendEmail, -1) = 1";
@@ -71,6 +81,67 @@ class Recipients
             $sql .= " AND COALESCE(x.emailConfirmed, 0) > 0";
         }
         return $sql;
+    }
+
+    /**
+     * Which of these addresses are on the opt-out list?
+     *
+     * @param   array<int, string>  $emails
+     * @return  array<int, string>  the listed ones, lower-cased
+     */
+    protected static function optedOut($emails)
+    {
+        if (!$emails) {
+            return [];
+        }
+
+        $db = \App::get('db');
+        $db->setQuery(
+            "SELECT LOWER(email) FROM `#__massmail_optouts`
+				 WHERE email IN (" . implode(',', array_map([$db, 'quote'], $emails)) . ")",
+        );
+        return (array) $db->loadColumn();
+    }
+
+    /**
+     * Why a queued recipient must no longer be mailed, if there is a reason.
+     *
+     * A mailing can stay queued for days under the hourly limit, so the sender
+     * asks this right before each message for what may have changed since
+     * expand(): the account was blocked (applies even when opt-out is
+     * overridden) or the person opted out.
+     *
+     * @param   integer  $uid           account it was queued for; 0 = typed address
+     * @param   string   $email
+     * @param   boolean  $ignoreOptout
+     * @return  string   empty if it may still be sent
+     */
+    public static function skipReason($uid, $email, $ignoreOptout)
+    {
+        $db  = \App::get('db');
+        $uid = (int) $uid;
+
+        // A typed address may have been registered since it was queued.
+        $db->setQuery(
+            "SELECT email, block, COALESCE(sendEmail, -1) AS sendEmail FROM `#__users`
+				 WHERE " . ($uid ? "id = $uid" : "email = " . $db->quote($email)) . " LIMIT 1",
+        );
+        $account = $db->loadObject();
+
+        if ($account && (int) $account->block) {
+            return 'Account blocked';
+        }
+        if ($ignoreOptout) {
+            return '';
+        }
+        if ($account && (int) $account->sendEmail === 0) {
+            return 'Opted out';
+        }
+        // Opted back in, for this address: the account may have moved to another.
+        if ($account && (int) $account->sendEmail === 1 && strcasecmp($account->email, $email) === 0) {
+            return '';
+        }
+        return self::optedOut([$email]) ? 'Opted out' : '';
     }
 
     /**
@@ -138,7 +209,8 @@ class Recipients
         // An address that belongs to an account is still that account's: the
         // hard and opt-out filters apply to it exactly as if the user had been
         // picked by id, so typing an address can't reach someone the picker
-        // would have excluded. Only addresses with no account are sent as typed.
+        // would have excluded. Only addresses with no account are sent as typed,
+        // unless they are on the opt-out list.
         $emails = self::validEmails(isset($spec['emails']) ? $spec['emails'] : []);
         if ($emails) {
             $in = implode(',', array_map([$db, 'quote'], $emails));
@@ -154,9 +226,10 @@ class Recipients
 
             $db->setQuery("SELECT LOWER(email) FROM `#__users` WHERE LOWER(email) IN ($in)");
             $accounts = array_flip((array) $db->loadColumn());
+            $optedOut = $ignoreOptout ? [] : array_flip(self::optedOut($emails));
 
             foreach ($emails as $em) {
-                if (isset($accounts[$em])) {
+                if (isset($accounts[$em]) || isset($optedOut[$em])) {
                     continue;
                 }
                 $db->setQuery(
@@ -236,7 +309,8 @@ class Recipients
 
         // Raw emails, counted the way expand() queues them: an address with an
         // account counts only if that account passes the filters and wasn't
-        // already covered by a selection; one without an account is sent as typed.
+        // already covered by a selection; one without an account is sent as typed
+        // unless it is on the opt-out list.
         $raw      = self::validEmails($spec['emails']);
         $rawCount = count($raw);
         if ($rawCount) {
@@ -249,6 +323,16 @@ class Recipients
 				 WHERE LOWER(u.email) IN ($in) AND NOT ($hard $pref)",
             );
             $rawCount -= (int) $db->loadResult();
+
+            // Addresses without an account that opted out: not sent.
+            $optedOut = $ignoreOptout ? [] : self::optedOut($raw);
+            if ($optedOut) {
+                $db->setQuery(
+                    "SELECT COUNT(DISTINCT LOWER(email)) FROM `#__users`
+						 WHERE LOWER(email) IN (" . implode(',', array_map([$db, 'quote'], $optedOut)) . ")",
+                );
+                $rawCount -= count($optedOut) - (int) $db->loadResult();
+            }
 
             // Addresses already reached through a selection: not double counted.
             if ($cond) {
