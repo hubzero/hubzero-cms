@@ -71,6 +71,20 @@ class Category extends Model
     }
 
     /**
+     * Whether a value can be stored as a category's color
+     *
+     * The page views write the color into <style> blocks and data-color
+     * attributes, so only hex digits, without the #, may be stored.
+     *
+     * @param   mixed  $color
+     * @return  bool
+     */
+    public static function isColor($color)
+    {
+        return is_string($color) && preg_match('/^[0-9a-fA-F]{3,6}$/D', $color) === 1;
+    }
+
+    /**
      * Get pages in this category
      *
      * @param   string   $rtrn   What do we want back

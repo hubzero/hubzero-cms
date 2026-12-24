@@ -10,12 +10,12 @@ namespace Components\Groups\Site\Controllers;
 
 use Hubzero\User\Group;
 use Components\Groups\Models\Page;
+use Components\Groups\Helpers;
 use Hubzero\Facades\Request;
 use Hubzero\Facades\Route;
 use Hubzero\Facades\User;
 use Hubzero\Facades\Lang;
 use Hubzero\Facades\App;
-use Hubzero\Facades\Event;
 
 /**
  * Groups controller class
@@ -57,10 +57,7 @@ class Categories extends Base
         $this->group = $group;
 
         // Check authorization
-        if (
-            $this->group->published == 2
-            || ($this->authorize() != 'manager' && !$this->authorizedForTask('group.pages'))
-        ) {
+        if (!Helpers\Permissions::canManagePages($this->group)) {
             $this->errorHandler(403, Lang::txt('COM_GROUPS_ERROR_NOT_AUTH'));
         }
 
@@ -142,7 +139,7 @@ class Categories extends Base
 
         // the colour is written into <style> blocks and data-color attributes
         // by the page views, so only a hex value may be stored
-        if (isset($category['color']) && !preg_match('/^[0-9a-fA-F]{3,6}$/', $category['color'])) {
+        if (isset($category['color']) && !Page\Category::isColor($category['color'])) {
             $category['color'] = '';
         }
 
@@ -181,35 +178,24 @@ class Categories extends Base
         );
 
         // Log activity
-        $recipients = [
-            ['group', $this->group->get('gidNumber')],
-            ['user', User::get('id')],
-        ];
-        foreach ($this->group->get('managers') as $recipient) {
-            $recipients[] = ['user', $recipient];
-        }
-
-        Event::trigger('system.logActivity', [
-            'activity' => [
-                'action'      => ($category['id'] ? 'updated' : 'created'),
-                'scope'       => 'group.category',
-                'scope_id'    => $this->category->get('id'),
-                'description' => Lang::txt(
-                    'COM_GROUPS_ACTIVITY_CATEGORY_' . ($this->task == 'new' ? 'CREATED' : 'UPDATED'),
-                    $this->category->get('title'),
-                    '<a href="'
-                        . $url
-                        . '">'
-                        . htmlspecialchars((string) $this->group->get('description'), ENT_QUOTES, 'UTF-8')
-                        . '</a>',
-                ),
-                'details'     => [
-                    'title'     => $this->category->get('title'),
-                    'url'       => $url,
-                    'gidNumber' => $this->group->get('gidNumber'),
-                ],
+        Helpers\Pages::logActivity($this->group, [
+            'action'      => ($category['id'] ? 'updated' : 'created'),
+            'scope'       => 'group.category',
+            'scope_id'    => $this->category->get('id'),
+            'description' => Lang::txt(
+                'COM_GROUPS_ACTIVITY_CATEGORY_' . ($this->task == 'new' ? 'CREATED' : 'UPDATED'),
+                $this->category->get('title'),
+                '<a href="'
+                    . $url
+                    . '">'
+                    . htmlspecialchars((string) $this->group->get('description'), ENT_QUOTES, 'UTF-8')
+                    . '</a>',
+            ),
+            'details'     => [
+                'title'     => $this->category->get('title'),
+                'url'       => $url,
+                'gidNumber' => $this->group->get('gidNumber'),
             ],
-            'recipients' => $recipients,
         ]);
 
         //inform user & redirect
@@ -250,35 +236,24 @@ class Categories extends Base
         }
 
         // Log activity
-        $recipients = [
-            ['group', $this->group->get('gidNumber')],
-            ['user', User::get('id')],
-        ];
-        foreach ($this->group->get('managers') as $recipient) {
-            $recipients[] = ['user', $recipient];
-        }
-
-        Event::trigger('system.logActivity', [
-            'activity' => [
-                'action'      => 'deleted',
-                'scope'       => 'group.category',
-                'scope_id'    => $category->get('id'),
-                'description' => Lang::txt(
-                    'COM_GROUPS_ACTIVITY_CATEGORY_DELETED',
-                    $category->get('title'),
-                    '<a href="'
-                        . $url
-                        . '">'
-                        . htmlspecialchars((string) $this->group->get('description'), ENT_QUOTES, 'UTF-8')
-                        . '</a>',
-                ),
-                'details'     => [
-                    'title'     => $category->get('title'),
-                    'url'       => $url,
-                    'gidNumber' => $this->group->get('gidNumber'),
-                ],
+        Helpers\Pages::logActivity($this->group, [
+            'action'      => 'deleted',
+            'scope'       => 'group.category',
+            'scope_id'    => $category->get('id'),
+            'description' => Lang::txt(
+                'COM_GROUPS_ACTIVITY_CATEGORY_DELETED',
+                $category->get('title'),
+                '<a href="'
+                    . $url
+                    . '">'
+                    . htmlspecialchars((string) $this->group->get('description'), ENT_QUOTES, 'UTF-8')
+                    . '</a>',
+            ),
+            'details'     => [
+                'title'     => $category->get('title'),
+                'url'       => $url,
+                'gidNumber' => $this->group->get('gidNumber'),
             ],
-            'recipients' => $recipients,
         ]);
 
         //inform user & redirect
