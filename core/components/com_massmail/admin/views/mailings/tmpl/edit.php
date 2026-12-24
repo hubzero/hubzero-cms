@@ -38,8 +38,9 @@ $base     = 'index.php?option=' . $this->option . '&controller=' . $this->contro
 $total   = (int) $this->row->get('total_recipients');
 $sentN   = (int) $this->row->get('sent_count');
 $failedN = (int) $this->row->get('failed_count');
-$pendingN = max(0, $total - $sentN - $failedN);
-$pct     = $total > 0 ? round(($sentN + $failedN) / $total * 100) : 0;
+$skippedN = (int) $this->row->get('skipped_count');
+$pendingN = max(0, $total - $sentN - $failedN - $skippedN);
+$pct     = $total > 0 ? round(($sentN + $failedN + $skippedN) / $total * 100) : 0;
 
 // Fields flagged by a failed "Send" so they can be highlighted here.
 $invalid    = isset($this->invalid) ? (array) $this->invalid : [];
@@ -565,6 +566,10 @@ $this->js('edit.js', 'com_massmail');
                                 $headerText = Lang::txt('COM_MASSMAIL_FAILED');
                                 ?>
                                 <tr><th scope="row"><?= $headerText ?></th><td><?= number_format($failedN) ?></td></tr>
+                                <?php
+                                $headerText = Lang::txt('COM_MASSMAIL_SKIPPED');
+                                ?>
+                                <tr><th scope="row"><?= $headerText ?></th><td><?= number_format($skippedN) ?></td></tr>
                             </tbody>
                         </table>
                     <?php } ?>

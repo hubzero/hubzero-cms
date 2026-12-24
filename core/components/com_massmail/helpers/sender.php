@@ -47,6 +47,7 @@ class Sender
             'budget'      => 0,
             'sent'        => 0,
             'failed'      => 0,
+            'skipped'     => 0,
             'queue'       => -1,
             'system_sent_last_hour' => -1,
         ];
@@ -99,8 +100,9 @@ class Sender
                 $mailing = self::nextActiveMailing();
                 if ($mailing) {
                     $res = self::sendBatch($mailing, $budget, $dryRun);
-                    $stats['sent']   = $res['sent'];
-                    $stats['failed'] = $res['failed'];
+                    $stats['sent']    = $res['sent'];
+                    $stats['failed']  = $res['failed'];
+                    $stats['skipped'] = $res['skipped'];
                 }
             }
 
@@ -266,17 +268,19 @@ class Sender
     }
 
     /**
-     * Send up to $limit pending recipients of a mailing.
+     * Send up to $limit pending recipients of a mailing, skipping anyone who
+     * was blocked or opted out after the mailing was queued.
      *
      * @param   Mailing  $mailing
      * @param   integer  $limit
      * @param   boolean  $dryRun
-     * @return  array<string, mixed>    ['sent' => int, 'failed' => int]
+     * @return  array<string, mixed>    ['sent' => int, 'failed' => int, 'skipped' => int]
      */
     public static function sendBatch(Mailing $mailing, $limit, $dryRun = false)
     {
-        $params      = \Component::params('com_massmail');
-        $maxAttempts = self::MAX_ATTEMPTS;
+        $params       = \Component::params('com_massmail');
+        $maxAttempts  = self::MAX_ATTEMPTS;
+        $ignoreOptout = (int) $mailing->get('ignore_optout') ? true : false;
 
         $subject   = $mailing->get('subject');
         $bodyText  = (string) $mailing->get('body_text');
@@ -303,8 +307,21 @@ class Sender
 
         $sent = 0;
         $failed = 0;
+        $skipped = 0;
 
         foreach ($recipients as $r) {
+            // Outside the try below on purpose: if this can't be checked, the
+            // tick stops and the recipient stays pending, instead of being
+            // mailed unchecked or charged a failed attempt.
+            $reason = Recipients::skipReason($r->get('uid'), $r->get('email'), $ignoreOptout);
+            if ($reason !== '') {
+                $r->set('status', Recipient::SKIPPED);
+                $r->set('error', $reason);
+                $r->save();
+                $skipped++;
+                continue;
+            }
+
             $ok  = false;
             $err = '';
 
@@ -377,7 +394,7 @@ class Sender
         );
         $db->execute();
 
-        return ['sent' => $sent, 'failed' => $failed];
+        return ['sent' => $sent, 'failed' => $failed, 'skipped' => $skipped];
     }
 
     /**
