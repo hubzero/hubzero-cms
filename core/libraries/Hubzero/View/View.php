@@ -453,6 +453,18 @@ class View extends Obj
 	}
 
 	/**
+	 * Get the directories searched for templates, highest priority first
+	 *
+	 * This includes any template override directories, whether they exist or not.
+	 *
+	 * @return  array
+	 */
+	public function getTemplatePath()
+	{
+		return $this->_path['template'];
+	}
+
+	/**
 	 * Adds to the stack of view script paths in LIFO order.
 	 *
 	 * @param   mixed  $path  A directory path or an array of paths.

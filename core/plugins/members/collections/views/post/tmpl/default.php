@@ -53,7 +53,7 @@ $allow_comments = Component::params('com_collections')->get('allow_comments');
 			<?php } ?>
 		</div><!-- / .attribution -->
 		<?php
-		$this->view('default_' . $item->layout(__DIR__, 'default_'), 'post')
+		$this->view('default_' . $item->layout($this->getTemplatePath(), 'default_'), 'post')
 		     ->set('actual', true)
 		     ->set('name', $this->name)
 		     ->set('option', $this->option)

@@ -67,7 +67,7 @@ if (!$no_html) {
 						<?php } ?>
 					</div><!-- / .attribution -->
 					<?php
-					$this->view('display_' . $item->layout(__DIR__, 'display_'), 'posts')
+					$this->view('display_' . $item->layout($this->getTemplatePath(), 'display_'), 'posts')
 					     ->set('actual', true)
 					     ->set('option', $this->option)
 					     ->set('params', $this->config)
