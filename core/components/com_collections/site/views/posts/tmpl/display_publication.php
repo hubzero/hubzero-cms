@@ -12,6 +12,14 @@ $item = $this->row->item();
 
 include_once \Component::path('com_publications') . DS . 'models' . DS . 'publication.php';
 $resource = new \Components\Publications\Models\Publication(null, null, $item->get('object_id'));
+
+// The publication is gone: show the title and url saved with the post
+if (!$resource->exists())
+{
+	include __DIR__ . '/display_link.php';
+	return;
+}
+
 $imgPath = $resource->hasImage('master');
 
 $url = Route::url($resource->link('version'));

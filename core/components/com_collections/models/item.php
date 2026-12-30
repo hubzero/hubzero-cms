@@ -982,10 +982,10 @@ class Item extends Base
 	}
 
 	/**
-	 * Pick a layout suffix for this item that the calling directory actually has.
+	 * Pick a layout suffix for this item that the calling view can actually load.
 	 *
 	 * type() can return publication, collection, deleted, image, file, text or
-	 * link, and no directory carries a template for every one of them. A missing
+	 * link, and no view carries a template for every one of them. A missing
 	 * template does not fail loudly: View::loadTemplate() falls back to the fixed
 	 * name 'default', which in the plugin post directories is the very view doing
 	 * the dispatch -- rendered without the variables it needs -- and in
@@ -994,29 +994,34 @@ class Item extends Base
 	 * 'text' are both types the edit form offers and the type column is bound
 	 * straight from the request, so any member could plant one.
 	 *
-	 * The available list is read from the directory rather than hard-coded, so
+	 * The available list is read from the directories rather than hard-coded, so
 	 * adding a layout is enough to make it used and no list can fall out of step
-	 * with the files.
+	 * with the files. Pass the rendering view's getTemplatePath(), so that layouts
+	 * which only exist as template overrides are found too.
 	 *
-	 * @param   string  $dir     Directory the caller renders templates from
-	 * @param   string  $prefix  Layout prefix, e.g. 'display_' or 'default_'
+	 * @param   string|array  $dirs    Directory, or directories, the caller renders templates from
+	 * @param   string        $prefix  Layout prefix, e.g. 'display_' or 'default_'
 	 * @return  string
 	 */
-	public function layout($dir, $prefix)
+	public function layout($dirs, $prefix)
 	{
 		static $cache = array();
 
-		$key = $dir . '|' . $prefix;
+		$dirs = (array) $dirs;
+		$key  = implode('|', $dirs) . '|' . $prefix;
 
 		if (!isset($cache[$key]))
 		{
 			$found = array();
 
-			// glob() returns false on error, and (array) false is array(false),
-			// not an empty array -- so normalise explicitly.
-			foreach ((glob($dir . DS . $prefix . '*.php') ?: array()) as $file)
+			foreach ($dirs as $dir)
 			{
-				$found[] = substr(basename($file, '.php'), strlen($prefix));
+				// glob() returns false on error, and (array) false is array(false),
+				// not an empty array -- so normalise explicitly.
+				foreach ((glob(rtrim($dir, DS) . DS . $prefix . '*.php') ?: array()) as $file)
+				{
+					$found[] = substr(basename($file, '.php'), strlen($prefix));
+				}
 			}
 
 			$cache[$key] = $found;
@@ -1025,7 +1030,7 @@ class Item extends Base
 		$available = $cache[$key];
 		$type      = $this->type();
 
-		// An empty list means the caller passed a directory that does not hold
+		// An empty list means the caller passed directories that do not hold
 		// these templates at all -- a programming error, not a missing layout.
 		// Picking a name here would render EVERY item as whatever that name is,
 		// silently and with a 200. Hand the type back unchanged instead, so the

@@ -105,7 +105,7 @@ if (!in_array($viewas, array('grid', 'list')))
 				<div class="post <?php echo $item->type(); ?>" id="post_<?php echo $row->get('id'); ?>" data-id="<?php echo $row->get('id'); ?>" data-closeup-url="<?php echo Route::url($base . '&scope=post/' . $row->get('id')); ?>">
 					<div class="content">
 						<?php
-							$this->view('default_' . $item->layout(dirname(__DIR__, 2) . DS . 'post' . DS . 'tmpl', 'default_'), 'post')
+							$this->view('default_' . $item->layout($this->view('default', 'post')->getTemplatePath(), 'default_'), 'post')
 							     ->set('name', $this->name)
 							     ->set('option', $this->option)
 							     ->set('group', $this->group)
