@@ -162,8 +162,8 @@ $first = $this->archive->entries(array(
 									<?php } ?>
 								</h4>
 								<div class="entry-author-bio">
-									<?php if ($this->row->creator->get('bio')) { ?>
-										<?php echo $this->escape($this->row->creator->get('bio')); ?>
+									<?php if ($bio = $this->row->creatorBio()) { ?>
+										<?php echo $bio; ?>
 									<?php } else { ?>
 										<em><?php echo Lang::txt('COM_BLOG_AUTHOR_NO_BIO'); ?></em>
 									<?php } ?>
