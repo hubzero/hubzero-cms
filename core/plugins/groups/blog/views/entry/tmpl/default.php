@@ -141,13 +141,13 @@ $first = $this->archive->entries(array(
 								<?php echo $name; ?>
 							<?php } ?>
 						</h4>
-						<p class="entry-author-bio">
-							<?php if ($this->row->creator->get('bio')) { ?>
-								<?php echo $this->escape($this->row->creator->get('bio')); ?>
+						<div class="entry-author-bio">
+							<?php if ($bio = $this->row->creatorBio()) { ?>
+								<?php echo $bio; ?>
 							<?php } else { ?>
 								<em><?php echo Lang::txt('PLG_GROUPS_BLOG_AUTHOR_BIO_BLANK'); ?></em>
 							<?php } ?>
-						</p>
+						</div>
 					</div>
 				</div>
 				<?php

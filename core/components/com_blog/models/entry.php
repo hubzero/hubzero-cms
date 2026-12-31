@@ -10,6 +10,7 @@ namespace Components\Blog\Models;
 use Hubzero\Database\Relational;
 use Hubzero\Config\Registry;
 use Hubzero\Form\Form;
+use Hubzero\Utility\Sanitize;
 use Filesystem;
 use Component;
 use Lang;
@@ -318,6 +319,46 @@ class Entry extends Relational implements \Hubzero\Search\Searchable
 			return $this->belongsToOne('Components\Members\Models\Member', 'created_by');
 		}
 		return $this->belongsToOne('Hubzero\User\User', 'created_by');
+	}
+
+	/**
+	 * Get the creator's bio, if the current user may see it
+	 *
+	 * Follows the rules of the member profile page: members always see their
+	 * own, anyone else needs access to both the profile and the bio field.
+	 *
+	 * @return  string  Sanitized HTML, empty if there is no bio or it may not be seen
+	 */
+	public function creatorBio()
+	{
+		$bio = $this->creator->get('bio');
+
+		if (!$bio)
+		{
+			return '';
+		}
+
+		if (User::isGuest() || User::get('id') != $this->creator->get('id'))
+		{
+			$levels = User::getAuthorisedViewLevels();
+
+			if (!in_array($this->creator->get('access'), $levels))
+			{
+				return '';
+			}
+
+			foreach ($this->creator->profiles as $profile)
+			{
+				// No access level means private (5), as on the profile page
+				if ($profile->get('profile_key') == 'bio'
+				 && !in_array($profile->get('access') ?: 5, $levels))
+				{
+					return '';
+				}
+			}
+		}
+
+		return Sanitize::html(implode("\n", (array) $bio));
 	}
 
 	/**
