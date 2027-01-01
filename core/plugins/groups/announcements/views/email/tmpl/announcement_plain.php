@@ -16,3 +16,10 @@ echo Lang::txt('Group Announcement') . ' - ' . $group->get('description') . "\n"
 echo '-------------------------------------------------------' . "\n\n";
 echo strip_tags($this->announcement->get('content'))  . "\n\n";
 echo $groupLink . '/announcements';
+
+if ($this->unsubscribeLink)
+{
+	echo "\n\n" . '-------------------------------------------------------' . "\n";
+	echo Lang::txt('PLG_GROUPS_ANNOUNCEMENTS_EMAIL_REASON', $group->get('description')) . "\n";
+	echo Lang::txt('PLG_GROUPS_ANNOUNCEMENTS_EMAIL_UNSUBSCRIBE') . ":\n" . $this->unsubscribeLink . "\n";
+}

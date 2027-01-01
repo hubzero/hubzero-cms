@@ -123,7 +123,11 @@ if ($this->announcement->priority == 1)
 		<tbody>
 			<tr>
 				<td align="left" valign="bottom">
-					<span><?php echo Config::get('sitename'); ?> sent this email because you belong to the <a href="<?php echo $groupLink; ?>"><?php echo $group->get('description'); ?></a> group.
+					<span><?php echo Config::get('sitename'); ?> sent this email because you belong to the <a href="<?php echo $groupLink; ?>"><?php echo $group->get('description'); ?></a> group.</span>
+					<?php if ($this->unsubscribeLink) { ?>
+						<br />
+						<span><a href="<?php echo $this->escape($this->unsubscribeLink); ?>"><?php echo Lang::txt('PLG_GROUPS_ANNOUNCEMENTS_EMAIL_UNSUBSCRIBE'); ?></a>.</span>
+					<?php } ?>
 				</td>
 			</tr>
 		</tbody>

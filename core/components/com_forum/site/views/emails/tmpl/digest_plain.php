@@ -5,6 +5,12 @@
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
+// The settings the links under each group can switch to
+require_once PATH_CORE . '/components/com_groups/helpers/emaillink.php';
+
+$intervals    = array('daily' => 2, 'weekly' => 3, 'monthly' => 4);
+$emailOptions = Components\Groups\Helpers\EmailLink::forumOptions(isset($intervals[$this->interval]) ? $intervals[$this->interval] : 0);
+
 // Compute some counts for later use
 $groups = count($this->posts);
 $posts  = 0;
@@ -40,6 +46,19 @@ if (!$post->anonymous)
 View this post on <?php echo Config::get('sitename'); ?>: <?php echo $link; ?>
 <?php endforeach; ?>
 
+<?php
+if (!empty($this->unsubscribe[$group->get('gidNumber')]))
+{
+	$unsubscribe = $this->unsubscribe[$group->get('gidNumber')];
+
+	echo "\n" . Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE_FORUM') . ":\n" . $unsubscribe . "\n";
+
+	foreach ($emailOptions as $value => $label)
+	{
+		echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_CHANGE') . ' ' . Lang::txt($label) . ":\n" . $unsubscribe . '&o=' . $value . "\n";
+	}
+}
+?>
 -----------------------
 <?php endforeach; ?>
 

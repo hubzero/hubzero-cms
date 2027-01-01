@@ -183,7 +183,16 @@ $bdcolor = '#e1e1e1';
 			<?php if ($this->unsubscribe) { ?>
 				<tr>
 					<td colspan="2" style="padding: 2em 0 0 0; font-size: 0.9em;">
-						<?php echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE'); ?>:<br /><a href="<?php echo $this->get('unsubscribe'); ?>"><?php echo $this->get('unsubscribe'); ?></a>
+						<?php echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_REASON', $this->escape($this->group->get('description'))); ?><br />
+						<?php if ($this->emailOptions) {
+							$links = array();
+							foreach ($this->emailOptions as $value => $label)
+							{
+								$links[] = '<a href="' . $this->escape($this->unsubscribe . '&o=' . $value) . '">' . Lang::txt($label) . '</a>';
+							}
+							echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_CHANGE') . ' ' . implode(' | ', $links); ?><br />
+						<?php } ?>
+						<a href="<?php echo $this->escape($this->unsubscribe); ?>"><?php echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE_FORUM'); ?></a>
 					</td>
 				</tr>
 			<?php } ?>
