@@ -1700,6 +1700,18 @@ class Publications extends SiteController
 			return $this->_blockAccess();
 		}
 
+		// Forking creates records, so it has to be posted. Anything else (an old
+		// link, the return from logging in) gets the form to choose a project.
+		if (Request::method() !== 'POST')
+		{
+			App::redirect(
+				Route::url('index.php?option=' . $this->_option . '&id=' . $version->get('publication_id') . '&v=' . $version->get('version_number') . '&active=forks&action=fork', false)
+			);
+			return;
+		}
+
+		Request::checkToken();
+
 		// Get project model
 		$project = new \Components\Projects\Models\Project($pid);
 

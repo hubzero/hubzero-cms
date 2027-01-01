@@ -14,7 +14,7 @@ defined('_HZEXEC_') or die();
 		<div class="col span5 fork-new">
 			<h4><?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_FORK_NO_PROJECT'); ?></h4>
 			<p><?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_FORK_NO_PROJECT_EXPLANATION'); ?></p>
-			<p><a class="btn btn-success" href="<?php echo Route::url('index.php?option=com_publications&task=fork&version=' . $this->publication->version_id); ?>"><?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_CREATE'); ?></a></p>
+			<p><button type="submit" form="hz-post-action" formaction="<?php echo Route::url('index.php?option=com_publications&task=fork&version=' . $this->publication->version_id); ?>" class="btn btn-success"><?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_CREATE'); ?></button></p>
 		</div>
 		<div class="col span7 omega fork-to-project">
 			<h4><?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_FORK_EXISTING_PROJECT'); ?></h4>
@@ -28,9 +28,9 @@ defined('_HZEXEC_') or die();
 							<span class="project-title">
 								<?php echo $this->escape($project->get('title')); ?>
 							</span>
-							<a class="btn btn-success icon-plus" href="<?php echo Route::url('index.php?option=com_publications&task=fork&version=' . $this->publication->version_id . '&project=' . $project->get('id')); ?>">
+							<button type="submit" form="hz-post-action" formaction="<?php echo Route::url('index.php?option=com_publications&task=fork&version=' . $this->publication->version_id . '&project=' . $project->get('id')); ?>" class="btn btn-success icon-plus">
 								<?php echo Lang::txt('PLG_PUBLICATIONS_FORKS_ADD'); ?>
-							</a>
+							</button>
 						</li>
 					<?php } ?>
 				</ul>
