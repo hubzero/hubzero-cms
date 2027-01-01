@@ -10,6 +10,8 @@ use Components\Forum\Models\Section;
 use Components\Forum\Models\Category;
 use Components\Forum\Models\Post;
 use Components\Forum\Models\Attachment;
+use Components\Forum\Models\UsersCategory;
+use Components\Groups\Helpers\EmailLink;
 
 // No direct access
 defined('_HZEXEC_') or die();
@@ -124,6 +126,14 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 			//get the group members
 			$this->members = $group->get('members');
 
+			// Turning emails off doesn't depend on access to the forum, so this
+			// comes before the checks below. It has its own login check.
+			if ($action == 'unsubscribe')
+			{
+				$arr['html'] = $this->unsubscribe();
+				return $arr;
+			}
+
 			//if set to nobody make sure cant access
 			if ($group_plugin_acl == 'nobody')
 			{
@@ -189,10 +199,6 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 					else if ($bits[0] == 'settings' || $bits[0] == 'savesettings')
 					{
 						$action = $bits[0];
-					}
-					else if ($bits[0] == 'unsubscribe')
-					{
-						$action = 'unsubscribe';
 					}
 					else
 					{
@@ -327,10 +333,6 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 					break;
 				case 'search':
 					$arr['html'] .= $this->search();
-					break;
-
-				case 'unsubscribe':
-					$arr['html'] .= $this->unsubscribe();
 					break;
 
 				default:
@@ -1839,6 +1841,8 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 				$post->get('access')
 			));
 
+			require_once PATH_CORE . DS . 'components' . DS . 'com_groups' . DS . 'helpers' . DS . 'emaillink.php';
+
 			$allowEmailResponses = true;
 
 			try
@@ -1872,9 +1876,10 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 					$token = $encryptor->buildEmailToken(1, 2, $userID, $post->get('thread', $post->get('id')));
 
 					// add unsubscribe link
-					$unsubscribeToken = $encryptor->buildEmailToken(1, 3, $userID, $this->group->get('gidNumber'));
-					$unsubscribeLink  = rtrim(Request::base(), '/') . '/' . ltrim(Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') .'&active=forum&action=unsubscribe&t=' . $unsubscribeToken), DS);
+					$unsubscribeToken = $encryptor->buildEmailToken(1, \Hubzero\Mail\Token::EMAIL_TOKEN_GROUP_FORUM_SETTING, $userID, $this->group->get('gidNumber'));
+					$unsubscribeLink  = EmailLink::unsubscribe($this->group, $this->_name, $unsubscribeToken);
 
+					$from['xheaders'] = EmailLink::headers($unsubscribeLink);
 
 					if(Component::params('com_groups')->get('email_comment_processing'))
 					{
@@ -1899,8 +1904,10 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 
 				// plain text
 				$eview
+					->set('option', 'plg_groups_forum') // lets a template override this email
 					->set('delimiter', $delimiter)
 					->set('unsubscribe', $unsubscribeLink)
+					->set('emailOptions', EmailLink::forumOptions(1))
 					->set('group', $this->group)
 					->set('section', $section)
 					->set('category', $category)
@@ -2675,74 +2682,161 @@ class plgGroupsForum extends \Hubzero\Plugin\Plugin
 	}
 
 	/**
-	 * Unsubscribe user from forum emails
+	 * Unsubscribe a member from forum emails, or change how often they are sent
 	 *
-	 * @return void
+	 * Reached from the links in the emails, whose token says which member they
+	 * were sent to. That member has to be logged in, so the links do nothing
+	 * for anyone the email is forwarded to, or for mail gateways that fetch
+	 * every link in a message. The change is made without asking, and the
+	 * member is taken to the forum with a message about it.
+	 *
+	 * @return  void
 	 */
 	public function unsubscribe()
 	{
-		$rtrn = 'index.php?option=com_groups&cn=' . $this->group->get('cn') . '&active=' . $this->_name;
+		require_once PATH_CORE . DS . 'components' . DS . 'com_groups' . DS . 'helpers' . DS . 'emaillink.php';
 
-		// get the token
-		$token = Request::getCmd('t', '');
+		$token  = Request::getCmd('t', '');
+		$option = Request::getInt('o', 0);
 
-		//token is required
-		if ($token == '')
+		try
 		{
-			App::redirect(
-				Route::url($rtrn),
-				Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_MISSING_TOKEN'),
-				'error'
-			);
+			$encryptor = new \Hubzero\Mail\Token();
+			$details   = $encryptor->verifyEmailToken($token, \Hubzero\Mail\Token::EMAIL_TOKEN_GROUP_FORUM_SETTING);
+		}
+		catch (\RuntimeException $e)
+		{
+			$details = false;
 		}
 
-		// get the token lib
-		$encryptor = new \Hubzero\Mail\Token();
-
-		// get token details
-		$tokenDetails = $encryptor->decryptEmailToken($token);
-
-		// make sure token details are good
-		if (empty($tokenDetails) || !isset($tokenDetails[1]) || $this->group->get('gidNumber') != $tokenDetails[1])
+		if (!$details || $details[1] != $this->group->get('gidNumber'))
 		{
-			App::redirect(
-				Route::url($rtrn),
-				Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_INVALID_TOKEN'),
-				'error'
-			);
+			return $this->unsubscribeResult(Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_INVALID_TOKEN'), 'error');
 		}
 
-		// neede member option lib
-		include_once PATH_CORE . DS . 'plugins' . DS . 'groups' . DS . 'memberoptions' . DS . 'models' . DS . 'memberoption.php';
+		if (User::isGuest())
+		{
+			// Come back to this link
+			$return = Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') . '&active=' . $this->_name . '&action=unsubscribe&t=' . $token . '&o=' . $option, false, true);
 
-		// Find the user's group settings, do they want to get email (0 or 1)?
-		$groupMemberOption = Plugins\Groups\Memberoptions\Models\Memberoption::oneByUserAndOption(
+			App::redirect(
+				Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return), false),
+				Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_LOGIN'),
+				'warning'
+			);
+			return;
+		}
+
+		if ($details[0] != User::get('id'))
+		{
+			return $this->unsubscribeResult(Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_WRONG_USER', htmlspecialchars((string) User::get('email'), ENT_QUOTES, 'UTF-8')), 'error');
+		}
+
+		// Someone who has left the group may still turn its emails off
+		if ($option != 0 && !in_array($details[0], $this->members))
+		{
+			return $this->unsubscribeResult(Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_NOT_MEMBER'), 'error');
+		}
+
+		$options = EmailLink::forumOptions();
+
+		if ($option != 0 && !isset($options[$option]))
+		{
+			return $this->unsubscribeResult(Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_INVALID_OPTION'), 'error');
+		}
+
+		if (!$this->saveEmailOption($details[0], $option))
+		{
+			return $this->unsubscribeResult(Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_UNABLE_TO_CHANGE'), 'error');
+		}
+
+		$name = htmlspecialchars((string) $this->group->get('description'), ENT_QUOTES, 'UTF-8');
+
+		return $this->unsubscribeResult(
+			$option
+				? Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_SUCCESSFULLY_CHANGED', $name, Lang::txt($options[$option]))
+				: Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_SUCCESSFULLY_UNSUBSCRIBED', $name),
+			'success'
+		);
+	}
+
+	/**
+	 * Go to the forum with a message about a change made from an email
+	 *
+	 * @param   string  $message  HTML
+	 * @param   string  $type     success or error
+	 * @return  void
+	 */
+	protected function unsubscribeResult($message, $type)
+	{
+		App::redirect(
+			Route::url('index.php?option=com_groups&cn=' . $this->group->get('cn') . '&active=' . $this->_name, false),
+			$message,
+			$type
+		);
+	}
+
+	/**
+	 * Save a member's email setting for this group's forum
+	 *
+	 * @param   integer  $userId
+	 * @param   integer  $value   0 for none, 1 for each post, 2-4 for a digest
+	 * @return  boolean
+	 */
+	protected function saveEmailOption($userId, $value)
+	{
+		if (!$this->_loadMemberOptions())
+		{
+			return false;
+		}
+
+		$row = Plugins\Groups\Memberoptions\Models\Memberoption::oneByUserAndOption(
 			$this->group->get('gidNumber'),
-			$tokenDetails[0],
+			$userId,
 			'receive-forum-email'
 		);
+		$row->set(array(
+			'gidNumber'   => $this->group->get('gidNumber'),
+			'userid'      => $userId,
+			'optionname'  => 'receive-forum-email',
+			'optionvalue' => $value
+		));
 
-		// mark that they dont want to be received anymore.
-		$groupMemberOption->set('gidNumber', $this->group->get('gidNumber'));
-		$groupMemberOption->set('userid', $tokenDetails[0]);
-		$groupMemberOption->set('optionname', 'receive-forum-email');
-		$groupMemberOption->set('optionvalue', 0);
-
-		// attempt to update
-		if (!$groupMemberOption->save())
+		if (!$row->save())
 		{
-			App::redirect(
-				Route::url($rtrn),
-				Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_UNABLE_TO_UNSUBSCRIBE'),
-				'error'
-			);
+			return false;
 		}
 
-		// success
-		App::redirect(
-			Route::url($rtrn),
-			Lang::txt('PLG_GROUPS_FORUM_UNSUBSCRIBE_SUCCESSFULLY_UNSUBSCRIBED')
-		);
+		// Where members subscribe by category, those subscriptions and not the
+		// setting above are what individual emails are sent by
+		if ($value != 1 && Component::params('com_groups')->get('enable_forum_email_categories', 0))
+		{
+			require_once Component::path('com_forum') . DS . 'models' . DS . 'usersCategory.php';
+
+			$categories = array();
+			foreach ($this->forum->categories()->rows() as $category)
+			{
+				$categories[] = $category->get('id');
+			}
+
+			if ($categories)
+			{
+				$subscriptions = UsersCategory::all()
+					->whereEquals('user_id', $userId)
+					->whereIn('category_id', $categories)
+					->rows();
+
+				foreach ($subscriptions as $subscription)
+				{
+					if (!$subscription->destroy())
+					{
+						return false;
+					}
+				}
+			}
+		}
+
+		return true;
 	}
 
 	/**

@@ -27,6 +27,16 @@ class Token
 	const EMAIL_TOKEN_GROUP_THREAD = 2;
 
 	/**
+	 * Change a member's email setting for a group's forum (id is the group)
+	 */
+	const EMAIL_TOKEN_GROUP_FORUM_SETTING = 3;
+
+	/**
+	 * Cancel a membership in a group (id is the group)
+	 */
+	const EMAIL_TOKEN_GROUP_CANCEL = 4;
+
+	/**
 	 * Description for '_currentVersion'
 	 *
 	 * @var  string
@@ -171,5 +181,47 @@ class Token
 		// we'll just unpack what we need
 		$arr = unpack("N3", $decrypted);
 		return array($arr[1], $arr[2], $arr[3]);
+	}
+
+	/**
+	 * Decrypt a token, but only if it is intact and was issued for an action
+	 *
+	 * decryptEmailToken() returns whatever the bytes decrypt to. A token that
+	 * authorizes a change on its own has to be checked first: the checksum
+	 * covers the version and action, so a token issued for one purpose cannot
+	 * be relabelled and used for another.
+	 *
+	 * @param   string   $t        Email token
+	 * @param   integer  $action   The action the token must have been issued for
+	 * @param   integer  $version  Token version
+	 * @return  array|false  Same details as decryptEmailToken(), or false
+	 */
+	public function verifyEmailToken($t, $action, $version = 1)
+	{
+		$t      = strtolower((string) $t);
+		$prefix = bin2hex(pack('C', $version)) . bin2hex(pack('C', $action));
+
+		if (!preg_match('/^[0-9a-f]{36}$/', $t) || substr($t, 0, 4) !== $prefix)
+		{
+			return false;
+		}
+
+		$decrypted = openssl_decrypt(hex2bin(substr($t, 4)), 'AES-128-CBC', $this->_key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING, $this->_iv);
+
+		// 12 bytes of details, 2 of checksum, 2 of padding
+		if ($decrypted === false || strlen($decrypted) != 16 || substr($decrypted, 14) !== "\x02\x02")
+		{
+			return false;
+		}
+
+		$details  = substr($decrypted, 0, 12);
+		$checksum = substr(sha1($prefix . bin2hex($details)), 0, 4);
+
+		if (!hash_equals($checksum, bin2hex(substr($decrypted, 12, 2))))
+		{
+			return false;
+		}
+
+		return array_values(unpack('N3', $details));
 	}
 }

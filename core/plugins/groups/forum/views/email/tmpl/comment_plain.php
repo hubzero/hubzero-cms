@@ -56,7 +56,12 @@ if ($attachments->count() > 0)
 
 if ($this->unsubscribe)
 {
-	$message .= "\n\n" . Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE') . ":\n" . $this->get('unsubscribe');
+	$message .= "\n\n" . Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE') . ":\n" . $this->unsubscribe;
+
+	foreach ($this->emailOptions as $value => $label)
+	{
+		$message .= "\n" . Lang::txt('PLG_GROUPS_FORUM_EMAIL_CHANGE') . ' ' . Lang::txt($label) . ":\n" . $this->unsubscribe . '&o=' . $value;
+	}
 }
 
 $message = preg_replace('/\n{3,}/', "\n\n", $message);

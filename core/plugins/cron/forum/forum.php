@@ -84,7 +84,11 @@ class plgCronForum extends \Hubzero\Plugin\Plugin
 		// Loop through members and get their groups that have the digest set
 		if ($users && count($users) > 0)
 		{
-			$query = "SELECT `gidNumber` FROM `#__xgroups_memberoption` WHERE `userid` = ? AND `optionname` = 'receive-forum-email' AND `optionvalue` = ?";
+			// The option is kept when someone leaves a group, in case they come
+			// back, so check that they are still a member
+			$query = "SELECT o.`gidNumber` FROM `#__xgroups_memberoption` AS o
+				INNER JOIN `#__xgroups_members` AS m ON m.`gidNumber` = o.`gidNumber` AND m.`uidNumber` = o.`userid`
+				WHERE o.`userid` = ? AND o.`optionname` = 'receive-forum-email' AND o.`optionvalue` = ?";
 			$db->prepare($query);
 
 			foreach ($users as $user)
@@ -167,6 +171,39 @@ class plgCronForum extends \Hubzero\Plugin\Plugin
 	}
 
 	/**
+	 * Builds the links that change a user's forum email setting, by group
+	 *
+	 * @param   int    $user    the user id the email goes to
+	 * @param   array  $groups  the group ids in the email
+	 * @return  array  group id => link; empty if the hub has no token key or
+	 *                 address configured
+	 **/
+	private function unsubscribeLinks($user, $groups)
+	{
+		require_once PATH_CORE . DS . 'components' . DS . 'com_groups' . DS . 'helpers' . DS . 'emaillink.php';
+
+		try
+		{
+			$encryptor = new \Hubzero\Mail\Token();
+		}
+		catch (\RuntimeException $e)
+		{
+			return array();
+		}
+
+		$links = array();
+
+		foreach ($groups as $gid)
+		{
+			$token = $encryptor->buildEmailToken(1, \Hubzero\Mail\Token::EMAIL_TOKEN_GROUP_FORUM_SETTING, $user, $gid);
+
+			$links[$gid] = \Components\Groups\Helpers\EmailLink::unsubscribe(\Hubzero\User\Group::getInstance($gid), 'forum', $token);
+		}
+
+		return array_filter($links);
+	}
+
+	/**
 	 * Handles the actual sending of emails (or queuing them to be sent)
 	 *
 	 * @param  int    $user     the user id to send to
@@ -185,8 +222,9 @@ class plgCronForum extends \Hubzero\Plugin\Plugin
 		$eview->delimiter = '~!~!~!~!~!~!~!~!~!~!';
 		$eview->posts     = $posts;
 		$eview->interval  = $interval;
+		$eview->unsubscribe = $this->unsubscribeLinks($user, array_keys($posts));
 
-		$plain = $eview->loadTemplate();
+		$plain = $eview->loadTemplate(false);
 		$plain = str_replace("\n", "\r\n", $plain);
 
 		// HTML

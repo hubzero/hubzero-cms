@@ -5,6 +5,8 @@
  * @license    http://opensource.org/licenses/MIT MIT
  */
 
+use Components\Groups\Helpers\EmailLink;
+
 // No direct access
 defined('_HZEXEC_') or die();
 
@@ -614,7 +616,7 @@ class plgGroupsAnnouncements extends \Hubzero\Plugin\Plugin
 					continue;
 				}
 
-				$groupMembers[$profile->get('email')] = $profile->get('name');
+				$groupMembers[$profile->get('id')] = $profile;
 			}
 		}
 
@@ -637,6 +639,35 @@ class plgGroupsAnnouncements extends \Hubzero\Plugin\Plugin
 		|| $lang->load($extension, PATH_APP . DS . 'plugins' . DS . 'groups' . DS . 'announcements', null, false, true)
 		|| $lang->load($extension, PATH_CORE . DS . 'plugins' . DS . 'groups' . DS . 'announcements', null, false, true);
 
+		// Announcements are the one way to reach every member of a group, so
+		// there is no setting to turn them off: leaving the group is what stops
+		// them. Each member gets their own link to do so, unless membership is
+		// managed elsewhere.
+		require_once PATH_CORE . DS . 'components' . DS . 'com_groups' . DS . 'helpers' . DS . 'emaillink.php';
+
+		$encryptor = null;
+		$params    = new \Hubzero\Config\Registry($group->get('params'));
+
+		if ($params->get('membership_control', 1) != 0)
+		{
+			try
+			{
+				$encryptor = new \Hubzero\Mail\Token();
+			}
+			catch (\RuntimeException $e)
+			{
+				// No token key on this hub: send without the link
+			}
+		}
+
+		// The email is rendered once, with a placeholder where the link goes
+		$placeholder = '';
+
+		if ($encryptor && EmailLink::cancelMembership($group, 'x'))
+		{
+			$placeholder = 'HZUNSUBSCRIBELINK' . bin2hex(random_bytes(8));
+		}
+
 		// Create view object
 		$eview = new Hubzero\Mail\View(array(
 			'base_path' => __DIR__,
@@ -645,7 +676,9 @@ class plgGroupsAnnouncements extends \Hubzero\Plugin\Plugin
 		));
 
 		// Plain text
+		$eview->set('option', 'plg_groups_announcements'); // lets a template override this email
 		$eview->set('announcement', $announcement);
+		$eview->set('unsubscribeLink', $placeholder);
 		$plain = $eview->loadTemplate(false);
 		$plain = str_replace("\n", "\r\n", $plain);
 
@@ -663,18 +696,35 @@ class plgGroupsAnnouncements extends \Hubzero\Plugin\Plugin
 		// Define subject
 		$subject = Lang::txt('PLG_GROUPS_ANNOUNCEMENTS_EMAIL_SUBJECT', $group->get('description'));
 
-		foreach ($groupMembers as $email => $name)
+		foreach ($groupMembers as $userId => $profile)
 		{
 			// Create message object
 			$message = new Hubzero\Mail\Message();
+
+			$memberPlain = $plain;
+			$memberHtml  = $html;
+
+			if ($placeholder)
+			{
+				$token = $encryptor->buildEmailToken(1, \Hubzero\Mail\Token::EMAIL_TOKEN_GROUP_CANCEL, $userId, $group->get('gidNumber'));
+				$link  = EmailLink::cancelMembership($group, $token);
+
+				$memberPlain = str_replace($placeholder, $link, $plain);
+				$memberHtml  = str_replace($placeholder, htmlspecialchars($link, ENT_QUOTES, 'UTF-8'), $html);
+
+				foreach (EmailLink::headers($link) as $header => $value)
+				{
+					$message->addHeader($header, $value);
+				}
+			}
 
 			// Set message details and send
 			$message->setSubject($subject)
 					->addReplyTo($from['email'], $from['name'])
 					->addFrom($from['email'], $from['name'])
-					->setTo($email, $name)
-					->addPart($plain, 'text/plain')
-					->addPart($html, 'text/html')
+					->setTo($profile->get('email'), $profile->get('name'))
+					->addPart($memberPlain, 'text/plain')
+					->addPart($memberHtml, 'text/html')
 					->send();
 		}
 

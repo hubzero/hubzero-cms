@@ -10,6 +10,12 @@ defined('_HZEXEC_') or die();
 
 $base = rtrim(Request::root(), '/');
 
+// The settings the links under each group can switch to
+require_once PATH_CORE . '/components/com_groups/helpers/emaillink.php';
+
+$intervals    = array('daily' => 2, 'weekly' => 3, 'monthly' => 4);
+$emailOptions = Components\Groups\Helpers\EmailLink::forumOptions(isset($intervals[$this->interval]) ? $intervals[$this->interval] : 0);
+
 // Accent colour for buttons/links (neutral, brand-agnostic default)
 $accent = '#2b6cb0';
 
@@ -140,6 +146,26 @@ $preheader = 'You have ' . $posts . ' new post' . ($posts != 1 ? 's' : '')
 				<?php endforeach; ?>
 			</td>
 		</tr>
+		<?php if (!empty($this->unsubscribe[$group->get('gidNumber')])) : ?>
+			<?php $unsubscribe = $this->unsubscribe[$group->get('gidNumber')]; ?>
+			<tr>
+				<td style="text-align: center; font-size: 11px; color: #666666; padding: 4px 0 14px;">
+					<?php echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_REASON', $this->escape($group->get('description'))); ?><br />
+					<?php
+					$links = array();
+					foreach ($emailOptions as $value => $label)
+					{
+						$links[] = '<a href="' . $this->escape($unsubscribe . '&o=' . $value) . '">' . Lang::txt($label) . '</a>';
+					}
+					if ($links)
+					{
+						echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_CHANGE') . ' ' . implode(' | ', $links) . '<br />';
+					}
+					?>
+					<a href="<?php echo $this->escape($unsubscribe); ?>"><?php echo Lang::txt('PLG_GROUPS_FORUM_EMAIL_UNSUBSCRIBE_FORUM'); ?></a>
+				</td>
+			</tr>
+		<?php endif; ?>
 	</table>
 <?php endforeach; ?>
 

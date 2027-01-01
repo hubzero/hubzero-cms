@@ -808,6 +808,12 @@ class Membership extends Base
 	 */
 	public function cancelTask()
 	{
+		// The link in announcement emails leads to a page that asks first
+		if (Request::getCmd('t', '') != '' && !$this->_confirmCancel())
+		{
+			return;
+		}
+
 		// Check if they're logged in
 		if (User::isGuest())
 		{
@@ -943,6 +949,97 @@ class Membership extends Base
 			Lang::txt('COM_GROUPS_INVITE_CANCEL_SUCCESS'),
 			'passed'
 		);
+	}
+
+	/**
+	 * Confirm a cancellation that started from the link in an announcement email
+	 *
+	 * The token in the link says which member it was sent to. That member has
+	 * to log in and confirm; the link does nothing for anyone else.
+	 *
+	 * @return  boolean  True once confirmed, false if there is a page to show instead
+	 */
+	private function _confirmCancel()
+	{
+		$token = Request::getCmd('t', '');
+		$group = Group::getInstance($this->cn);
+
+		// Ensure we found the group info
+		if (!$group || !$group->get('gidNumber'))
+		{
+			$this->_errorHandler(404, Lang::txt('COM_GROUPS_ERROR_NOT_FOUND'));
+		}
+
+		try
+		{
+			$encryptor = new \Hubzero\Mail\Token();
+			$details   = $encryptor->verifyEmailToken($token, \Hubzero\Mail\Token::EMAIL_TOKEN_GROUP_CANCEL);
+		}
+		catch (\RuntimeException $e)
+		{
+			$details = false;
+		}
+
+		$valid = ($details && $details[1] == $group->get('gidNumber'));
+
+		if ($valid && User::isGuest())
+		{
+			// Come back to the confirmation page
+			$this->loginTask(
+				Lang::txt('COM_GROUPS_INVITE_MUST_BE_LOGGED_IN_TO_CANCEL'),
+				'index.php?option=' . $this->_option . '&cn=' . $this->cn . '&task=cancel&t=' . $token
+			);
+			return false;
+		}
+
+		$gparams = new Registry($group->get('params'));
+		$error   = '';
+
+		if (!$valid)
+		{
+			$error = Lang::txt('COM_GROUPS_CANCEL_INVALID_TOKEN');
+		}
+		else if ($details[0] != User::get('id'))
+		{
+			$error = Lang::txt('COM_GROUPS_CANCEL_WRONG_USER', htmlspecialchars((string) User::get('email'), ENT_QUOTES, 'UTF-8'));
+		}
+		else if (!in_array(User::get('id'), $group->get('members')))
+		{
+			$error = Lang::txt('COM_GROUPS_CANCEL_NOT_MEMBER');
+		}
+		else if ($gparams->get('membership_control', 1) == 0)
+		{
+			$error = Lang::txt('COM_GROUPS_MEMBERSHIP_MANAGED_ELSEWHERE');
+		}
+		else if (\Hubzero\User\Group\Membership::isLastManager($group->get('gidNumber'), User::get('id')))
+		{
+			$error = Lang::txt('COM_GROUPS_CANCEL_LAST_MANAGER');
+		}
+		else if (Request::method() === 'POST')
+		{
+			return true;
+		}
+
+		$title = Lang::txt('COM_GROUPS_TOOLBAR_CANCEL');
+
+		// Someone who is refused may not be in the group, and it may be hidden
+		if (!$error)
+		{
+			$this->_buildTitle();
+			$this->_buildPathway();
+
+			$title .= ': ' . $group->get('description');
+		}
+
+		$this->view
+			->set('group', $group)
+			->set('title', $title)
+			->set('token', $token)
+			->set('error', $error)
+			->setLayout('cancel')
+			->display();
+
+		return false;
 	}
 
 	/**
