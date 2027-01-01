@@ -148,7 +148,7 @@ class plgPublicationsForks extends \Hubzero\Plugin\Plugin
 		$forks = 0;
 		if (count($sources))
 		{
-			$db->setQuery("SELECT COUNT(id) FROM `#__publication_versions` WHERE `forked_from` IN (" . implode(',', $sources) . ")");
+			$db->setQuery("SELECT COUNT(id) FROM `#__publication_versions` WHERE `forked_from` IN (" . implode(',', $sources) . ") AND `state`=1");
 
 			$forks = $db->loadResult();
 		}
@@ -196,16 +196,18 @@ class plgPublicationsForks extends \Hubzero\Plugin\Plugin
 		$forks = array();
 		foreach ($versions as $version)
 		{
-			// Now find all the forks for each version
-			$db->setQuery("SELECT id, publication_id FROM `#__publication_versions` WHERE `forked_from`=" . $db->quote($version->id) . " ORDER BY `created` DESC");
+			// Now find all the published forks for each version
+			$db->setQuery("SELECT id, publication_id FROM `#__publication_versions` WHERE `forked_from`=" . $db->quote($version->id) . " AND `state`=1 ORDER BY `created` DESC");
 
 			$forked = $db->loadObjectList();
 
-			foreach ($forked as $i => $fork)
+			foreach ($forked as $fork)
 			{
-				$forks[$i] = new Components\Publications\Models\Publication($fork->publication_id, 'default', $fork->id);
-				$forks[$i]->set('forked_from', $version->version_label);
-				$forks[$i]->set('forked_version', $version->version_number);
+				$item = new Components\Publications\Models\Publication($fork->publication_id, 'default', $fork->id);
+				$item->set('forked_from', $version->version_label);
+				$item->set('forked_version', $version->version_number);
+
+				$forks[] = $item;
 			}
 		}
 
